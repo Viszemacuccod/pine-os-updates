@@ -1,0 +1,45 @@
+---
+componentName:  pine
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+
+# Fill the whole screen, like the installer mockup
+windowExpanding:    fullscreen
+windowSize:         1024px,680px
+windowPlacement:    center
+
+sidebar:      widget
+navigation:   widget
+
+strings:
+    productName:         Pine OS
+    shortProductName:    Pine OS
+    version:             1.0
+    shortVersion:        1.0
+    versionedName:       Pine OS 1.0
+    shortVersionedName:  Pine OS 1.0
+    bootloaderEntryName: Pine OS
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+# Shown while Pine OS is being copied to the disk
+slideshow:
+    - "slide1.png"
+    - "slide2.png"
+    - "slide3.png"
+    - "slide4.png"
+
+style:
+   SidebarBackground:        "#06090C"
+   SidebarText:              "#8A9A93"
+   SidebarTextCurrent:       "#F2F4F3"
+   SidebarBackgroundCurrent: "#13241C"

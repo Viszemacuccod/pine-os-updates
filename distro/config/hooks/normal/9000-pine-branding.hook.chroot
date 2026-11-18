@@ -1,0 +1,39 @@
+#!/bin/sh
+# Pine OS: runs inside the new system during the build.
+set -e
+
+# XFCE's built-in default wallpaper becomes the Pine wallpaper
+# (fallback for monitors not listed in xfce4-desktop.xml)
+ln -sf ../pine/pine-wallpaper.png /usr/share/backgrounds/xfce/pine-wallpaper.png
+if [ -e /usr/share/backgrounds/xfce/xfce-x.svg ]; then
+    dpkg-divert --quiet --local --rename --add /usr/share/backgrounds/xfce/xfce-x.svg
+fi
+cat > /usr/share/backgrounds/xfce/xfce-x.svg <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <image width="3840" height="2160" xlink:href="pine-wallpaper.png"/>
+</svg>
+EOF
+
+# XFCE's "reset panel to default" uses our layout too
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/xdg/xfce4/panel/default.xml
+
+# Installer: Pine's own launcher replaces Debian's "Install Debian" icon and menu entry
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop /usr/share/applications/calamares-install-debian.desktop
+chmod 755 /usr/bin/pine-install /usr/bin/pine-live-setup /usr/libexec/pine-hw-setup
+
+# No battery -> no battery icon (checked at every boot, before the login screen)
+systemctl enable pine-hw-setup.service
+
+# "Install Pine OS" boot entry -> full-screen installer session instead of the desktop
+systemctl enable pine-installer-mode.service
+chmod 755 /usr/libexec/pine-installer-session /usr/libexec/pine-set-bootorder
+
+# Boot splash: Pine wave animation (rebuilds the boot image with it)
+plymouth-set-default-theme pine
+update-initramfs -u -k all
+
+# Icon and font caches (for the Pine logo and Inter)
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
+fc-cache -f >/dev/null 2>&1 || true
+
+exit 0

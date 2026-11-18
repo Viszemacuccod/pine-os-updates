@@ -1,0 +1,5 @@
+# Kept on the ISO; the installer adds it to the new system on modern (UEFI) computers, Secure Boot included
+grub-efi
+grub-efi-amd64
+grub-efi-amd64-signed
+shim-signed

@@ -1,0 +1,49 @@
+#!/bin/sh
+# Pine OS installer step (runs in the live system, after the bootloader is installed).
+#  - leaves a marker so the USB's boot menu can offer "Start Pine OS"
+#  - UEFI: makes the fallback loader (EFI/BOOT/BOOTX64.EFI) the signed Pine OS boot chain,
+#    so the disk starts even if the firmware forgets or ignores the boot entry
+#  - UEFI: puts Pine OS first in the boot order, and boots it on the very next restart
+#    (BootNext) even if the firmware would otherwise prefer the USB stick
+# Usage: pine-set-bootorder <target root mount point>
+ROOT="$1"
+mkdir -p "$ROOT/boot/grub" && touch "$ROOT/boot/grub/pine-installed"
+
+[ -d /sys/firmware/efi/efivars ] || { echo "BIOS boot: nothing else to do"; exit 0; }
+
+ESP_MNT="$ROOT/boot/efi"
+DIR="$ESP_MNT/EFI/pineos"
+LOADER=""
+for f in shimx64.efi grubx64.efi; do
+    [ -f "$DIR/$f" ] && { LOADER="$f"; break; }
+done
+[ -n "$LOADER" ] || { echo "no Pine OS loader on the EFI partition"; exit 0; }
+echo "Pine OS loader: $LOADER"
+
+# Fallback path: shim as BOOTX64.EFI with signed GRUB and MokManager next to it
+if [ "$LOADER" = shimx64.efi ]; then
+    mkdir -p "$ESP_MNT/EFI/BOOT"
+    cp -f "$DIR/shimx64.efi" "$ESP_MNT/EFI/BOOT/BOOTX64.EFI"
+    cp -f "$DIR/grubx64.efi" "$ESP_MNT/EFI/BOOT/grubx64.efi"
+    [ -f "$DIR/mmx64.efi" ] && cp -f "$DIR/mmx64.efi" "$ESP_MNT/EFI/BOOT/mmx64.efi"
+    [ -f "$DIR/grub.cfg" ] && cp -f "$DIR/grub.cfg" "$ESP_MNT/EFI/BOOT/grub.cfg"
+fi
+
+command -v efibootmgr >/dev/null || { echo "efibootmgr missing"; exit 0; }
+
+# Existing entry made by grub-install (label "pineos"); create one if the firmware dropped it
+num=$(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} \{1,\}\(pineos\|Pine OS\)\([[:space:]].*\)\{0,1\}$/\1/Ip' | head -1)
+if [ -z "$num" ]; then
+    part=$(findmnt -no SOURCE "$ESP_MNT")
+    disk=/dev/$(lsblk -no PKNAME "$part" | head -1)
+    pnum=$(cat /sys/class/block/"$(basename "$part")"/partition)
+    efibootmgr -q -c -d "$disk" -p "$pnum" -L "Pine OS" -l "\\EFI\\pineos\\$LOADER"
+    num=$(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} \{1,\}Pine OS.*/\1/p' | head -1)
+fi
+[ -n "$num" ] || { echo "could not find or create the boot entry"; exit 0; }
+
+rest=$(efibootmgr | sed -n 's/^BootOrder: //p' | tr ',' '\n' | grep -vix "$num" | paste -sd, -)
+efibootmgr -q -o "$num${rest:+,$rest}"
+efibootmgr -q -n "$num"
+efibootmgr | grep -E '^Boot(Next|Order)'
+exit 0

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pine OS: rename the boot menu entries (runs on the ISO tree, after the bootloaders are generated).
+set -e
+
+for f in $(find boot isolinux -name '*.cfg' 2>/dev/null); do
+    sed -i \
+        -e 's/Live system (amd64 fail-safe mode)/Try Pine OS (safe graphics)/g' \
+        -e 's/Live system (amd64)/Try Pine OS/g' \
+        -e 's/Live system/Try Pine OS/g' \
+        -e 's/Debian GNU\/Linux/Pine OS/g' \
+        "$f"
+done
+
+exit 0

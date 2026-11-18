@@ -1,0 +1,13 @@
+[Unit]
+Description=Pine OS installer mode (boot menu "Install Pine OS")
+ConditionKernelCommandLine=pine-install
+Before=display-manager.service
+After=local-fs.target live-config.service
+
+[Service]
+Type=oneshot
+# The live user logs straight into the full-screen installer instead of the desktop
+ExecStart=/bin/sh -c 'mkdir -p /etc/lightdm/lightdm.conf.d && printf "[Seat:*]\\nautologin-session=pine-installer\\nuser-session=pine-installer\\n" > /etc/lightdm/lightdm.conf.d/90-pine-installer.conf'
+
+[Install]
+WantedBy=multi-user.target

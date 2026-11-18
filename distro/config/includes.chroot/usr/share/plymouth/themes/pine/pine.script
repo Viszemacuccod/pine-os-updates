@@ -1,0 +1,102 @@
+// Pine OS boot splash (Plymouth script theme)
+// Plays the wave animation once (65 frames, 25 fps), then holds the last frame until the desktop is ready.
+// Frames are exported from splash/splash.html (renderAt) at 1280x720 and scaled to fill the screen.
+
+Window.SetBackgroundTopColor(0.024, 0.035, 0.047);     // #06090C
+Window.SetBackgroundBottomColor(0.024, 0.035, 0.047);
+
+FRAMES = 65;
+FW = 1280;
+FH = 720;
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+
+// Fill the screen, cropping the edges if the screen is not 16:9
+scale = sw / FW;
+if (sh / FH > scale) scale = sh / FH;
+W = Math.Int(FW * scale + 0.5);
+H = Math.Int(FH * scale + 0.5);
+
+splash = Sprite();
+splash.SetPosition(Window.GetX() + Math.Int((sw - W) / 2), Window.GetY() + Math.Int((sh - H) / 2), 0);
+
+// Frames are loaded one at a time, so the splash stays light on memory
+fun load_frame(i) {
+    img = Image("frame-" + i + ".png");
+    if (W != FW || H != FH) img = img.Scale(W, H);
+    return img;
+}
+
+tick = 0;
+shown = -1;
+fun refresh_callback() {
+    idx = Math.Int(tick / 2);          // Plymouth refreshes ~50 times a second -> 25 fps
+    if (idx >= FRAMES) idx = FRAMES - 1;
+    if (idx != shown) {
+        splash.SetImage(load_frame(idx));
+        shown = idx;
+    }
+    tick++;
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+// ---------- Password box (unlocking an encrypted disk) ----------
+box_img = Image("entry.png");
+box = Sprite(box_img);
+box.SetOpacity(0);
+box_x = Window.GetX() + Math.Int((sw - box_img.GetWidth()) / 2);
+box_y = Window.GetY() + Math.Int(sh * 0.80);
+box.SetPosition(box_x, box_y, 10);
+
+prompt_sprite = Sprite();
+prompt_sprite.SetPosition(0, 0, 11);
+dots_sprite = Sprite();
+dots_sprite.SetPosition(0, 0, 11);
+
+fun hide_dialog() {
+    box.SetOpacity(0);
+    prompt_sprite.SetOpacity(0);
+    dots_sprite.SetOpacity(0);
+}
+
+fun show_dialog(prompt, text) {
+    box.SetOpacity(1);
+    p = Image.Text(prompt, 0.95, 0.96, 0.95, 1);
+    prompt_sprite.SetImage(p);
+    prompt_sprite.SetPosition(Window.GetX() + Math.Int((sw - p.GetWidth()) / 2), box_y - p.GetHeight() - 12, 11);
+    prompt_sprite.SetOpacity(1);
+    if (text == "") text = " ";
+    d = Image.Text(text, 0.56, 0.91, 0.69, 1);
+    dots_sprite.SetImage(d);
+    dots_sprite.SetPosition(box_x + 18, box_y + Math.Int((box_img.GetHeight() - d.GetHeight()) / 2), 11);
+    dots_sprite.SetOpacity(1);
+}
+
+fun display_password_callback(prompt, bullets) {
+    if (prompt == "") prompt = "Enter your password to unlock the disk";
+    dots = "";
+    for (i = 0; i < bullets && i < 32; i++) dots = dots + "● ";
+    show_dialog(prompt, dots);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_question_callback(prompt, entry) {
+    show_dialog(prompt, entry);
+}
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+fun display_normal_callback() {
+    hide_dialog();
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+// ---------- Short status messages (e.g. disk checks) at the bottom ----------
+msg_sprite = Sprite();
+msg_sprite.SetPosition(0, 0, 12);
+fun message_callback(text) {
+    m = Image.Text(text, 0.54, 0.60, 0.58, 1);
+    msg_sprite.SetImage(m);
+    msg_sprite.SetPosition(Window.GetX() + Math.Int((sw - m.GetWidth()) / 2), Window.GetY() + sh - m.GetHeight() - 24, 12);
+}
+Plymouth.SetMessageFunction(message_callback);

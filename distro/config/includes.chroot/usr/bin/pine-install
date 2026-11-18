@@ -1,0 +1,23 @@
+#!/bin/sh
+# Pine OS: start the installer from the live session.
+# The live user has password-free sudo, so no password prompt is needed.
+# PINE_KIOSK=1 (installer boot mode): the installer can't be cancelled or closed.
+# Otherwise (started from the "Try Pine OS" desktop) it is still full-screen with the
+# taskbar hidden, but can be cancelled before copying starts.
+if pgrep -x calamares >/dev/null; then exit 0; fi
+if [ "$PINE_KIOSK" = 1 ]; then cancel=true; else cancel=false; fi
+sudo sed -i "s/^disable-cancel: .*/disable-cancel: $cancel/" /etc/calamares/settings.conf
+
+[ -f /etc/fstab ] && sudo mv /etc/fstab /etc/fstab.orig.calamares
+
+# Hide the taskbar while the installer runs (desktop session only)
+panel=0
+if pgrep -x xfce4-panel >/dev/null; then xfce4-panel --quit; panel=1; fi
+
+xhost +si:localuser:root >/dev/null 2>&1
+sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
+xhost -si:localuser:root >/dev/null 2>&1
+
+[ "$panel" = 1 ] && setsid xfce4-panel >/dev/null 2>&1 &
+[ -f /etc/fstab.orig.calamares ] && sudo mv /etc/fstab.orig.calamares /etc/fstab
+exit 0

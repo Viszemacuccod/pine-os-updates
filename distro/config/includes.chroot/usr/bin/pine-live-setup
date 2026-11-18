@@ -1,0 +1,17 @@
+#!/bin/sh
+# Pine OS: runs at login in the live session only.
+#  - puts an "Install Pine OS" icon on the desktop
+# ("Install Pine OS" in the boot menu skips the desktop: see pine-installer-session)
+[ -d /run/live/medium ] || exit 0
+
+DESKTOP=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+mkdir -p "$DESKTOP"
+ICON="$DESKTOP/pine-install.desktop"
+if [ ! -e "$ICON" ]; then
+    cp /usr/share/applications/pine-install.desktop "$ICON"
+    chmod +x "$ICON"
+    # Mark it trusted so XFCE does not ask "untrusted launcher?"
+    gio set --type=string "$ICON" metadata::trusted true 2>/dev/null
+    gio set --type=string "$ICON" metadata::xfce-exe-checksum "$(sha256sum "$ICON" | cut -d' ' -f1)" 2>/dev/null
+    touch "$ICON"
+fi

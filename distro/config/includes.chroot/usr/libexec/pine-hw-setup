@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pine OS: adjust desktop defaults to the hardware, before the login screen starts.
+# Computers without a battery (desktops, virtual machines) get no battery icon on the taskbar.
+has_battery=0
+for t in /sys/class/power_supply/*/type; do
+    [ "$(cat "$t" 2>/dev/null)" = "Battery" ] && has_battery=1
+done
+
+if [ "$has_battery" = 0 ]; then
+    for f in /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/xdg/xfce4/panel/default.xml; do
+        # plugin 7 = power-manager-plugin (battery / brightness)
+        [ -f "$f" ] && sed -i '/<value type="int" value="7"\/>/d' "$f"
+    done
+fi
+exit 0

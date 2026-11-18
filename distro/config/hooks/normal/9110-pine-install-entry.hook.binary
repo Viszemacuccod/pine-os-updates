@@ -1,0 +1,45 @@
+#!/bin/sh
+# Pine OS: add "Install Pine OS" as the first (default) boot menu entry.
+# It boots the same live system with "pine-install", which opens the installer at login.
+set -e
+
+# UEFI (GRUB): copy the "Try Pine OS" entry above itself as "Install Pine OS"
+G=boot/grub/grub.cfg
+if [ -f "$G" ] && ! grep -q 'Install Pine OS' "$G"; then
+    awk '
+    /^menuentry "Try Pine OS" --hotkey=l/ { inblk = 1; blk = "" }
+    inblk {
+        blk = blk $0 "\n"
+        if ($0 ~ /^}/) {
+            inst = blk
+            sub(/"Try Pine OS" --hotkey=l/, "\"Install Pine OS\" --hotkey=i", inst)
+            sub(/ username=pine/, " username=pine pine-install", inst)
+            printf "%s", inst
+            printf "%s", blk
+            inblk = 0
+        }
+        next
+    }
+    { print }
+    ' "$G" > "$G.new"
+    mv "$G.new" "$G"
+fi
+
+# BIOS (isolinux): new default entry on top
+L=isolinux/live.cfg
+if [ -f "$L" ] && ! grep -q 'Install Pine OS' "$L"; then
+    APPEND=$(grep -m1 'append boot=live' "$L" | sed 's/^[[:space:]]*append //')
+    sed -i '/menu default/d' "$L"
+    {
+        printf 'label install-amd64\n'
+        printf '\tmenu label ^Install Pine OS\n'
+        printf '\tmenu default\n'
+        printf '\tlinux /live/vmlinuz\n'
+        printf '\tinitrd /live/initrd.img\n'
+        printf '\tappend %s pine-install\n\n' "$APPEND"
+        cat "$L"
+    } > "$L.new"
+    mv "$L.new" "$L"
+fi
+
+exit 0

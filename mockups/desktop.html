@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine OS Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Pine theme tokens (default: dark, splash palette) ---------- */
+  :root {
+    --accent: #3ccf7d;
+    --on-accent: #04130b;
+    --bg: #06090c;
+    --surface: #0b1215;
+    --raised: #111a1e;
+    --text: #f2f4f3;
+    --muted: #8a9a93;
+    --line: rgba(255, 255, 255, 0.07);
+    --hover: rgba(255, 255, 255, 0.06);
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+    --radius: 8px;
+    --font: "Inter", "Noto Sans", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    --bg: #e8eeeb;
+    --surface: #f6f9f7;
+    --raised: #ffffff;
+    --text: #0e1613;
+    --muted: #5d6d66;
+    --line: rgba(0, 0, 0, 0.08);
+    --hover: rgba(0, 0, 0, 0.05);
+    --shadow: 0 18px 50px rgba(20, 40, 30, 0.2);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 13px/1.4 var(--font);
+    user-select: none;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---------- Wallpaper ---------- */
+  #wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wordmark { font-family: "Poppins", var(--font); font-weight: 600; font-size: 150px; letter-spacing: -2px; }
+
+  /* ---------- Desktop icons ---------- */
+  #icons { position: absolute; top: 14px; left: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .dicon {
+    width: 82px; padding: 8px 4px; border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center; color: var(--text); font-size: 12px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  [data-theme="light"] .dicon { text-shadow: none; }
+  .dicon:hover { background: var(--hover); }
+  .dicon:focus { background: var(--accent-soft); outline: none; }
+  .dicon .tile { width: 44px; height: 44px; }
+
+  /* App icon tile (used everywhere) */
+  .tile {
+    display: grid; place-items: center; border-radius: 10px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 34%, var(--raised)), color-mix(in srgb, var(--accent) 14%, var(--raised)));
+    color: color-mix(in srgb, var(--accent) 55%, var(--text));
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .tile svg.i { width: 55%; height: 55%; }
+  .tile svg.pine { width: 62%; height: 62%; }
+
+  /* ---------- Window ---------- */
+  .window {
+    position: absolute; left: 21%; top: 9%; width: min(760px, 70vw); height: min(470px, 72vh);
+    display: flex; flex-direction: column;
+    background: var(--surface); border-radius: 10px; overflow: hidden;
+    box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  }
+  .window.max { left: 0 !important; top: 0 !important; width: 100%; height: calc(100% - 48px); border-radius: 0; }
+  .window.hidden { display: none; }
+  .titlebar { height: 40px; display: flex; align-items: center; padding-left: 12px; gap: 8px; cursor: default; }
+  .titlebar .title { flex: 1; font-weight: 500; }
+  .titlebar .wbtn { width: 46px; height: 40px; display: grid; place-items: center; color: var(--muted); }
+  .titlebar .wbtn:hover { background: var(--hover); color: var(--text); }
+  .titlebar .wbtn.close:hover { background: #e5484d; color: #fff; }
+  .titlebar .wbtn svg.i { width: 15px; height: 15px; }
+
+  .toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .tbtn { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); }
+  .tbtn:hover { background: var(--hover); color: var(--text); }
+  .crumb { flex: 1; height: 32px; margin: 0 6px; padding: 0 12px; border-radius: 6px; background: var(--raised); display: flex; align-items: center; gap: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+  .crumb .muted { color: var(--muted); }
+  .wsearch { width: 200px; height: 32px; padding: 0 10px; border-radius: 6px; background: var(--raised); display: flex; align-items: center; gap: 8px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+
+  .wbody { flex: 1; display: flex; min-height: 0; }
+  .sidebar { width: 180px; padding: 8px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+  .side { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; color: var(--text); position: relative; }
+  .side:hover { background: var(--hover); }
+  .side.active { background: var(--accent-soft); }
+  .side.active::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--accent); }
+  .side svg.i { color: var(--muted); }
+  .side.active svg.i { color: var(--accent); }
+  .sidebar hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+
+  .content { flex: 1; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 96px; gap: 6px; align-content: start; overflow: auto; }
+  .file { border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; text-align: center; padding: 6px; }
+  .file:hover { background: var(--hover); }
+  .file:focus { background: var(--accent-soft); outline: none; }
+  .folder { width: 48px; height: 38px; position: relative; }
+  .folder::before { content: ""; position: absolute; left: 0; top: 0; width: 20px; height: 10px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--accent) 70%, #000); }
+  .folder::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: 5px; border-radius: 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, #fff), var(--accent)); }
+  .docicon { width: 34px; height: 42px; border-radius: 4px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; color: #e5484d; font: 600 9px var(--font); }
+  .status { height: 28px; padding: 0 14px; display: flex; align-items: center; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+
+  /* ---------- Taskbar ---------- */
+  #taskbar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
+    display: flex; align-items: center; padding: 0 6px; gap: 2px;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: blur(24px) saturate(1.3);
+    border-top: 1px solid var(--line);
+    z-index: 50;
+  }
+  .tb { height: 40px; min-width: 40px; padding: 0 8px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; }
+  .tb:hover, .tb.on { background: var(--hover); }
+  .tb .tile { width: 26px; height: 26px; border-radius: 7px; }
+  .tb.running::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 6px; height: 3px; margin-left: -3px; border-radius: 3px; background: var(--muted); transition: width 0.15s, margin 0.15s; }
+  .tb.running.focused::after { width: 16px; margin-left: -8px; background: var(--accent); }
+  #startBtn svg { width: 24px; height: 24px; }
+  .spacer { flex: 1; }
+  .tray { display: flex; align-items: center; gap: 2px; }
+  .tray .tb { padding: 0 6px; min-width: 32px; }
+  .traygroup { display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+  .lang { flex-direction: column; gap: 0; font-size: 12px; font-weight: 500; line-height: 1.2; }
+  .clock { flex-direction: column; align-items: flex-end; gap: 0; font-size: 12px; line-height: 1.3; padding: 0 10px; }
+
+  /* ---------- Flyouts ---------- */
+  .flyout {
+    position: absolute; bottom: 56px; z-index: 60;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(30px) saturate(1.3);
+    border-radius: 10px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .flyout.open { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* Start menu (simple) */
+  #start { left: 8px; width: 340px; height: min(540px, calc(100vh - 72px)); display: flex; flex-direction: column; }
+  .ssearch { margin: 16px 16px 8px; height: 38px; padding: 0 12px; border-radius: 19px; background: var(--raised); display: flex; align-items: center; gap: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ssearch input { flex: 1; border: 0; outline: 0; background: none; color: var(--text); font: inherit; }
+  .ssearch input::placeholder { color: var(--muted); }
+  .ssearch:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+  .slabel { padding: 8px 24px 4px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .applist { flex: 1; overflow: auto; padding: 0 8px; }
+  .app { width: 100%; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 6px; text-align: left; }
+  .app:hover { background: var(--hover); }
+  .app .tile { width: 30px; height: 30px; border-radius: 8px; }
+  .sfoot { height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 50%, transparent); border-radius: 0 0 10px 10px; }
+  .user { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; }
+  .user:hover, .pwr:hover { background: var(--hover); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 600; }
+  .pwr { width: 38px; height: 38px; border-radius: 6px; display: grid; place-items: center; }
+
+  /* Quick settings */
+  #quick { right: 8px; width: 360px; padding: 16px; }
+  .qgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .qt { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12px; text-align: center; }
+  .qt .qbtn { height: 50px; border-radius: 8px; display: grid; place-items: center; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); transition: background 0.15s; }
+  .qt .qbtn:hover { filter: brightness(1.12); }
+  .qt.on .qbtn { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+  .slider { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: var(--muted); }
+  .slider input { flex: 1; accent-color: var(--accent); }
+  .qsec { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; }
+  .swatches { display: flex; gap: 8px; }
+  .sw { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+  .sw.on { outline: 2px solid var(--text); outline-offset: 2px; }
+  .qfoot { margin: 16px -16px -16px; padding: 0 16px; height: 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); color: var(--muted); background: color-mix(in srgb, var(--raised) 50%, transparent); border-radius: 0 0 10px 10px; }
+  .qfoot button { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; }
+  .qfoot button:hover { background: var(--hover); color: var(--text); }
+
+  /* Calendar */
+  #calendar { right: 8px; width: 320px; padding: 16px; }
+  .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .calhead strong { font-size: 14px; font-weight: 600; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .calgrid span { height: 36px; display: grid; place-items: center; border-radius: 50%; }
+  .calgrid .dow { color: var(--muted); font-size: 11px; height: 26px; }
+  .calgrid .dim { color: var(--muted); opacity: 0.5; }
+  .calgrid .today { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .notif { margin-top: 14px; padding: 12px; border-radius: 8px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); display: flex; gap: 10px; }
+  .notif .tile { width: 32px; height: 32px; border-radius: 8px; }
+  .notif small { color: var(--muted); }
+
+  /* Hint */
+  #hint {
+    position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
+    padding: 10px 16px; border-radius: 20px; z-index: 70;
+    background: var(--raised); box-shadow: var(--shadow), 0 0 0 1px var(--line);
+    font-size: 12px; transition: opacity 0.5s;
+  }
+  #hint b { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Wallpaper: the splash design -->
+<svg id="wallpaper" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="wpGlow" cx="50%" cy="42%" r="70%">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 4%, var(--bg))"/>
+      <stop offset="1" style="stop-color: var(--bg)"/>
+    </radialGradient>
+    <linearGradient id="wpBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 15%, var(--bg))"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 7%, var(--bg))"/>
+    </linearGradient>
+    <linearGradient id="wpFront" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 14%, var(--bg))"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 26%, var(--bg))"/>
+    </linearGradient>
+    <linearGradient id="wpTreeL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 55%, #fff)"/>
+      <stop offset="0.35" style="stop-color: color-mix(in srgb, var(--accent) 85%, #fff)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 90%, #000)"/>
+    </linearGradient>
+    <linearGradient id="wpTreeR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 92%, #000)"/>
+      <stop offset="0.4" style="stop-color: color-mix(in srgb, var(--accent) 72%, #000)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 55%, #000)"/>
+    </linearGradient>
+    <linearGradient id="wpTrunk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 72%, #000)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 72%, #000); stop-opacity: 0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1672" height="941" fill="url(#wpGlow)"/>
+  <path id="wpWaveA" fill="url(#wpBack)"/>
+  <path id="wpWaveB" fill="url(#wpFront)"/>
+  <rect x="831" y="455" width="10" height="100" fill="url(#wpTrunk)"/>
+  <path fill="url(#wpTreeL)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+  <path fill="url(#wpTreeR)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+  <text class="wordmark" x="836" y="665" text-anchor="middle"><tspan style="fill: var(--text)">Pine</tspan><tspan style="fill: var(--accent)" dx="28">OS</tspan></text>
+</svg>
+
+<!-- Desktop icons -->
+<div id="icons">
+  <button class="dicon" data-open="files"><span class="tile" data-icon="home"></span>Home</button>
+  <button class="dicon"><span class="tile" data-icon="trash"></span>Trash</button>
+  <button class="dicon"><span class="tile" data-icon="globe"></span>Firefox</button>
+</div>
+
+<!-- File manager window -->
+<section class="window" id="files">
+  <div class="titlebar">
+    <span class="tile" data-icon="folder" style="width:22px;height:22px;border-radius:6px"></span>
+    <span class="title">Home</span>
+    <button class="wbtn" data-act="min" title="Minimize"><span data-icon="minus"></span></button>
+    <button class="wbtn" data-act="max" title="Maximize"><span data-icon="square"></span></button>
+    <button class="wbtn close" data-act="close" title="Close"><span data-icon="x"></span></button>
+  </div>
+  <div class="toolbar">
+    <button class="tbtn" title="Back"><span data-icon="left"></span></button>
+    <button class="tbtn" title="Forward"><span data-icon="right"></span></button>
+    <button class="tbtn" title="Up"><span data-icon="up"></span></button>
+    <div class="crumb"><span data-icon="home"></span><span class="muted">›</span> Home</div>
+    <div class="wsearch"><span data-icon="search"></span>Search Home</div>
+  </div>
+  <div class="wbody">
+    <nav class="sidebar">
+      <button class="side active"><span data-icon="home"></span>Home</button>
+      <button class="side"><span data-icon="desktop"></span>Desktop</button>
+      <button class="side"><span data-icon="doc"></span>Documents</button>
+      <button class="side"><span data-icon="download"></span>Downloads</button>
+      <button class="side"><span data-icon="image"></span>Pictures</button>
+      <button class="side"><span data-icon="music"></span>Music</button>
+      <button class="side"><span data-icon="video"></span>Videos</button>
+      <hr>
+      <button class="side"><span data-icon="trash"></span>Trash</button>
+    </nav>
+    <div class="content">
+      <button class="file"><span class="folder"></span>Desktop</button>
+      <button class="file"><span class="folder"></span>Documents</button>
+      <button class="file"><span class="folder"></span>Downloads</button>
+      <button class="file"><span class="folder"></span>Music</button>
+      <button class="file"><span class="folder"></span>Pictures</button>
+      <button class="file"><span class="folder"></span>Videos</button>
+      <button class="file"><span class="docicon">PDF</span>Welcome to Pine OS.pdf</button>
+    </div>
+  </div>
+  <div class="status">7 items</div>
+</section>
+
+<!-- Start menu -->
+<div class="flyout" id="start">
+  <label class="ssearch"><span data-icon="search"></span><input id="startSearch" placeholder="Search apps, settings and files"></label>
+  <div class="slabel">All apps</div>
+  <div class="applist" id="applist"></div>
+  <div class="sfoot">
+    <button class="user"><span class="avatar">P</span><span>Pine user</span></button>
+    <button class="pwr" title="Power"><span data-icon="power"></span></button>
+  </div>
+</div>
+
+<!-- Quick settings -->
+<div class="flyout" id="quick">
+  <div class="qgrid">
+    <div class="qt on"><button class="qbtn" data-toggle><span data-icon="wifi"></span></button>Wi-Fi</div>
+    <div class="qt on"><button class="qbtn" data-toggle><span data-icon="bluetooth"></span></button>Bluetooth</div>
+    <div class="qt"><button class="qbtn" data-toggle><span data-icon="plane"></span></button>Airplane</div>
+    <div class="qt on" id="darkTile"><button class="qbtn" id="darkBtn"><span data-icon="contrast"></span></button>Dark mode</div>
+    <div class="qt"><button class="qbtn" data-toggle><span data-icon="moon"></span></button>Night light</div>
+    <div class="qt"><button class="qbtn" data-toggle><span data-icon="bell"></span></button>Do not disturb</div>
+  </div>
+  <div class="slider"><span data-icon="sun"></span><input type="range" value="70" aria-label="Brightness"></div>
+  <div class="slider"><span data-icon="volume"></span><input type="range" value="45" aria-label="Volume"></div>
+  <div class="qsec"><span>Accent color</span><div class="swatches" id="swatches"></div></div>
+  <div class="qfoot">
+    <span style="display:flex;align-items:center;gap:8px"><span data-icon="battery"></span>86%</span>
+    <button title="All settings"><span data-icon="gear"></span></button>
+  </div>
+</div>
+
+<!-- Calendar / notifications -->
+<div class="flyout" id="calendar">
+  <div class="calhead"><strong id="calTitle"></strong><span style="color:var(--muted)" id="calDate"></span></div>
+  <div class="calgrid" id="calgrid"></div>
+  <div class="notif">
+    <span class="tile" data-icon="pine"></span>
+    <div><strong>Welcome to Pine OS</strong><br><small>Your system is up to date.</small></div>
+  </div>
+</div>
+
+<!-- Taskbar: left-aligned like Windows -->
+<div id="taskbar">
+  <button class="tb" id="startBtn" title="Start"><span data-icon="pine"></span></button>
+  <button class="tb running focused" data-win="files" title="Files"><span class="tile" data-icon="folder"></span></button>
+  <button class="tb running" title="Firefox"><span class="tile" data-icon="globe"></span></button>
+  <button class="tb" title="App Store"><span class="tile" data-icon="bag"></span></button>
+  <button class="tb" title="Settings"><span class="tile" data-icon="gear"></span></button>
+  <button class="tb" title="Terminal"><span class="tile" data-icon="terminal"></span></button>
+  <div class="spacer"></div>
+  <div class="tray">
+    <button class="tb" title="Show hidden icons"><span data-icon="chevup"></span></button>
+    <button class="tb lang" id="langBtn" title="Keyboard layout"><span>ENG</span><span>US</span></button>
+    <button class="tb" id="trayBtn" title="Network, sound, battery"><span class="traygroup"><span data-icon="wifi"></span><span data-icon="volume"></span><span data-icon="battery"></span></span></button>
+    <button class="tb clock" id="clockBtn" title="Date and time"><span id="time"></span><span id="date"></span></button>
+  </div>
+</div>
+
+<div id="hint">Try it: click the <b>Pine logo</b>, the <b>tray icons</b> or the <b>clock</b></div>
+
+<script>
+  /* ---------- Icons (24x24 line icons) ---------- */
+  const ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5l2 2.2 3-.4.8 2.9 2.7 1.4-1 2.8 1 2.8-2.7 1.4-.8 2.9-3-.4-2 2.2-2-2.2-3 .4-.8-2.9-2.7-1.4 1-2.8-1-2.8 2.7-1.4.8-2.9 3 .4z"/>',
+    terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M12 15h5"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+    edit: '<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    download: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+    desktop: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    power: '<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="0.6" fill="currentColor"/>',
+    volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>',
+    battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/>',
+    bluetooth: '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
+    plane: '<path d="M10.5 4.5c0-1 .7-2 1.5-2s1.5 1 1.5 2V9l7 4v2l-7-2v4.5l2 1.5v1.5L12 20l-3.5.5V19l2-1.5V13l-7 2v-2l7-4z"/>',
+    contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+    moon: '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+    bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8"/><path d="M10 21h4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    chevup: '<path d="M6 15l6-6 6 6"/>',
+    left: '<path d="M15 6l-6 6 6 6"/>',
+    right: '<path d="M9 6l6 6-6 6"/>',
+    up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+    minus: '<path d="M5 12h14"/>',
+    square: '<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 14h6M9 17h4"/>',
+  };
+  // Pine logo (filled, two-tone) for the start button and notifications
+  const PINE = `<svg viewBox="640 200 392 360" class="pine">
+    <path style="fill: color-mix(in srgb, var(--accent) 80%, #fff)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+    <path style="fill: color-mix(in srgb, var(--accent) 70%, #000)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+    <rect x="831" y="455" width="10" height="90" rx="4" style="fill: color-mix(in srgb, var(--accent) 70%, #000)"/>
+  </svg>`;
+
+  function iconSvg(name) {
+    if (name === "pine") return PINE;
+    return `<svg class="i" viewBox="0 0 24 24">${ICONS[name] || ""}</svg>`;
+  }
+  function paintIcons(root = document) {
+    root.querySelectorAll("[data-icon]").forEach((el) => {
+      if (!el.dataset.painted) { el.insertAdjacentHTML("afterbegin", iconSvg(el.dataset.icon)); el.dataset.painted = "1"; }
+    });
+  }
+
+  /* ---------- Wallpaper waves (resting shape of the splash animation) ---------- */
+  (function drawWaves() {
+    const W = 1672, H = 941, N = 160;
+    const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const back = (u) => 0.762 + 0.165 * Math.cos(2 * Math.PI * (u - 0.43));
+    const front = (u) => 1.04 - 0.27 * smooth(0.42, 1.08, u);
+    const path = (f) => {
+      let d = "";
+      for (let i = 0; i <= N; i++) { const u = -0.02 + 1.04 * (i / N); d += (i ? "L" : "M") + (u * W).toFixed(1) + "," + (f(u) * H).toFixed(1); }
+      return d + `L${W * 1.02},${H + 20}L${-W * 0.02},${H + 20}Z`;
+    };
+    document.getElementById("wpWaveA").setAttribute("d", path(back));
+    document.getElementById("wpWaveB").setAttribute("d", path(front));
+  })();
+
+  /* ---------- Start menu app list ---------- */
+  const APPS = [
+    ["App Store", "bag"], ["Calculator", "calc"], ["Files", "folder"], ["Firefox", "globe"],
+    ["Image Viewer", "image"], ["Media Player", "video"], ["Music", "music"], ["PDF Reader", "pdf"],
+    ["Settings", "gear"], ["Terminal", "terminal"], ["Text Editor", "edit"],
+  ];
+  const applist = document.getElementById("applist");
+  function renderApps(filter = "") {
+    const f = filter.trim().toLowerCase();
+    applist.innerHTML = APPS.filter(([n]) => n.toLowerCase().includes(f))
+      .map(([n, ic]) => `<button class="app"${n === "Files" ? ' data-open="files"' : ""}><span class="tile" data-icon="${ic}"></span>${n}</button>`)
+      .join("") || `<div style="padding:16px;color:var(--muted)">No results for "${filter.replace(/[<>&"]/g, "")}"</div>`;
+    paintIcons(applist);
+  }
+  document.getElementById("startSearch").addEventListener("input", (e) => renderApps(e.target.value));
+
+  /* ---------- Accent colors (customizable) ---------- */
+  const ACCENTS = ["#3ccf7d", "#2ec4b6", "#4c8dff", "#9b7bff", "#ff6b9a", "#ff9f43"];
+  const swatches = document.getElementById("swatches");
+  swatches.innerHTML = ACCENTS.map((c, i) => `<button class="sw${i === 0 ? " on" : ""}" style="background:${c}" data-accent="${c}" title="${c}"></button>`).join("");
+  swatches.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-accent]");
+    if (!b) return;
+    document.documentElement.style.setProperty("--accent", b.dataset.accent);
+    swatches.querySelectorAll(".sw").forEach((s) => s.classList.toggle("on", s === b));
+  });
+
+  /* ---------- Flyouts ---------- */
+  const flyouts = { start: "startBtn", quick: "trayBtn", calendar: "clockBtn" };
+  function toggleFlyout(id) {
+    for (const [fid, bid] of Object.entries(flyouts)) {
+      const open = fid === id && !document.getElementById(fid).classList.contains("open");
+      document.getElementById(fid).classList.toggle("open", open);
+      document.getElementById(bid).classList.toggle("on", open);
+    }
+    if (id === "start" && document.getElementById("start").classList.contains("open")) {
+      setTimeout(() => document.getElementById("startSearch").focus(), 50);
+    }
+  }
+  for (const [fid, bid] of Object.entries(flyouts)) {
+    document.getElementById(bid).addEventListener("click", (e) => { e.stopPropagation(); toggleFlyout(fid); });
+    document.getElementById(fid).addEventListener("click", (e) => e.stopPropagation());
+  }
+  document.addEventListener("click", () => toggleFlyout(null));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") toggleFlyout(null);
+    if (e.key === "Meta") { e.preventDefault(); toggleFlyout("start"); }
+  });
+
+  /* Quick settings toggles */
+  document.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
+  document.getElementById("darkBtn").addEventListener("click", () => {
+    const light = document.documentElement.dataset.theme === "dark";
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    document.getElementById("darkTile").classList.toggle("on", !light);
+  });
+
+  /* Keyboard layout indicator */
+  const langs = [["ENG", "US"], ["HUN", "HU"]];
+  let langIdx = 0;
+  document.getElementById("langBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    langIdx = (langIdx + 1) % langs.length;
+    e.currentTarget.innerHTML = langs[langIdx].map((s) => `<span>${s}</span>`).join("");
+  });
+
+  /* ---------- Window behaviour ---------- */
+  const win = document.getElementById("files");
+  const winBtn = document.querySelector('[data-win="files"]');
+  function setWindow(state) {
+    win.classList.toggle("hidden", state !== "shown");
+    winBtn.classList.toggle("running", state !== "closed");
+    winBtn.classList.toggle("focused", state === "shown");
+  }
+  win.querySelector('[data-act="min"]').addEventListener("click", () => setWindow("min"));
+  win.querySelector('[data-act="close"]').addEventListener("click", () => setWindow("closed"));
+  win.querySelector('[data-act="max"]').addEventListener("click", () => win.classList.toggle("max"));
+  win.querySelector(".titlebar").addEventListener("dblclick", (e) => { if (!e.target.closest(".wbtn")) win.classList.toggle("max"); });
+  winBtn.addEventListener("click", () => setWindow(win.classList.contains("hidden") ? "shown" : "min"));
+  document.addEventListener("dblclick", (e) => { if (e.target.closest('.dicon[data-open="files"]')) setWindow("shown"); });
+  document.addEventListener("click", (e) => { if (e.target.closest('.app[data-open="files"]')) { setWindow("shown"); toggleFlyout(null); } });
+
+  // Drag the window by its title bar
+  (function drag() {
+    const bar = win.querySelector(".titlebar");
+    let sx, sy, ox, oy, dragging = false;
+    bar.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".wbtn") || win.classList.contains("max")) return;
+      dragging = true; sx = e.clientX; sy = e.clientY; ox = win.offsetLeft; oy = win.offsetTop;
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      win.style.left = ox + e.clientX - sx + "px";
+      win.style.top = Math.max(0, oy + e.clientY - sy) + "px";
+    });
+    bar.addEventListener("pointerup", () => (dragging = false));
+  })();
+
+  /* ---------- Clock and calendar ---------- */
+  function tickClock() {
+    const now = new Date();
+    document.getElementById("time").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("date").textContent = now.toLocaleDateString();
+  }
+  function buildCalendar() {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth();
+    document.getElementById("calTitle").textContent = now.toLocaleDateString([], { month: "long", year: "numeric" });
+    document.getElementById("calDate").textContent = now.toLocaleDateString([], { weekday: "long" });
+    const first = (new Date(y, m, 1).getDay() + 6) % 7; // Monday first
+    const days = new Date(y, m + 1, 0).getDate();
+    const prevDays = new Date(y, m, 0).getDate();
+    let html = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => `<span class="dow">${d}</span>`).join("");
+    for (let i = first; i > 0; i--) html += `<span class="dim">${prevDays - i + 1}</span>`;
+    for (let d = 1; d <= days; d++) html += `<span class="${d === now.getDate() ? "today" : ""}">${d}</span>`;
+    const tail = (7 - ((first + days) % 7)) % 7;
+    for (let d = 1; d <= tail; d++) html += `<span class="dim">${d}</span>`;
+    document.getElementById("calgrid").innerHTML = html;
+  }
+
+  paintIcons();
+  renderApps();
+  tickClock();
+  buildCalendar();
+  setInterval(tickClock, 10000);
+  setTimeout(() => { const h = document.getElementById("hint"); h.style.opacity = 0; setTimeout(() => h.remove(), 600); }, 7000);
+</script>
+</body>
+</html>

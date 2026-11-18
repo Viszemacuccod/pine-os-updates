@@ -1,0 +1,28 @@
+# live-build output
+distro/.build/
+distro/cache/
+distro/chroot/
+distro/binary/
+distro/local/
+distro/config/*
+!distro/config/hooks/
+!distro/config/includes.chroot/
+!distro/config/package-lists/
+!distro/config/includes.binary/
+distro/*.iso
+distro/*.packages
+distro/*.contents
+distro/*.files
+distro/*.zsync
+distro/build.log
+distro/chroot.*
+vm-disk.qcow2
+vm-ovmf-vars.fd
+distro/binary.*
+distro/*.contents
+!distro/config/bootloaders/
+# live-build's own default hooks/lists (symlinks created by lb config)
+distro/config/hooks/live/
+distro/config/hooks/normal/*
+!distro/config/hooks/normal/*pine*
+distro/config/package-lists/live.list.chroot

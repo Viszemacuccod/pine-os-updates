@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS live session setup
+Exec=pine-live-setup
+NoDisplay=true
+StartupNotify=false
+OnlyShowIn=XFCE;

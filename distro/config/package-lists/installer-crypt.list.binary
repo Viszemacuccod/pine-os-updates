@@ -1,0 +1,4 @@
+# Kept on the ISO; the installer adds it when "Encrypt" is ticked
+cryptsetup-initramfs
+cryptsetup
+keyutils

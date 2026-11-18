@@ -1,0 +1,31 @@
+#!/bin/sh
+# Pine OS: the session used when "Install Pine OS" is chosen in the boot menu.
+# Only the installer is shown - no taskbar, no desktop, no other apps.
+export XDG_CURRENT_DESKTOP=Pine-Installer
+
+xsetroot -solid '#06090C'
+xset s off s noblank -dpms
+setxkbmap -layout us,hu -variant , -option grp:win_space_toggle
+
+# Window manager for dialogs and full-screen; its shortcuts are reduced to Alt+F4,
+# which the installer itself ignores (closing is disabled in settings.conf).
+xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 1
+xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false
+xfconf-query -c xfce4-keyboard-shortcuts -p /xfwm4/custom -r -R 2>/dev/null
+xfconf-query -c xfce4-keyboard-shortcuts -p /xfwm4/custom/override -n -t bool -s true
+xfconf-query -c xfce4-keyboard-shortcuts -p '/xfwm4/custom/<Alt>F4' -n -t string -s close_window_key
+xfwm4 --compositor=off &
+sleep 1
+
+# Normally the installer's last page restarts the computer.
+# If it closes unexpectedly it is started again; after 3 quick failures the
+# normal desktop opens instead, so the user is never left with a blank screen.
+fails=0
+while :; do
+    start=$(date +%s)
+    PINE_KIOSK=1 pine-install
+    if [ $(( $(date +%s) - start )) -lt 30 ]; then fails=$((fails + 1)); else fails=0; fi
+    [ "$fails" -ge 3 ] && break
+done
+pkill -x xfwm4
+exec startxfce4

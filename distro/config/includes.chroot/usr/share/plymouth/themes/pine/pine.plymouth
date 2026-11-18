@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Pine OS
+Description=Pine OS boot splash: the waves slide in under the logo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pine
+ScriptFile=/usr/share/plymouth/themes/pine/pine.script

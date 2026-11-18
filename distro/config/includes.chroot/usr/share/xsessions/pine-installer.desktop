@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS Installer
+Comment=Full-screen Pine OS installer
+Exec=/usr/libexec/pine-installer-session
+NoDisplay=true

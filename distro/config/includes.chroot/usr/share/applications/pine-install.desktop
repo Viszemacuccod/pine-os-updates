@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Pine OS
+Name[hu]=Pine OS telepítése
+Comment=Install Pine OS on this computer
+Comment[hu]=A Pine OS telepítése erre a számítógépre
+Exec=pine-install
+Icon=pine-logo
+Terminal=false
+Categories=System;
+Keywords=install;installer;calamares;
+StartupNotify=true
+StartupWMClass=calamares

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Pine OS: if Pine OS is already installed on this computer, the USB's boot menu
+# offers "Start Pine OS" as the first (default) entry - so leaving the USB stick in
+# after installing still starts the installed system.
+set -e
+
+G=boot/grub/grub.cfg
+[ -f "$G" ] || exit 0
+grep -q 'Start Pine OS' "$G" && exit 0
+
+awk '
+{ print }
+/^source \/boot\/grub\/config.cfg/ && !done {
+    print ""
+    print "# Pine OS already installed on this computer? Then starting it is the first choice,"
+    print "# chosen automatically after 5 seconds. (The installer leaves /boot/grub/pine-installed.)"
+    print "if search --no-floppy --set=pine_root --file /boot/grub/pine-installed; then"
+    print "\texport pine_root"
+    print "\tset timeout=5"
+    print "\tmenuentry \"Start Pine OS\" --hotkey=s {"
+    print "\t\tset root=$pine_root"
+    print "\t\tset prefix=($pine_root)/boot/grub"
+    print "\t\tconfigfile /boot/grub/grub.cfg"
+    print "\t}"
+    print "fi"
+    done = 1
+}' "$G" > "$G.new"
+mv "$G.new" "$G"
+
+exit 0

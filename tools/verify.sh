@@ -1,0 +1,60 @@
+#!/bin/bash
+cd "$(dirname "$0")/../distro"
+ok() { echo "OK    $1"; }
+bad() { echo "FAIL  $1"; }
+pk=$(awk '{print $1}' pine-os-amd64.packages | sed 's/:amd64$//')
+for p in user-setup live-config xfce4-docklike-plugin xfce4-whiskermenu-plugin xfce4-xkb-plugin fonts-inter papirus-icon-theme gnome-themes-extra librsvg2-common slick-greeter firefox-esr; do
+  echo "$pk" | grep -qx "$p" && ok "package $p" || bad "package $p"
+done
+c=chroot
+grep -q 'PRETTY_NAME="Pine OS 1.0"' $c/usr/lib/os-release && ok "os-release says Pine OS" || bad "os-release"
+[ -s $c/usr/share/backgrounds/pine/pine-wallpaper.png ] && ok "wallpaper installed" || bad "wallpaper"
+grep -q pine-wallpaper.png $c/usr/share/backgrounds/xfce/xfce-x.svg && ok "XFCE default wallpaper redirected" || bad "xfce-x.svg"
+[ -e $c/usr/share/icons/hicolor/scalable/apps/pine-logo.svg ] && ok "logo icon installed" || bad "logo"
+grep -q docklike $c/etc/xdg/xfce4/panel/default.xml && ok "panel default = Pine layout" || bad "panel default"
+grep -q 'Super_L' $c/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml && ok "Windows shortcuts" || bad "shortcuts"
+[ -e $c/etc/skel/.config/gtk-3.0/gtk.css ] && ok "Pine colors (gtk.css) in skel" || bad "gtk.css"
+grep -q slick-greeter $c/etc/lightdm/lightdm.conf.d/50-pine.conf && ok "login screen config" || bad "lightdm"
+ls $c/usr/share/fonts/opentype/inter $c/usr/share/fonts/truetype/inter 2>/dev/null | head -1 | grep -q . && ok "Inter font files" || bad "Inter font"
+echo "--- build 3 ---"
+for p in calamares calamares-settings-debian ntfs-3g efibootmgr x11-xserver-utils; do
+  echo "$pk" | grep -qx "$p" && ok "package $p" || bad "package $p"
+done
+[ -e $c/etc/xdg/xfce4/panel/docklike.rc ] && ok "pinned apps file (docklike.rc)" || bad "docklike.rc"
+grep -q '^branding: pine' $c/etc/calamares/settings.conf && ok "installer uses Pine branding" || bad "settings.conf"
+grep -q 'pinecleanup' $c/etc/calamares/settings.conf && ok "installer cleanup step" || bad "cleanup step"
+grep -q '${first}-pc' $c/etc/calamares/modules/users.conf && ok "Pine users.conf (not Debian's)" || bad "users.conf overwritten"
+grep -q "'calamares'" $c/etc/calamares/modules/packages.conf && ok "Pine packages.conf" || bad "packages.conf"
+ls $c/etc/calamares/branding/pine/{logo,welcome,slide1,slide4}.png >/dev/null 2>&1 && ok "installer artwork" || bad "artwork"
+[ -x $c/usr/bin/pine-install ] && [ -x $c/usr/bin/pine-live-setup ] && ok "launcher scripts executable" || bad "launcher scripts"
+[ ! -e $c/usr/share/applications/calamares-install-debian.desktop ] && [ ! -e $c/etc/xdg/autostart/calamares-desktop-icon.desktop ] && ok "Debian launcher removed" || bad "Debian launcher still there"
+[ -L $c/etc/systemd/system/multi-user.target.wants/pine-hw-setup.service ] && ok "battery check enabled" || bad "pine-hw-setup not enabled"
+for d in grub-pc grub-efi-amd64 grub-efi-amd64-signed shim-signed cryptsetup-initramfs; do
+  ls binary/pool/*/*/*/${d}_*.deb >/dev/null 2>&1 && ok "ISO pool has $d" || bad "pool missing $d"
+done
+[ -s binary/dists/trixie/main/binary-amd64/Packages.gz ] && ok "ISO package index" || bad "dists index"
+echo "--- build 4 ---"
+for p in plymouth plymouth-label; do echo "$pk" | grep -qx "$p" && ok "package $p" || bad "package $p"; done
+grep -q 'dictcheck=0' $c/etc/calamares/modules/users.conf && grep -q 'allowWeakPasswordsDefault: true' $c/etc/calamares/modules/users.conf && ok "password check fixed" || bad "users.conf password settings"
+sudo chroot $c plymouth-set-default-theme 2>/dev/null | grep -qx pine && ok "default splash = pine" || bad "splash theme"
+n=$(lsinitramfs binary/live/initrd.img 2>/dev/null | grep -c 'plymouth/themes/pine/frame-')
+[ "$n" = 65 ] && ok "boot image has all 65 splash frames" || bad "boot image splash frames: $n"
+lsinitramfs binary/live/initrd.img 2>/dev/null | grep -q 'renderers/drm.so' && ok "boot image has graphics renderer" || bad "drm renderer"
+lsinitramfs binary/live/initrd.img 2>/dev/null | grep -q 'label-pango.so' && ok "boot image has text support (unlock prompt)" || bad "label plugin"
+ls -lh binary/live/initrd.img | awk '{print "      boot image size: " $5}'
+echo "--- build 5 ---"
+grep -q 'shellprocess@pinebootorder' $c/etc/calamares/settings.conf && ok "installer sets UEFI boot order" || bad "pinebootorder step"
+[ -x $c/usr/libexec/pine-set-bootorder ] && ok "pine-set-bootorder executable" || bad "pine-set-bootorder"
+grep -q '^disable-cancel: true' $c/etc/calamares/settings.conf && ok "installer can't be closed" || bad "disable-cancel"
+grep -q 'restartNowMode: always' $c/etc/calamares/modules/finished.conf && ok "finish page restarts" || bad "finished.conf"
+[ -x $c/usr/libexec/pine-installer-session ] && [ -e $c/usr/share/xsessions/pine-installer.desktop ] && ok "full-screen installer session" || bad "installer session"
+[ -L $c/etc/systemd/system/multi-user.target.wants/pine-installer-mode.service ] && ok "installer mode service enabled" || bad "pine-installer-mode not enabled"
+grep -q 'shellprocess@pinesecureboot' $c/etc/calamares/settings.conf && ok "installer adds signed shim + GRUB (Secure Boot)" || bad "pinesecureboot step"
+[ -e $c/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml ] && grep -q pine-installed binary/boot/grub/grub.cfg && ok "USB menu finds installed Pine OS by marker" || bad "grub marker search"
+grep -q 'Start Pine OS' binary/boot/grub/grub.cfg && ok "USB menu: Start installed Pine OS" || bad "grub Start Pine OS entry"
+echo "--- boot menu entries ---"
+echo "GRUB (UEFI), in order:"; grep -E '^menuentry' binary/boot/grub/grub.cfg | head -4
+echo "isolinux (BIOS):"; grep -E 'menu label|menu default|append' binary/isolinux/live.cfg
+echo "--- kernel boot options ---"
+grep -E 'linux.*boot=live' binary/boot/grub/grub.cfg | head -2
+sha256sum pine-os-amd64.hybrid.iso

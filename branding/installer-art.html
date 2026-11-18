@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pine installer art</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#0B1215;overflow:hidden}
+  .slide{position:relative;width:1200px;height:600px;background:#111A1E;border-radius:0;overflow:hidden;font-family:Inter,sans-serif;color:#F2F4F3}
+  .s{position:absolute;left:72px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;z-index:1;width:560px}
+  .badge{width:84px;height:84px;border-radius:22px;display:grid;place-items:center;background:rgba(60,207,125,.14);color:#3CCF7D}
+  .badge svg{width:42px;height:42px}
+  h2{font:600 46px/1.15 Poppins,sans-serif;margin:28px 0 14px;letter-spacing:-.6px}
+  p{color:#8A9A93;font-size:22px;line-height:1.5;margin:0}
+  .art{position:absolute;inset:0;width:100%;height:100%}
+  .dots{position:absolute;left:72px;bottom:44px;display:flex;gap:9px;z-index:2}
+  .dots i{width:10px;height:10px;border-radius:5px;background:#8A9A93;opacity:.4}
+  .dots i.on{width:32px;opacity:1;background:#3CCF7D}
+  .welcome{width:900px;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0B1215;color:#F2F4F3}
+  .wm{font:600 92px/1 Poppins,sans-serif;letter-spacing:-1px;margin-top:6px}
+  .wm b{color:#3CCF7D;font-weight:600}
+  .logo{width:512px;height:512px;display:grid;place-items:center;background:transparent}
+</style></head><body>
+<div id="root"></div>
+<script>
+const TREE = "M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z";
+const tree = (w) => `<svg viewBox="630 195 412 300" width="${w}" height="${w*300/412}"><defs>
+  <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE7B0"/><stop offset="1" stop-color="#3CCF7D"/></linearGradient>
+  <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3CCF7D"/><stop offset="1" stop-color="#1F7A4D"/></linearGradient></defs>
+  <path fill="url(#gl)" d="${TREE}"/><path fill="url(#gr)" transform="translate(1672 0) scale(-1 1)" d="${TREE}"/>
+  <rect x="832" y="462" width="8" height="30" fill="#1F7A4D"/></svg>`;
+const I = {
+  rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 4-2 6 2 0 4.7-.5 6-2"/><path d="M9 18l-3-3c1-4 4.5-10 12-12 0 0 .5 7-12 12"/><circle cx="15" cy="9" r="1.6"/><path d="M9 15l-2 4M15 9l4 2"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12c-2 0-3 2-3 4 0 1.5-1 3-1 3s4 1 6-1c1-1 1-3 0-4"/></svg>',
+};
+const SLIDES = [
+  { ic: "rocket", t: "Fast and light", p: "Pine OS starts quickly and stays smooth, even on older computers." },
+  { ic: "bag", t: "Thousands of free apps", p: "Open the App Store to install browsers, games, office tools and more in one click." },
+  { ic: "shield", t: "Safe by default", p: "Security updates install in the background. No viruses to worry about." },
+  { ic: "brush", t: "Make it yours", p: "Switch between dark and light, pick an accent color and a wallpaper in Settings." },
+];
+const q = new URLSearchParams(location.search);
+const root = document.getElementById("root");
+if (q.has("slide")) {
+  const n = +q.get("slide"), s = SLIDES[n];
+  root.innerHTML = `<div class="slide">
+    <svg class="art" viewBox="0 0 1200 600" preserveAspectRatio="none">
+      <path d="M0 600 C 380 470, 680 600, 1200 300 V600z" fill="#0f2a1f"/>
+      <path d="M500 600 C 820 530, 1020 490, 1200 440 V600z" fill="#14412e"/></svg>
+    <div style="position:absolute;right:110px;top:70px;opacity:.95">${tree(330)}</div>
+    <div class="s"><span class="badge">${I[s.ic]}</span><h2>${s.t}</h2><p>${s.p}</p></div>
+    <div class="dots">${SLIDES.map((_, i) => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</div></div>`;
+} else if (q.has("welcome")) {
+  root.innerHTML = `<div class="welcome">${tree(220)}<div class="wm">Pine <b>OS</b></div></div>`;
+} else {
+  document.documentElement.style.background = document.body.style.background = "transparent";
+  root.innerHTML = `<div class="logo">${tree(470)}</div>`;
+}
+</script></body></html>

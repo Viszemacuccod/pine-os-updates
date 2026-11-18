@@ -1,0 +1,10 @@
+[user]
+pinned=/usr/share/applications/thunar.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/applications/org.gnome.Software.desktop;/usr/share/applications/xfce-settings-manager.desktop;/usr/share/applications/xfce4-terminal.desktop;
+forceIconSize=true
+iconSize=26
+indicatorColorFromTheme=false
+indicatorColor=rgb(60,207,125)
+inactiveColor=rgb(138,154,147)
+indicatorStyle=0
+showPreviews=true
+middleButtonBehavior=0
