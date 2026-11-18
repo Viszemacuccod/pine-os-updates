@@ -15,7 +15,7 @@ panel=0
 if pgrep -x xfce4-panel >/dev/null; then xfce4-panel --quit; panel=1; fi
 
 xhost +si:localuser:root >/dev/null 2>&1
-sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
+sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" LANG="${LANG:-hu_HU.UTF-8}" LANGUAGE="$LANGUAGE" QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
 xhost -si:localuser:root >/dev/null 2>&1
 
 [ "$panel" = 1 ] && setsid xfce4-panel >/dev/null 2>&1 &

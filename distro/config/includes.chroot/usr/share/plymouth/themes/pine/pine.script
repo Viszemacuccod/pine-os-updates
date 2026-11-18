@@ -74,7 +74,7 @@ fun show_dialog(prompt, text) {
 }
 
 fun display_password_callback(prompt, bullets) {
-    if (prompt == "") prompt = "Enter your password to unlock the disk";
+    if (prompt == "") prompt = "Add meg a jelszót a lemez feloldásához";
     dots = "";
     for (i = 0; i < bullets && i < 32; i++) dots = dots + "● ";
     show_dialog(prompt, dots);

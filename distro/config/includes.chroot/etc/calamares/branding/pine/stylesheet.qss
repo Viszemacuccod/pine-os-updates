@@ -98,3 +98,11 @@ QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 QToolTip { background-color: #111A1E; color: #F2F4F3; border: 1px solid #22312F; padding: 4px; }
 QMessageBox { background-color: #0B1215; }
 QSplitter::handle { background-color: #22312F; }
+
+/* No "About Calamares" button in the sidebar (QSS can't hide a widget, so it is shrunk to nothing) */
+#aboutButton {
+    min-height: 0px; max-height: 0px; min-width: 0px; max-width: 0px;
+    padding: 0px; margin: 0px; border: none;
+    background: transparent; color: transparent;
+    qproperty-iconSize: 0px 0px;
+}

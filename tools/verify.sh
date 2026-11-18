@@ -2,12 +2,12 @@
 cd "$(dirname "$0")/../distro"
 ok() { echo "OK    $1"; }
 bad() { echo "FAIL  $1"; }
-pk=$(awk '{print $1}' pine-os-amd64.packages | sed 's/:amd64$//')
+pk=$(awk '{print $1}' pine-os-*-amd64.packages | sed 's/:amd64$//')
 for p in user-setup live-config xfce4-docklike-plugin xfce4-whiskermenu-plugin xfce4-xkb-plugin fonts-inter papirus-icon-theme gnome-themes-extra librsvg2-common slick-greeter firefox-esr; do
   echo "$pk" | grep -qx "$p" && ok "package $p" || bad "package $p"
 done
 c=chroot
-grep -q 'PRETTY_NAME="Pine OS 1.0"' $c/usr/lib/os-release && ok "os-release says Pine OS" || bad "os-release"
+grep -q "PRETTY_NAME=\"Pine OS $(cat ../VERSION)\"" $c/usr/lib/os-release && ok "os-release says Pine OS $(cat ../VERSION)" || bad "os-release"
 [ -s $c/usr/share/backgrounds/pine/pine-wallpaper.png ] && ok "wallpaper installed" || bad "wallpaper"
 grep -q pine-wallpaper.png $c/usr/share/backgrounds/xfce/xfce-x.svg && ok "XFCE default wallpaper redirected" || bad "xfce-x.svg"
 [ -e $c/usr/share/icons/hicolor/scalable/apps/pine-logo.svg ] && ok "logo icon installed" || bad "logo"
@@ -46,15 +46,33 @@ echo "--- build 5 ---"
 grep -q 'shellprocess@pinebootorder' $c/etc/calamares/settings.conf && ok "installer sets UEFI boot order" || bad "pinebootorder step"
 [ -x $c/usr/libexec/pine-set-bootorder ] && ok "pine-set-bootorder executable" || bad "pine-set-bootorder"
 grep -q '^disable-cancel: true' $c/etc/calamares/settings.conf && ok "installer can't be closed" || bad "disable-cancel"
-grep -q 'restartNowMode: always' $c/etc/calamares/modules/finished.conf && ok "finish page restarts" || bad "finished.conf"
+grep -q 'restartNowMode: always' $c/etc/calamares/modules/finishedq.conf && ok "finish page restarts" || bad "finishedq.conf"
 [ -x $c/usr/libexec/pine-installer-session ] && [ -e $c/usr/share/xsessions/pine-installer.desktop ] && ok "full-screen installer session" || bad "installer session"
 [ -L $c/etc/systemd/system/multi-user.target.wants/pine-installer-mode.service ] && ok "installer mode service enabled" || bad "pine-installer-mode not enabled"
 grep -q 'shellprocess@pinesecureboot' $c/etc/calamares/settings.conf && ok "installer adds signed shim + GRUB (Secure Boot)" || bad "pinesecureboot step"
 [ -e $c/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml ] && grep -q pine-installed binary/boot/grub/grub.cfg && ok "USB menu finds installed Pine OS by marker" || bad "grub marker search"
 grep -q 'Start Pine OS' binary/boot/grub/grub.cfg && ok "USB menu: Start installed Pine OS" || bad "grub Start Pine OS entry"
+echo "--- 0.6 ---"
+V=$(cat ../VERSION)
+grep -q "version: *$V" $c/etc/calamares/branding/pine/branding.desc && ok "installer shows Pine OS $V" || bad "branding.desc version"
+grep -q "Pine OS $V" $c/etc/issue && ok "console greeting says Pine OS $V" || bad "/etc/issue"
+[ -e $c/usr/lib/os-release.debian ] && ok "os-release diverted (survives base-files updates)" || bad "os-release divert"
+ls $c/usr/share/grub/themes/pine/inter-regular-22.pf2 $c/usr/share/grub/themes/pine/inter-bold-36.pf2 >/dev/null 2>&1 && ok "installed boot menu: Pine theme + Inter fonts" || bad "GRUB theme fonts"
+grep -q 'GRUB_THEME=' $c/etc/default/grub.d/pine.cfg && ok "installed boot menu uses Pine theme" || bad "grub.d/pine.cfg"
+grep -q 'title-text: ""' binary/boot/grub/live-theme/theme.txt && grep -q 'Pine OS telepítése' binary/boot/grub/grub.cfg && ok "USB boot menu (UEFI): Pine theme, Hungarian" || bad "USB GRUB theme"
+grep -q '2a9d63' binary/isolinux/stdmenu.cfg && ok "USB boot menu (BIOS): Pine colors" || bad "isolinux colors"
+for p in unattended-upgrades package-update-indicator firefox-esr-l10n-hu hunspell-hu; do echo "$pk" | grep -qx "$p" && ok "package $p" || bad "package $p"; done
+grep -q 'Unattended-Upgrade "1"' $c/etc/apt/apt.conf.d/20auto-upgrades && ok "automatic updates on" || bad "20auto-upgrades"
+grep -q 'shellprocess@pinesources' $c/etc/calamares/settings.conf && ok "installer writes Pine apt sources (incl. security)" || bad "pinesources step"
+grep -q 'run/live/medium' $c/etc/xdg/autostart/org.guido-berhoerster.code.package-update-indicator.desktop && ok "update indicator (not in live session)" || bad "indicator autostart"
+grep -q 'locales=hu_HU.UTF-8' binary/boot/grub/grub.cfg && ok "live session boots in Hungarian" || bad "locale boot option"
+grep -q '"hu,us"' $c/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/keyboard-layout.xml && ok "keyboard: Hungarian first" || bad "keyboard layout"
+ls $c/etc/calamares/branding/pine/hu/slide4.png $c/etc/calamares/branding/pine/show.qml >/dev/null 2>&1 && ok "installer slides (hu + en)" || bad "slideshow"
+grep -q '^  - finishedq' $c/etc/calamares/settings.conf && [ -e $c/etc/calamares/branding/pine/finishedq.qml ] && ok "Pine finish page" || bad "finishedq"
+grep -q '#aboutButton' $c/etc/calamares/branding/pine/stylesheet.qss && ok "About button hidden" || bad "aboutButton"
 echo "--- boot menu entries ---"
 echo "GRUB (UEFI), in order:"; grep -E '^menuentry' binary/boot/grub/grub.cfg | head -4
 echo "isolinux (BIOS):"; grep -E 'menu label|menu default|append' binary/isolinux/live.cfg
 echo "--- kernel boot options ---"
 grep -E 'linux.*boot=live' binary/boot/grub/grub.cfg | head -2
-sha256sum pine-os-amd64.hybrid.iso
+sha256sum pine-os-*.hybrid.iso

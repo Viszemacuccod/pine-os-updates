@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Keyboard layouts: English (US) + Hungarian, switch with Super+Space -->
+<!-- Keyboard layouts: Hungarian + English (US), switch with Super+Space -->
 <channel name="keyboard-layout" version="1.0">
   <property name="Default" type="empty">
     <property name="XkbDisable" type="bool" value="false"/>
-    <property name="XkbLayout" type="string" value="us,hu"/>
+    <property name="XkbLayout" type="string" value="hu,us"/>
     <property name="XkbVariant" type="string" value=","/>
     <property name="XkbOptions" type="empty">
       <property name="Group" type="string" value="grp:win_space_toggle"/>

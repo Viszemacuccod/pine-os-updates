@@ -1,0 +1,4 @@
+// Pine OS: check for updates every day and install them in the background.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";

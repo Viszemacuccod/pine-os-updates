@@ -1,0 +1,4 @@
+# Pine OS defaults
+[org.guido-berhoerster.code.package-update-indicator]
+update-command='gnome-software --mode=updates'
+always-active=false

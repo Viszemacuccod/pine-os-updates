@@ -59,6 +59,10 @@ flatpak
 gnome-software
 gnome-software-plugin-flatpak
 
+# --- Updates (security updates install automatically; tray icon when updates wait) ---
+unattended-upgrades
+package-update-indicator
+
 # --- Installer (live session only; removed from the installed system) ---
 calamares
 calamares-settings-debian
@@ -72,6 +76,10 @@ efibootmgr
 # --- Boot splash ---
 plymouth
 plymouth-label
+
+# --- Hungarian language (default) ---
+firefox-esr-l10n-hu
+hunspell-hu
 
 # --- Look ---
 fonts-inter

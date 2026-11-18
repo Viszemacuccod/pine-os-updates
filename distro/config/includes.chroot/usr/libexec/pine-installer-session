@@ -5,7 +5,7 @@ export XDG_CURRENT_DESKTOP=Pine-Installer
 
 xsetroot -solid '#06090C'
 xset s off s noblank -dpms
-setxkbmap -layout us,hu -variant , -option grp:win_space_toggle
+setxkbmap -layout hu,us -variant , -option grp:win_space_toggle
 
 # Window manager for dialogs and full-screen; its shortcuts are reduced to Alt+F4,
 # which the installer itself ignores (closing is disabled in settings.conf).

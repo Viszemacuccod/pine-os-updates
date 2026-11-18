@@ -35,10 +35,17 @@ const I = {
 const SLIDES = [
   { ic: "rocket", t: "Fast and light", p: "Pine OS starts quickly and stays smooth, even on older computers." },
   { ic: "bag", t: "Thousands of free apps", p: "Open the App Store to install browsers, games, office tools and more in one click." },
-  { ic: "shield", t: "Safe by default", p: "Security updates install in the background. No viruses to worry about." },
-  { ic: "brush", t: "Make it yours", p: "Switch between dark and light, pick an accent color and a wallpaper in Settings." },
+  { ic: "shield", t: "Safe by default", p: "Security updates install by themselves, in the background." },
+  { ic: "brush", t: "Make it yours", p: "Pick a wallpaper and change the look in Settings." },
+];
+const SLIDES_HU = [
+  { ic: "rocket", t: "Gyors és könnyű", p: "A Pine OS gyorsan indul és gördülékenyen fut, régebbi gépeken is." },
+  { ic: "bag", t: "Rengeteg ingyenes alkalmazás", p: "Az Alkalmazásboltból egy kattintással telepíthetsz böngészőt, játékokat, irodai programokat." },
+  { ic: "shield", t: "Alapból biztonságos", p: "A biztonsági frissítések maguktól, a háttérben települnek." },
+  { ic: "brush", t: "Legyen a tiéd", p: "Válassz háttérképet, és szabd testre a megjelenést a Beállításokban." },
 ];
 const q = new URLSearchParams(location.search);
+if (q.get("lang") === "hu") SLIDES.splice(0, SLIDES.length, ...SLIDES_HU);
 const root = document.getElementById("root");
 if (q.has("slide")) {
   const n = +q.get("slide"), s = SLIDES[n];

@@ -1,0 +1,127 @@
+#!/bin/sh
+# Pine OS: boot menu look and language (runs on the ISO tree, after 9100-9120).
+#  - Pine colors and layout for the UEFI (GRUB) and BIOS (isolinux) menus
+#  - no "Live Boot Menu" title, no start-up beep
+#  - Hungarian entry names (Pine OS's default language)
+set -e
+
+# ---------- UEFI: GRUB ----------
+T=boot/grub/live-theme/theme.txt
+if [ -f "$T" ]; then
+    cat > "$T" <<'THEME'
+desktop-image: "../splash.png"
+title-text: ""
+message-font: "Unifont Regular 16"
+message-color: "#F2F4F3"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+        left = 25%
+        width = 50%
+        top = 44%
+        height = 40%
+        item_font = "Unifont Regular 16"
+        item_color = "#8A9A93"
+        selected_item_font = "Unifont Regular 16"
+        selected_item_color = "#3DD68C"
+        item_height = 20
+        item_padding = 0
+        item_spacing = 6
+        icon_width = 0
+        icon_height = 0
+        item_icon_space = 0
+}
+
++ progress_bar {
+        id = "__timeout__"
+        left = 25%
+        width = 50%
+        top = 86%
+        height = 16
+        font = "Unifont Regular 16"
+        text_color = "#F2F4F3"
+        fg_color = "#2a9d63"
+        bg_color = "#13241C"
+        border_color = "#13241C"
+        text = "Automatikus indítás %d mp múlva"
+}
+
++ label {
+        top = 100%-28
+        left = 0
+        width = 100%
+        height = 20
+        align = "center"
+        color = "#8A9A93"
+        font = "Unifont Regular 16"
+        text = "Enter: indítás   e: szerkesztés   c: parancssor"
+}
+THEME
+fi
+# No beep when the menu appears
+if [ -f boot/grub/config.cfg ]; then
+    sed -i '/^insmod play$/d; /^play /d' boot/grub/config.cfg
+fi
+
+G=boot/grub/grub.cfg
+if [ -f "$G" ]; then
+    sed -i \
+        -e 's/"Start Pine OS"/"Pine OS indítása"/' \
+        -e 's/"Install Pine OS"/"Pine OS telepítése"/' \
+        -e 's/"Try Pine OS (safe graphics)"/"Pine OS kipróbálása (biztonságos grafika)"/' \
+        -e 's/"Try Pine OS"/"Pine OS kipróbálása"/' \
+        -e "s/'Utilities...'/'Eszközök...'/" \
+        -e 's/"UEFI Firmware Settings"/"UEFI beállítások"/' \
+        -e 's/"Verify integrity of the boot medium"/"A telepítő ellenőrzése"/' \
+        "$G"
+fi
+
+# ---------- BIOS: isolinux ----------
+# syslinux shows text in code page 437 (has á é í ó ö ú ü, but not ő ű)
+to437() { printf '%s' "$1" | iconv -f UTF-8 -t CP437; }
+if [ -d isolinux ]; then
+    S=isolinux/stdmenu.cfg
+    cat > "$S" <<'STD'
+menu background splash.png
+menu color screen	* #00000000 #00000000 none
+menu color border	* #00000000 #00000000 none
+menu color title	* #00000000 #00000000 none
+menu color unsel	* #ff8a9a93 #00000000 none
+menu color hotkey	* #ff8a9a93 #00000000 none
+menu color sel		* #ffffffff #ff2a9d63 none
+menu color hotsel	* #ffffffff #ff2a9d63 none
+menu color tabmsg	* #ff8a9a93 #00000000 none
+menu color timeout_msg	* #ff8a9a93 #00000000 none
+menu color timeout	* #ff3dd68c #00000000 none
+menu color help		* #ff8a9a93 #00000000 none
+menu vshift 13
+menu rows 8
+menu helpmsgrow 22
+menu cmdlinerow 22
+menu timeoutrow 22
+menu tabmsgrow 24
+menu hshift 18
+menu width 44
+STD
+    printf 'menu tabmsg %s\n' "$(to437 'Enter: indítás   Tab: szerkesztés')" >> "$S"
+
+    M=isolinux/menu.cfg
+    if [ -f "$M" ]; then
+        sed -i \
+            -e 's/^menu title Boot menu.*$/menu title/' \
+            -e "s/^\tmenu label ^Utilities$/\tmenu label $(to437 '^Eszközök')/" \
+            -e "s/^\tmenu title Utilities$/\tmenu title $(to437 'Eszközök')/" \
+            -e "s/^\t\tmenu label ^Back..$/\t\tmenu label $(to437 '^Vissza')/" \
+            "$M"
+    fi
+    L=isolinux/live.cfg
+    if [ -f "$L" ]; then
+        sed -i \
+            -e "s/menu label ^Install Pine OS$/menu label $(to437 'Pine OS ^telepítése')/" \
+            -e "s/menu label Try Pine OS (safe graphics)$/menu label $(to437 'Pine OS kipróbálása (biztonságos grafika)')/" \
+            -e "s/menu label ^Try Pine OS$/menu label $(to437 'Pine OS ^kipróbálása')/" \
+            "$L"
+    fi
+fi
+
+exit 0

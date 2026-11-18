@@ -15,10 +15,10 @@ navigation:   widget
 strings:
     productName:         Pine OS
     shortProductName:    Pine OS
-    version:             1.0
-    shortVersion:        1.0
-    versionedName:       Pine OS 1.0
-    shortVersionedName:  Pine OS 1.0
+    version:             0.6
+    shortVersion:        0.6
+    versionedName:       Pine OS 0.6
+    shortVersionedName:  Pine OS 0.6
     bootloaderEntryName: Pine OS
     productUrl:          ""
     supportUrl:          ""
@@ -31,12 +31,9 @@ images:
     productIcon:         "logo.png"
     productWelcome:      "welcome.png"
 
-# Shown while Pine OS is being copied to the disk
-slideshow:
-    - "slide1.png"
-    - "slide2.png"
-    - "slide3.png"
-    - "slide4.png"
+# Shown while Pine OS is being copied to the disk (Hungarian or English pictures)
+slideshow:     "show.qml"
+slideshowAPI:  2
 
 style:
    SidebarBackground:        "#06090C"

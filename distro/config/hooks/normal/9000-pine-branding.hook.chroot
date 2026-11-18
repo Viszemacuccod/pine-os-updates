@@ -2,6 +2,19 @@
 # Pine OS: runs inside the new system during the build.
 set -e
 
+# Pine OS name: os-release (from includes.chroot) and the console greeting.
+# Diverted, so base-files updates keep Pine's versions (and never stop
+# automatic updates with a "config file changed" question).
+. /usr/lib/os-release
+cp /usr/lib/os-release /tmp/pine-os-release
+dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+cp /tmp/pine-os-release /usr/lib/os-release && rm /tmp/pine-os-release
+for f in /etc/issue /etc/issue.net; do
+    dpkg-divert --quiet --local --rename --divert "$f.debian" --add "$f"
+done
+printf '%s \\n \\l\n\n' "$PRETTY_NAME" > /etc/issue
+printf '%s\n' "$PRETTY_NAME" > /etc/issue.net
+
 # XFCE's built-in default wallpaper becomes the Pine wallpaper
 # (fallback for monitors not listed in xfce4-desktop.xml)
 ln -sf ../pine/pine-wallpaper.png /usr/share/backgrounds/xfce/pine-wallpaper.png
@@ -31,6 +44,35 @@ chmod 755 /usr/libexec/pine-installer-session /usr/libexec/pine-set-bootorder
 # Boot splash: Pine wave animation (rebuilds the boot image with it)
 plymouth-set-default-theme pine
 update-initramfs -u -k all
+
+# Boot menu of the installed system: Inter fonts for the Pine GRUB theme
+T=/usr/share/grub/themes/pine
+F=/usr/share/fonts/opentype/inter
+for size in 20 22; do grub-mkfont -r 0x20-0x24F,0x2000-0x206F -s $size -o $T/inter-regular-$size.pf2 $F/Inter-Regular.otf 2>/dev/null; done
+for size in 22 36; do grub-mkfont -r 0x20-0x24F,0x2000-0x206F -s $size -o $T/inter-bold-$size.pf2 $F/Inter-Bold.otf 2>/dev/null; done
+
+# Update indicator: tray icon only when updates wait, opens GNOME Software's
+# update page (90_pine.gschema.override); not started in the live session.
+# The package's autostart file is diverted (not edited), so its updates never
+# stop automatic updates with a "config file changed" question.
+A=/etc/xdg/autostart/org.guido-berhoerster.code.package-update-indicator.desktop
+if [ -e "$A" ]; then
+    dpkg-divert --quiet --local --rename --divert "$A.debian" --add "$A"
+fi
+cat > "$A" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Package Update Indicator
+Name[hu]=Frissítésjelző
+Comment=Notify about available software updates
+Comment[hu]=Jelzi, ha szoftverfrissítések érhetők el
+Icon=system-software-update
+Exec=sh -c '[ -d /run/live/medium ] || exec package-update-indicator'
+Terminal=false
+NoDisplay=true
+NotShowIn=GNOME;KDE;
+DESKTOP
+glib-compile-schemas /usr/share/glib-2.0/schemas
 
 # Icon and font caches (for the Pine logo and Inter)
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
