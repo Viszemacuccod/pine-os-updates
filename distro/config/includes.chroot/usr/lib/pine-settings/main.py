@@ -21,9 +21,9 @@ from common import load_config, DEFAULT_ACCENT  # noqa: E402
 APP_ID = "org.pineos.Settings"
 
 # ---------------------------------------------------------------- pages
-import pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_accounts, pg_time, pg_access, pg_update  # noqa
+import pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update  # noqa
 
-MODULES = [pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_accounts, pg_time, pg_access, pg_update]
+MODULES = [pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update]
 
 # Sidebar order: (page id, label, icon)
 NAV = [
@@ -33,6 +33,7 @@ NAV = [
     ("network", "Network & internet", "network-wireless-symbolic" if pg_network.has_wifi() else "network-wired-symbolic"),
     ("personal", "Personalization", "applications-graphics-symbolic"),
     ("apps", "Apps", "view-app-grid-symbolic"),
+    ("startup", "Startup", "system-run-symbolic"),
     ("accounts", "Accounts", "system-users-symbolic"),
     ("time", "Time & language", "preferences-system-time-symbolic"),
     ("access", "Accessibility", "preferences-desktop-accessibility-symbolic"),
@@ -48,7 +49,7 @@ for m in MODULES:
 # Names that may be given on the command line
 ALIASES = {"bluetooth": "devices", "wifi": "network", "background": "personal",
            "wallpaper": "personal", "language": "time", "users": "accounts",
-           "updates": "update", "mouse": "mouse", "printers": "printers"}
+           "updates": "update", "mouse": "mouse", "printers": "printers", "autostart": "startup"}
 
 
 from look import theme_css  # noqa: E402  (Pine colors, shared with Welcome)

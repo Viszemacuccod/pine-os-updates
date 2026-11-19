@@ -1,4 +1,5 @@
-"""Apps: default apps, startup apps, installed apps."""
+"""Apps: default apps, installed apps (startup apps are on the Startup page, pg_startup; the
+helpers for them stay here)."""
 import glob
 import os
 import re
@@ -63,6 +64,18 @@ def default_row(title, mimes, icon):
 
 
 # ================================================================ startup apps
+# Parts of the system that start at sign-in: not shown (switching them off would break things;
+# some are started by Pine itself only when needed, e.g. blueman while Bluetooth is on)
+SYSTEM_AUTOSTART = {
+    "at-spi-dbus-bus.desktop", "blueman.desktop", "nm-applet.desktop", "picom.desktop", "print-applet.desktop",
+    "xdg-user-dirs.desktop", "xfce4-notifyd.desktop", "xfce4-power-manager.desktop", "xfsettingsd.desktop",
+    "lxpolkit.desktop", "polkit-gnome-authentication-agent-1.desktop", "org.gnome.Software.desktop",
+    "gnome-keyring-pkcs11.desktop", "gnome-keyring-secrets.desktop", "gnome-keyring-ssh.desktop",
+    "geoclue-demo-agent.desktop", "xscreensaver.desktop", "light-locker.desktop", "xiccd.desktop",
+    "org.kde.kdeconnect.daemon.desktop", "user-dirs-update-gtk.desktop", "pulseaudio.desktop",
+}
+
+
 def autostart_entries():
     user_dir = os.path.join(GLib.get_user_config_dir(), "autostart")
     files = {}
@@ -71,7 +84,7 @@ def autostart_entries():
             files[os.path.basename(f)] = f
     entries = []
     for fid, path in sorted(files.items()):
-        if fid.startswith("pine-"):
+        if fid.startswith("pine-") or fid in SYSTEM_AUTOSTART:
             continue
         kf = GLib.KeyFile()
         try:
@@ -202,19 +215,14 @@ def installed_group():
 
 
 def build_apps():
-    entries, user_dir = autostart_entries()
-    start = c.group("Startup apps", "Apps that start when you sign in",
-                    suffix=c.button("Add", lambda: add_startup_dialog(user_dir), icon="list-add-symbolic"))
-    for e in entries:
-        start.add(c.switch_row(e["name"], e["comment"] or None, e["enabled"],
-                               lambda on, e=e: set_autostart(e, user_dir, on)))
     store = c.group(rows=[c.row("Get more apps", "Browse thousands of free apps in the App Store", "system-software-install-symbolic",
                                 c.button("Open App Store", lambda: c.run_async(["flatpak", "run", STORE_ID]), "suggested-action"))])
     defaults = c.group("Default apps", "Which app opens each kind of file", [default_row(*d) for d in DEFAULTS])
+    # startup apps live on the Startup page now
+    start = c.group(rows=[c.row("Startup apps", "Apps that start when you sign in", "system-run-symbolic", nav="startup")])
     return c.page("Apps", store, defaults, start, installed_group())
 
 
 PAGES["apps"] = {"title": "Apps", "build": build_apps, "parent": None}
 SEARCH += [(t, s, "apps") for t, s in (
-    ("Default apps", "Browser, email, open with, file associations"), ("Startup apps", "Autostart, run at sign in"),
-    ("Uninstall", "Remove app, installed apps"), ("App Store", "Install apps, software"))]
+    ("Default apps", "Browser, email, open with, file associations"),     ("Uninstall", "Remove app, installed apps"), ("App Store", "Install apps, software"))]

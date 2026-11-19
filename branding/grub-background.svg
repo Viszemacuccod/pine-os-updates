@@ -1,26 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Background of the installed system's boot menu (GRUB). Rendered to
-     distro/config/includes.chroot/usr/share/grub/themes/pine/background.png (1920x1080).
-     No text here: GRUB draws "Pine OS" and the menu with the Inter font. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<!-- TEMPLATE of the installed system's boot menu background (GRUB): tools/make-artwork.py puts the
+     logo in (@LOGO@) and renders distro/config/includes.chroot/usr/share/grub/themes/pine/background.png
+     (1920x1080). No text here: GRUB draws "Pine OS" and the menu with the Inter font. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
   <defs>
     <radialGradient id="glow" cx="0.5" cy="0.2" r="0.6">
       <stop offset="0" stop-color="#10221a"/>
       <stop offset="1" stop-color="#06090C"/>
     </radialGradient>
-    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8fe7b0"/><stop offset="0.35" stop-color="#55d48c"/><stop offset="1" stop-color="#36be72"/>
-    </linearGradient>
-    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4cc985"/><stop offset="0.4" stop-color="#2a9d63"/><stop offset="1" stop-color="#1f7a51"/>
-    </linearGradient>
   </defs>
   <rect width="1920" height="1080" fill="url(#glow)"/>
   <path d="M0,900 C420,830 760,1010 1200,960 C1530,922 1740,850 1920,832 L1920,1080 L0,1080 Z" fill="#0f2219"/>
   <path d="M0,1000 C510,940 900,1056 1380,1014 C1620,994 1800,966 1920,952 L1920,1080 L0,1080 Z" fill="#133b28"/>
-  <g transform="translate(960 120) scale(0.5) translate(-836 -205)">
-    <rect x="829" y="455" width="14" height="100" rx="5" fill="#2a9d63"/>
-    <path fill="url(#l)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
-    <path fill="url(#r)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
-  </g>
+  <!-- logo (pine cone), 175px tall -->
+  <image x="896.7" y="118" width="126.6" height="175" xlink:href="@LOGO@"/>
 </svg>

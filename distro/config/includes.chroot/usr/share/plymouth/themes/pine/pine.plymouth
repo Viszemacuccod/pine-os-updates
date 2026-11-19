@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Pine OS
-Description=Pine OS boot splash: the waves slide in under the logo
+Description=Pine OS boot splash: the waves slide in under the pine cone logo
 ModuleName=script
 
 [script]

@@ -1,43 +1,81 @@
 // Pine OS boot splash (Plymouth script theme)
-// Plays the wave animation once (65 frames, 25 fps), then holds the last frame until the desktop is ready.
-// Frames are exported from splash/splash.html (renderAt) at 1280x720 and scaled to fill the screen.
+// The two waves slide in from the left under the logo, the logo and the name fade in; then the
+// picture stays (it is the same as the wallpaper) until the desktop is ready.
+//
+// Smooth on slow computers too: every picture is loaded and scaled ONCE at the start; while the
+// animation runs only positions and opacity change, on every refresh (Plymouth refreshes up to
+// 50 times a second). The old splash loaded and scaled a full-screen picture for every frame.
+
+// @LAYOUT-BEGIN (written by tools/make-artwork.py: positions in a 1920x1080 picture)
+REF_W = 1920; REF_H = 1080;
+BACK_X = -768; BACK_Y = 640;
+FRONT_X = -768; FRONT_Y = 828;
+LOGO_X = 841; LOGO_Y = 165;
+WORD_X = 654; WORD_Y = 537;
+// @LAYOUT-END
 
 Window.SetBackgroundTopColor(0.024, 0.035, 0.047);     // #06090C
 Window.SetBackgroundBottomColor(0.024, 0.035, 0.047);
 
-FRAMES = 65;
-FW = 1280;
-FH = 720;
-
 sw = Window.GetWidth();
 sh = Window.GetHeight();
+// cover the screen (cropping the edges of screens that are not 16:9)
+s = sw / REF_W;
+if (sh / REF_H > s) s = sh / REF_H;
+ox = Window.GetX() + (sw - REF_W * s) / 2;
+oy = Window.GetY() + (sh - REF_H * s) / 2;
 
-// Fill the screen, cropping the edges if the screen is not 16:9
-scale = sw / FW;
-if (sh / FH > scale) scale = sh / FH;
-W = Math.Int(FW * scale + 0.5);
-H = Math.Int(FH * scale + 0.5);
+fun scaled(name) {
+    img = Image(name);
+    return img.Scale(Math.Int(img.GetWidth() * s + 0.5), Math.Int(img.GetHeight() * s + 0.5));
+}
 
-splash = Sprite();
-splash.SetPosition(Window.GetX() + Math.Int((sw - W) / 2), Window.GetY() + Math.Int((sh - H) / 2), 0);
+bg = Sprite(scaled("bg.png"));
+bg.SetPosition(Math.Int(ox), Math.Int(oy), 0);
+back = Sprite(scaled("wave-back.png"));
+front = Sprite(scaled("wave-front.png"));
+logo = Sprite(scaled("logo.png"));
+word = Sprite(scaled("wordmark.png"));
+logo.SetOpacity(0);
+word.SetOpacity(0);
 
-// Frames are loaded one at a time, so the splash stays light on memory
-fun load_frame(i) {
-    img = Image("frame-" + i + ".png");
-    if (W != FW || H != FH) img = img.Scale(W, H);
-    return img;
+// ---------- animation (counted in refreshes: 50 = 1 second) ----------
+WAVE_TICKS = 120;        // 2.4 s for a wave to settle
+FRONT_DELAY = 9;         // the front wave starts 0.18 s later
+START_X = -1.55 * REF_W * s;
+END_TICK = 140;
+
+fun ease_out(p) {        // fast start, soft landing (1 - (1-p)^4)
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    q = 1 - p;
+    return 1 - q * q * q * q;
+}
+fun fade(t, from, to) {  // 0 -> 1 between two ticks, smoothly
+    p = (t - from) / (to - from);
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    return p * p * (3 - 2 * p);
 }
 
 tick = 0;
-shown = -1;
+fun place(t) {
+    back.SetPosition(Math.Int(ox + BACK_X * s + (1 - ease_out(t / WAVE_TICKS)) * START_X), Math.Int(oy + BACK_Y * s), 1);
+    front.SetPosition(Math.Int(ox + FRONT_X * s + (1 - ease_out((t - FRONT_DELAY) / WAVE_TICKS)) * START_X), Math.Int(oy + FRONT_Y * s), 2);
+    a = fade(t, 8, 48);
+    logo.SetOpacity(a);
+    logo.SetPosition(Math.Int(ox + LOGO_X * s), Math.Int(oy + (LOGO_Y + 18 * (1 - a)) * s), 3);
+    b = fade(t, 28, 68);
+    word.SetOpacity(b);
+    word.SetPosition(Math.Int(ox + WORD_X * s), Math.Int(oy + (WORD_Y + 12 * (1 - b)) * s), 3);
+}
+place(0);
+
 fun refresh_callback() {
-    idx = Math.Int(tick / 2);          // Plymouth refreshes ~50 times a second -> 25 fps
-    if (idx >= FRAMES) idx = FRAMES - 1;
-    if (idx != shown) {
-        splash.SetImage(load_frame(idx));
-        shown = idx;
+    if (tick <= END_TICK) {          // after that nothing moves: no work at all
+        place(tick);
+        tick++;
     }
-    tick++;
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
@@ -74,7 +112,7 @@ fun show_dialog(prompt, text) {
 }
 
 fun display_password_callback(prompt, bullets) {
-    if (prompt == "") prompt = "Add meg a jelszót a lemez feloldásához";
+    if (prompt == "") prompt = "Enter the password to unlock the disk";
     dots = "";
     for (i = 0; i < bullets && i < 32; i++) dots = dots + "● ";
     show_dialog(prompt, dots);

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEMPLATE of the Pine OS boot menu background (USB stick): tools/make-artwork.py puts the logo
+     in (@LOGO@) and writes distro/config/bootloaders/splash.svg, which live-build renders to
+     isolinux/splash.png (640x480, BIOS) and boot/grub/splash.png (800x600, UEFI).
+     The version text (id="pine-version") is filled in by tools/build.sh. The menu itself is drawn
+     below 40% of the height, so the logo stays in the top part. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="480" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.22" r="0.55">
+      <stop offset="0" stop-color="#10221a"/>
+      <stop offset="1" stop-color="#06090C"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#glow)"/>
+  <!-- waves -->
+  <path d="M0,402 C140,372 250,452 400,428 C510,410 580,380 640,372 L640,480 L0,480 Z" fill="#0f2219"/>
+  <path d="M0,446 C170,420 300,470 460,452 C540,443 600,430 640,424 L640,480 L0,480 Z" fill="#133b28"/>
+  <!-- logo (pine cone), 88px tall -->
+  <image x="288.1" y="34" width="63.8" height="88" xlink:href="@LOGO@"/>
+  <text x="320" y="160" text-anchor="middle" font-family="Poppins, Inter, DejaVu Sans, sans-serif" font-weight="600" font-size="34" fill="#F2F4F3">Pine <tspan fill="#3DD68C">OS</tspan></text>
+  <text id="pine-version" x="320" y="182" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" fill="#8A9A93">0.8.3</text>
+</svg>

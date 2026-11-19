@@ -4,6 +4,13 @@
 #  - Pine OS already installed: like the Windows installer USB - a short message,
 #    "Press Esc to install Pine OS again"; without a key press, the installed Pine OS
 #    starts after 5 seconds (its kernel is started directly, not its own boot menu)
+#  - ... unless the question is switched off in Pine Settings > Startup (the installed system
+#    then has /boot/grub/pine-usb-start-directly): it starts at once. Safety net: after a start
+#    that did not reach the sign-in screen (pine_boot_ok is not 1 in its grubenv, see
+#    /etc/grub.d/05_pine_safe_graphics) the question comes back, so a broken system can still
+#    be installed again. Every start from here marks itself "not good yet" (pine_boot_ok=0)
+#    until the sign-in screen is up (/usr/libexec/pine-boot-ok); GRUB can't write on btrfs,
+#    so there the question always stays.
 # The menu (installer, safe graphics, tools) still opens with Esc at that message, or
 # by holding Shift while the computer starts. The installer leaves
 # /boot/grub/pine-installed on the installed system.
@@ -28,14 +35,31 @@ awk '
     print "insmod btrfs"
     print "if search --no-floppy --set=pine_root --file /boot/grub/pine-installed; then"
     print "\tprobe --set=pine_uuid --fs-uuid $pine_root"
-    print "\tclear"
-    print "\techo"
-    print "\techo"
-    print "\techo \"    Pine OS is already installed on this computer.\""
-    print "\techo"
-    print "\techo \"    Press Esc to install Pine OS again.\""
-    print "\techo \"    Otherwise Pine OS starts in 5 seconds...\""
-    print "\tif sleep --interruptible 5; then"
+    print "\tprobe --set=pine_fs --fs $pine_root"
+    print "\tset pine_env=($pine_root)/boot/grub/grubenv"
+    print "\t# Pine Settings > Startup: start straight away (only after a good last start)"
+    print "\tset pine_ask=1"
+    print "\tif [ \"$pine_fs\" != \"btrfs\" -a -f ($pine_root)/boot/grub/pine-usb-start-directly -a -s $pine_env ]; then"
+    print "\t\tset pine_boot_ok=\"\""
+    print "\t\tload_env --file $pine_env pine_boot_ok"
+    print "\t\tif [ \"$pine_boot_ok\" = \"1\" ]; then set pine_ask=0; fi"
+    print "\tfi"
+    print "\tif [ \"$pine_ask\" = \"1\" ]; then"
+    print "\t\tclear"
+    print "\t\techo"
+    print "\t\techo"
+    print "\t\techo \"    Pine OS is already installed on this computer.\""
+    print "\t\techo"
+    print "\t\techo \"    Press Esc to install Pine OS again.\""
+    print "\t\techo \"    Otherwise Pine OS starts in 5 seconds...\""
+    print "\t\tif sleep --interruptible 5; then set pine_ask=0; fi"
+    print "\tfi"
+    print "\tif [ \"$pine_ask\" = \"0\" ]; then"
+    print "\t\t# this start counts as good only when the sign-in screen is up"
+    print "\t\tif [ \"$pine_fs\" != \"btrfs\" -a -s $pine_env ]; then"
+    print "\t\t\tset pine_boot_ok=0"
+    print "\t\t\tsave_env --file $pine_env pine_boot_ok"
+    print "\t\tfi"
     print "\t\tset root=$pine_root"
     print "\t\tlinux /vmlinuz root=UUID=$pine_uuid ro quiet splash loglevel=3 vt.global_cursor_default=0"
     print "\t\tinitrd /initrd.img"

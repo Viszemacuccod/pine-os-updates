@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Slideshow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #0a0e10; --page-fg: #dfe6e2; --page-muted: #8a9a93; --page-card: #10171a; --page-line: rgba(255,255,255,.08);
+  --accent: #3ccf7d; --on-accent: #06210f;
+}
+:root[data-theme="light"] { --page: #eef2f0; --page-fg: #14201b; --page-muted: #5e6e67; --page-card: #fff; --page-line: rgba(0,0,0,.08); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --page: #eef2f0; --page-fg: #14201b; --page-muted: #5e6e67; --page-card: #fff; --page-line: rgba(0,0,0,.08); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--page-fg); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lead { color: var(--page-muted); margin: 0 0 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; }
+.seg { display: inline-flex; background: var(--page-card); border: 1px solid var(--page-line); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--page-fg); font: inherit; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.ctl-label { color: var(--page-muted); font-size: 13px; margin-right: 6px; }
+kbd { font: 600 12px Inter, sans-serif; background: var(--page-card); border: 1px solid var(--page-line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+.scroller { overflow-x: auto; border-radius: 14px; }
+
+/* ===== the installer window (Calamares, Pine look) ===== */
+.win { min-width: 980px; height: 640px; display: flex; background: #0b1215; color: #f2f4f3; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.07); box-shadow: 0 20px 60px rgba(0,0,0,.4); user-select: none; }
+.side { width: 220px; background: #06090c; padding: 22px 14px; display: flex; flex-direction: column; gap: 2px; }
+.side .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font: 600 18px Poppins, sans-serif; }
+.side .brand img { height: 30px; }
+.side .brand b { color: var(--accent); font-weight: 600; }
+.step { padding: 9px 12px; border-radius: 8px; color: #5b6a64; font-size: 13.5px; display: flex; align-items: center; gap: 10px; }
+.step i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .7; }
+.step.done { color: #9fb0a8; }
+.step.on { background: rgba(60,207,125,.12); color: #f2f4f3; font-weight: 600; }
+.step.on i { background: var(--accent); opacity: 1; }
+.main { flex: 1; display: flex; flex-direction: column; padding: 22px 26px 20px; min-width: 0; }
+.main h2 { margin: 0 0 14px; font-size: 18px; font-weight: 600; }
+
+/* slideshow */
+.show { position: relative; flex: 1; border-radius: 12px; overflow: hidden; background: #111a1e; touch-action: pan-y; cursor: grab; }
+.show.dragging { cursor: grabbing; }
+.track { position: absolute; inset: 0; }
+.slide { position: absolute; inset: 0; will-change: transform; }
+.slide .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slide .txt { position: absolute; left: 7%; top: 0; bottom: 0; width: 48%; display: flex; flex-direction: column; justify-content: center; z-index: 1; }
+.badge { width: 64px; height: 64px; border-radius: 17px; display: grid; place-items: center; background: rgba(60,207,125,.14); color: var(--accent); }
+.badge svg { width: 32px; height: 32px; }
+.slide h3 { font: 600 34px/1.15 Poppins, sans-serif; margin: 22px 0 10px; letter-spacing: -.4px; }
+.slide p { color: #8a9a93; font-size: 17px; line-height: 1.5; margin: 0; }
+.slide .logo { position: absolute; right: 11%; top: 50%; height: 62%; transform: translateY(-56%); }
+
+/* manual controls: arrows (on hover), dots with a progress fill */
+.arrow { position: absolute; top: 50%; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12);
+  background: rgba(6,9,12,.55); color: #f2f4f3; display: grid; place-items: center; cursor: pointer; z-index: 5;
+  opacity: 0; transition: opacity .2s, background .15s; backdrop-filter: blur(6px); }
+.arrow:hover { background: rgba(60,207,125,.25); }
+.arrow svg { width: 18px; height: 18px; }
+.arrow.prev { left: 14px; } .arrow.next { right: 14px; }
+.show:hover .arrow, .show:focus-within .arrow { opacity: 1; }
+.dots { position: absolute; left: 7%; bottom: 22px; display: flex; gap: 8px; z-index: 5; }
+.dot { width: 10px; height: 10px; border-radius: 5px; background: rgba(138,154,147,.4); border: 0; padding: 0; cursor: pointer; position: relative; overflow: hidden;
+  transition: width .35s cubic-bezier(.65,0,.35,1), background .2s; }
+.dot:hover { background: rgba(138,154,147,.7); }
+.dot.on { width: 36px; background: rgba(60,207,125,.28); }
+.dot.on::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); border-radius: 5px; }
+.paused-tag { position: absolute; right: 16px; bottom: 18px; font-size: 11.5px; color: #8a9a93; background: rgba(6,9,12,.55); padding: 3px 9px;
+  border-radius: 99px; z-index: 5; opacity: 0; transition: opacity .2s; }
+.paused-tag.show { opacity: 1; }
+
+/* progress at the bottom */
+.prog { margin-top: 16px; }
+.prog .row { display: flex; justify-content: space-between; font-size: 12.5px; color: #8a9a93; margin-bottom: 7px; }
+.bar { height: 8px; border-radius: 5px; background: #111a1e; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 42%; background: var(--accent); border-radius: 5px; transition: width 1s linear; }
+
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 20px; }
+.card { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 12px; padding: 14px 16px; }
+.card h2 { font-size: 15px; margin: 0 0 8px; }
+.card ul { margin: 0; padding-left: 18px; }
+.card li { margin: 4px 0; }
+.card li span { color: var(--page-muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-rocket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 4-2 6 2 0 4.7-.5 6-2"/><path d="M9 18l-3-3c1-4 4.5-10 12-12 0 0 .5 7-12 12"/><circle cx="15" cy="9" r="1.6"/><path d="M9 15l-2 4M15 9l4 2"/></g></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12c-2 0-3 2-3 4 0 1.5-1 3-1 3s4 1 6-1c1-1 1-3 0-4"/></g></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="wrap">
+  <h1>Telepítő diavetítés: előnézet</h1>
+  <p class="lead">A diák magától váltanak (9 másodpercenként), <b>vízszintesen csúszva</b>. Kézzel is lapozhatsz: a <b>nyilakkal</b> (vidd az egeret a dia fölé), a <b>pöttyökre</b> kattintva, a <kbd>←</kbd> <kbd>→</kbd> billentyűkkel, vagy <b>húzással</b> (egérrel / érintőképernyőn).</p>
+
+  <div class="controls">
+    <span><span class="ctl-label">Csúszás iránya:</span><span class="seg" id="seg-dir"><button class="on" data-v="ltr">Balról jobbra</button><button data-v="rtl">Jobbról balra</button></span></span>
+    <span><span class="ctl-label">Nyelv:</span><span class="seg" id="seg-lang"><button class="on" data-v="en">English</button><button data-v="hu">Magyar</button></span></span>
+    <span><span class="ctl-label">Animációk (Settings):</span><span class="seg" id="seg-anim"><button class="on" data-v="on">Be</button><button data-v="off">Ki</button></span></span>
+  </div>
+
+  <div class="scroller">
+  <div class="win">
+    <div class="side">
+      <div class="brand"><img src="../branding/pine-logo-tight.png" alt="">Pine <b>OS</b></div>
+      <div class="step done"><i></i><span data-t="Welcome">Welcome</span></div>
+      <div class="step done"><i></i><span data-t="Location">Location</span></div>
+      <div class="step done"><i></i><span data-t="Keyboard">Keyboard</span></div>
+      <div class="step done"><i></i><span data-t="Partitions">Partitions</span></div>
+      <div class="step done"><i></i><span data-t="Users">Users</span></div>
+      <div class="step on"><i></i><span data-t="Install">Install</span></div>
+      <div class="step"><i></i><span data-t="Finish">Finish</span></div>
+    </div>
+    <div class="main">
+      <h2 id="title">Installing Pine OS</h2>
+      <div class="show" id="show" tabindex="0" aria-roledescription="carousel">
+        <div class="track" id="track"></div>
+        <button class="arrow prev" id="prev" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
+        <button class="arrow next" id="next" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+        <div class="dots" id="dots"></div>
+        <div class="paused-tag" id="paused">Paused</div>
+      </div>
+      <div class="prog">
+        <div class="row"><span id="status">Copying files…</span><span id="pct">42%</span></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="explain">
+    <div class="card">
+      <h2>Hogyan vált</h2>
+      <ul>
+        <li><b>Vízszintes csúszás</b> áttűnés helyett: az új dia balról érkezik és jobbra tolja a régit. <span>Fent átállíthatod jobbról balra is, hogy összehasonlítsd.</span></li>
+        <li>9 másodpercenként vált magától. Az aktív pötty <b>lassan feltöltődik</b>, így látszik, mikor jön a következő.</li>
+        <li>Kikapcsolt animációknál azonnal vált, csúszás nélkül.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Kézi lapozás</h2>
+      <ul>
+        <li><b>Nyilak</b> a dia két szélén (akkor jelennek meg, ha az egér a dián van).</li>
+        <li><b>Pöttyök</b>: bármelyikre kattintva odaugrik.</li>
+        <li><b>Billentyűk</b>: <kbd>←</kbd> <kbd>→</kbd>. <b>Húzás</b>: egérrel vagy ujjal oldalra.</li>
+        <li>Kézi lapozás után <b>15 másodpercig szünetel</b> az automatikus váltás, hogy legyen idő elolvasni.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Hogyan épülne be</h2>
+      <ul>
+        <li>A telepítő diavetítése (Calamares, QML) ugyanígy csúszik és lapozható.</li>
+        <li>A diaképek pöttyök nélkül készülnek; a pöttyöket és a nyilakat a telepítő rajzolja, ezért kattinthatók.</li>
+        <li>Az animációs beállítást (Settings) továbbra is követi.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const SLIDES = {
+  en: [
+    { ic: "rocket", t: "Fast and light", p: "Pine OS starts quickly and stays smooth, even on older computers." },
+    { ic: "bag", t: "Thousands of free apps", p: "Open the App Store to install browsers, games, office tools and more in one click." },
+    { ic: "shield", t: "Safe by default", p: "Security updates install by themselves, in the background." },
+    { ic: "brush", t: "Make it yours", p: "Pick a wallpaper and change the look in Settings." },
+  ],
+  hu: [
+    { ic: "rocket", t: "Gyors és könnyű", p: "A Pine OS gyorsan indul és gördülékenyen fut, régebbi gépeken is." },
+    { ic: "bag", t: "Rengeteg ingyenes alkalmazás", p: "Az Alkalmazásboltból egy kattintással telepíthetsz böngészőt, játékokat, irodai programokat." },
+    { ic: "shield", t: "Alapból biztonságos", p: "A biztonsági frissítések maguktól, a háttérben települnek." },
+    { ic: "brush", t: "Legyen a tiéd", p: "Válassz háttérképet, és szabd testre a megjelenést a Beállításokban." },
+  ],
+};
+const UI = {
+  en: { title: "Installing Pine OS", status: "Copying files…", paused: "Paused", steps: ["Welcome", "Location", "Keyboard", "Partitions", "Users", "Install", "Finish"] },
+  hu: { title: "A Pine OS telepítése", status: "Fájlok másolása…", paused: "Szünetel", steps: ["Üdvözlés", "Hely", "Billentyűzet", "Partíciók", "Felhasználók", "Telepítés", "Befejezés"] },
+};
+const $ = s => document.querySelector(s);
+const show = $("#show"), track = $("#track"), dotsBox = $("#dots");
+const INTERVAL = 9000, PAUSE_AFTER_MANUAL = 15000, DUR = 700;
+let lang = "en", dirMode = "ltr", anim = true, cur = 0, slides = [], dots = [];
+let elapsed = 0, last = performance.now(), pausedUntil = 0, busy = false;
+
+function build() {
+  track.innerHTML = ""; dotsBox.innerHTML = "";
+  slides = SLIDES[lang].map((s, i) => {
+    const el = document.createElement("div");
+    el.className = "slide";
+    el.innerHTML = `<svg class="art" viewBox="0 0 1200 600" preserveAspectRatio="none">
+        <path d="M0 600 C 380 470, 680 600, 1200 300 V600z" fill="#0f2a1f"/>
+        <path d="M500 600 C 820 530, 1020 490, 1200 440 V600z" fill="#14412e"/></svg>
+      <img class="logo" src="../branding/pine-logo-tight.png" alt="">
+      <div class="txt"><span class="badge"><svg><use href="#i-${s.ic}"/></svg></span><h3>${s.t}</h3><p>${s.p}</p></div>`;
+    el.style.transform = `translateX(${i === cur ? 0 : 100}%)`;
+    el.style.visibility = i === cur ? "visible" : "hidden";
+    track.appendChild(el);
+    const d = document.createElement("button");
+    d.className = "dot" + (i === cur ? " on" : "");
+    d.setAttribute("aria-label", `Slide ${i + 1}`);
+    d.onclick = () => manual(() => go(i));
+    dotsBox.appendChild(d);
+    return el;
+  });
+  dots = [...dotsBox.children];
+  const u = UI[lang];
+  $("#title").textContent = u.title; $("#status").textContent = u.status; $("#paused").textContent = u.paused;
+  document.querySelectorAll(".step span").forEach((s, i) => s.textContent = u.steps[i]);
+}
+
+// step: +1 = next slide, -1 = previous. In "left to right" mode the next slide comes in from the left.
+function go(to, step) {
+  if (to === cur || busy) return;
+  if (step === undefined) step = to > cur ? 1 : -1;
+  const from = slides[cur], into = slides[to];
+  const side = (dirMode === "ltr" ? -1 : 1) * step;   // where the incoming slide starts: -1 left, +1 right
+  dots[cur].classList.remove("on"); dots[to].classList.add("on");
+  dots.forEach(d => d.style.setProperty("--p", 0));
+  if (!anim) {
+    from.style.visibility = "hidden"; into.style.transition = "none"; into.style.transform = "translateX(0)"; into.style.visibility = "visible";
+    cur = to; elapsed = 0; return;
+  }
+  busy = true;
+  into.style.transition = "none";
+  into.style.transform = `translateX(${side * 100}%)`;
+  into.style.visibility = "visible";
+  into.getBoundingClientRect();                       // start position applied before the slide
+  const ease = `transform ${DUR}ms cubic-bezier(.65,0,.35,1)`;
+  into.style.transition = ease; from.style.transition = ease;
+  into.style.transform = "translateX(0)";
+  from.style.transform = `translateX(${-side * 100}%)`;
+  setTimeout(() => { from.style.visibility = "hidden"; busy = false; }, DUR + 20);
+  cur = to; elapsed = 0;
+}
+const next = () => go((cur + 1) % slides.length, 1);
+const prev = () => go((cur - 1 + slides.length) % slides.length, -1);
+
+function manual(action) {
+  action();
+  pausedUntil = performance.now() + PAUSE_AFTER_MANUAL;
+}
+
+$("#next").onclick = () => manual(next);
+$("#prev").onclick = () => manual(prev);
+show.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { manual(next); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { manual(prev); e.preventDefault(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.target === show || e.target.closest(".controls")) return;
+  if (e.key === "ArrowRight") manual(next);
+  if (e.key === "ArrowLeft") manual(prev);
+});
+
+// drag / swipe: dragging to the right shows the slide on the left, like turning pages
+let dragX = null, dragMoved = false;
+show.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  dragX = e.clientX; dragMoved = false; show.classList.add("dragging"); show.setPointerCapture(e.pointerId);
+});
+show.addEventListener("pointermove", e => {
+  if (dragX === null || busy) return;
+  const dx = e.clientX - dragX;
+  if (Math.abs(dx) > 6) dragMoved = true;
+  slides[cur].style.transition = "none";
+  slides[cur].style.transform = `translateX(${dx * 0.35}px)`;
+});
+function endDrag(e) {
+  if (dragX === null) return;
+  const dx = e.clientX - dragX;
+  dragX = null; show.classList.remove("dragging");
+  slides[cur].style.transition = `transform 250ms ease`;
+  slides[cur].style.transform = "translateX(0)";
+  if (dragMoved && Math.abs(dx) > 60) {
+    // drag right = the slide that comes from the left; which one that is depends on the direction setting
+    const wantsLeft = dx > 0;
+    const isNext = dirMode === "ltr" ? wantsLeft : !wantsLeft;
+    setTimeout(() => manual(isNext ? next : prev), 10);
+  }
+}
+show.addEventListener("pointerup", endDrag);
+show.addEventListener("pointercancel", endDrag);
+
+// timer: fills the active dot, changes slide every 9 s (paused for a while after manual turning)
+function tick(now) {
+  const dt = now - last; last = now;
+  const paused = now < pausedUntil || dragX !== null;
+  $("#paused").classList.toggle("show", now < pausedUntil);
+  if (!paused && !busy) {
+    elapsed += dt;
+    if (elapsed >= INTERVAL) next();
+  }
+  dots[cur] && dots[cur].style.setProperty("--p", Math.min(1, elapsed / INTERVAL));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// fake copying progress
+let pct = 42;
+setInterval(() => { pct = pct >= 99 ? 12 : pct + 1; $("#bar").style.width = pct + "%"; $("#pct").textContent = pct + "%"; }, 1200);
+
+function seg(id, fn) {
+  document.querySelectorAll(id + " button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(id + " button").forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v);
+  });
+}
+seg("#seg-dir", v => { dirMode = v; });
+seg("#seg-lang", v => { lang = v; build(); elapsed = 0; });
+seg("#seg-anim", v => { anim = v === "on"; });
+build();
+</script>
+</body>
+</html>
