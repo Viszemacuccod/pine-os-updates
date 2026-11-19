@@ -108,6 +108,11 @@ headerbar .title { font-weight: bold; }
    (the unread count sits in the button's top right corner) */
 #genmon-6 button { padding: 0 10px; }
 #genmon-9 button { padding: 0; }
+/* Window previews when hovering a running app (docklike): Windows 11-like, a compact title
+   over a bigger picture (docklike reserves 26 characters for the title) */
+.menu:not(menu) { padding: 6px; }
+.menu:not(menu) label { font-size: 0.82em; }
+.menu:not(menu) .hover_menu_item { border-radius: 8px; }
 
 /* ---------- Start menu (Whisker Menu) ---------- */
 #whiskermenu-window {

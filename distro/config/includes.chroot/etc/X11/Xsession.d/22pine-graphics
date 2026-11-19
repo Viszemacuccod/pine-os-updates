@@ -1,0 +1,15 @@
+# Pine OS: computers without graphics acceleration (virtual machines without 3D, very old
+# PCs) draw GTK 4 apps (App Store, Pine Settings) with the processor. The plain "cairo" way
+# is much smoother there than imitating a graphics card (llvmpipe). With only one or two
+# processor cores, the App Store also downloads fewer pictures at once.
+if command -v glxinfo >/dev/null 2>&1 && [ -z "$GSK_RENDERER" ]; then
+    case "$(DISPLAY=${DISPLAY:-:0} timeout 5 glxinfo -B 2>/dev/null | grep -i 'renderer string')" in
+        *llvmpipe*|*softpipe*|*"Software Rasterizer"*|"")
+            GSK_RENDERER=cairo
+            export GSK_RENDERER ;;
+    esac
+fi
+if [ "$(nproc 2>/dev/null || echo 4)" -le 2 ]; then
+    BAZAAR_N_DOWNLOAD_WORKERS=3
+    export BAZAAR_N_DOWNLOAD_WORKERS
+fi
