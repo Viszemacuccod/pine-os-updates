@@ -137,7 +137,7 @@ class Window(Adw.ApplicationWindow):
             page("system-software-install-symbolic", "Thousands of free apps",
                  "The App Store has browsers, games, office apps, photo editors and much more. "
                  "One click installs them.",
-                 [("Open App Store", lambda: launch("gnome-software"))]),
+                 [("Open App Store", lambda: launch("flatpak", "run", "io.github.kolunmi.Bazaar"))]),
             page("security-high-symbolic", "Safe and up to date",
                  "Security updates install by themselves in the background. "
                  "Pine Update in Settings shows everything else.",

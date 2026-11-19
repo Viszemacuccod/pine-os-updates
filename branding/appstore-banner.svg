@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pine OS App Store banner (top of the store's home page).
+     Rendered to distro/config/includes.chroot/etc/bazaar/pine-banner.png (1600x300):
+       rsvg-convert -w 1600 -h 300 appstore-banner.svg -o .../pine-banner.png
+     Bazaar crops the sides on narrow windows ("cover"), so everything stays in the middle. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="300" viewBox="0 0 1600 300">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#12291e"/>
+      <stop offset="1" stop-color="#06090C"/>
+    </radialGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fe7b0"/>
+      <stop offset="0.35" stop-color="#55d48c"/>
+      <stop offset="1" stop-color="#36be72"/>
+    </linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4cc985"/>
+      <stop offset="0.4" stop-color="#2a9d63"/>
+      <stop offset="1" stop-color="#1f7a51"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="300" fill="url(#glow)"/>
+  <!-- waves -->
+  <path d="M0,236 C260,206 470,286 760,262 C1000,244 1260,214 1600,206 L1600,300 L0,300 Z" fill="#0f2219"/>
+  <path d="M0,272 C300,250 560,298 860,284 C1100,274 1350,262 1600,256 L1600,300 L0,300 Z" fill="#133b28"/>
+  <!-- tree (same shape as pine-logo.svg), ~118px tall -->
+  <g transform="translate(560 58) scale(0.34) translate(-836 -205)">
+    <rect x="829" y="455" width="14" height="100" rx="5" fill="#2a9d63"/>
+    <path fill="url(#l)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+    <path fill="url(#r)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+  </g>
+  <text x="640" y="128" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="54" fill="#F2F4F3">Pine <tspan fill="#3DD68C">App Store</tspan></text>
+  <text x="642" y="170" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" fill="#A9B8B1">Thousands of free apps, ready to install with one click.</text>
+</svg>

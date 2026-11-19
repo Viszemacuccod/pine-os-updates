@@ -25,9 +25,11 @@ DEFAULTS = [
 
 # Apps that belong to Pine OS itself: no Uninstall button
 CORE_PACKAGES = {"xfce4-settings", "xfce4-panel", "xfce4-session", "xfwm4", "xfdesktop4", "thunar", "nemo", "lightdm",
-                 "network-manager", "network-manager-gnome", "calamares", "gnome-software", "xfce4-terminal",
+                 "network-manager", "network-manager-gnome", "calamares", "flatpak", "xfce4-terminal",
                  "firefox-esr", "xfce4-taskmanager", "xfce4-appfinder", "xfce4-notifyd", "xfce4-power-manager",
                  "blueman", "pavucontrol", "system-config-printer", "xorg", "sudo", "xfce4", "xfce4-whiskermenu-plugin"}
+# The App Store (Bazaar, a Flatpak) is part of Pine OS too
+STORE_ID = "io.github.kolunmi.Bazaar"
 
 
 def name_of(app):
@@ -176,10 +178,13 @@ def installed_group():
     rows = []
     for a in apps:
         kind = app_kind(a)
-        sub = "Flatpak" if kind == "flatpak" else "System app"
-        rm = c.button(None, lambda a=a: uninstall(a), "flat", "user-trash-symbolic")
-        rm.set_tooltip_text("Uninstall")
-        r = c.row(name_of(a), sub, None, rm)
+        if a.get_id() == STORE_ID + ".desktop":
+            r = c.row(name_of(a), "Part of Pine OS")
+        else:
+            sub = "Flatpak" if kind == "flatpak" else "System app"
+            rm = c.button(None, lambda a=a: uninstall(a), "flat", "user-trash-symbolic")
+            rm.set_tooltip_text("Uninstall")
+            r = c.row(name_of(a), sub, None, rm)
         if a.get_icon():
             img = Gtk.Image.new_from_gicon(a.get_icon())
             img.set_pixel_size(32)
@@ -204,7 +209,7 @@ def build_apps():
         start.add(c.switch_row(e["name"], e["comment"] or None, e["enabled"],
                                lambda on, e=e: set_autostart(e, user_dir, on)))
     store = c.group(rows=[c.row("Get more apps", "Browse thousands of free apps in the App Store", "system-software-install-symbolic",
-                                c.button("Open App Store", lambda: c.run_async(["gnome-software"]), "suggested-action"))])
+                                c.button("Open App Store", lambda: c.run_async(["flatpak", "run", STORE_ID]), "suggested-action"))])
     defaults = c.group("Default apps", "Which app opens each kind of file", [default_row(*d) for d in DEFAULTS])
     return c.page("Apps", store, defaults, start, installed_group())
 

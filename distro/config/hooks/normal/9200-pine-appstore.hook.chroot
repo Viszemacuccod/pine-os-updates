@@ -1,0 +1,53 @@
+#!/bin/sh
+# Pine OS App Store: Bazaar, a Flatpak app store, preinstalled from Flathub together with
+# its runtime (so the store opens offline and the first app installs faster).
+# Pine's store setup (home page, no auto-update switch) lives in /etc/bazaar.
+# Needs internet during the build: the build stops here if Flathub can't be reached.
+set -e
+ID=io.github.kolunmi.Bazaar
+
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# Only the English runtime translations go on the ISO; afterwards Flatpak follows the
+# system languages again (the next update brings the user's language)
+flatpak config --system --set languages en
+flatpak install --system -y --noninteractive flathub $ID
+flatpak config --system --unset languages
+flatpak info --system $ID >/dev/null || { echo "pine-appstore: $ID was not installed"; exit 1; }
+# Flatpak's own post-install steps run in a sandbox, which doesn't work inside the build
+# chroot: do them here (file types like .flatpakref, icons)
+update-desktop-database -q /var/lib/flatpak/exports/share/applications || true
+gtk-update-icon-cache -q -f -t /var/lib/flatpak/exports/share/icons/hicolor 2>/dev/null || true
+
+# Bazaar reads /etc/bazaar (inside its sandbox: /run/host/etc/bazaar)
+flatpak override --system --filesystem=host-etc:ro $ID
+# Every Flatpak app may read the Pine colors for GTK 4 apps (~/.config/gtk-4.0/gtk.css)
+flatpak override --system --filesystem=xdg-config/gtk-4.0:ro
+
+# "App Store" in the start menu and on the taskbar, in the user's language
+# ("Alkalmazásbolt" in Hungarian: Bazaar's own generic names). Flatpak's menu folder comes
+# before /usr/local/share, so the entry goes to /usr/share/pine/xdg, which the session puts
+# first (/etc/X11/Xsession.d/21pine-xdg).
+mkdir -p /usr/share/pine/xdg/applications
+python3 - "$ID" <<'EOF'
+import re, sys
+app = sys.argv[1]
+src = f"/var/lib/flatpak/exports/share/applications/{app}.desktop"
+dst = f"/usr/share/pine/xdg/applications/{app}.desktop"
+lines = open(src, encoding="utf-8").read().splitlines()
+generic = [m.groups() for m in (re.match(r"GenericName\[([^\]]+)\]=(.*)", l) for l in lines) if m]
+out, section = [], None
+for l in lines:
+    if l.startswith("["):
+        section = l
+    if section == "[Desktop Entry]" and re.match(r"(Name|GenericName|Comment)(\[[^\]]+\])?=", l):
+        continue
+    out.append(l)
+    if l == "[Desktop Entry]":
+        out.append("Name=App Store")
+        out += [f"Name[{lang}]={name}" for lang, name in generic]
+        out.append("Comment=Find and install apps")
+open(dst, "w", encoding="utf-8").write("\n".join(out) + "\n")
+print(f"pine-appstore: menu entry {dst}")
+EOF
+du -sh /var/lib/flatpak | sed 's/^/pine-appstore: flatpak size /'
+exit 0

@@ -117,7 +117,8 @@
       <property name="show-home" type="bool" value="true"/>
       <property name="show-trash" type="bool" value="true"/>
       <property name="show-filesystem" type="bool" value="false"/>
-      <property name="show-removable" type="bool" value="true"/>
+      <!-- drives (USB sticks, the installer medium, other disks) are in Files, like on Windows -->
+      <property name="show-removable" type="bool" value="false"/>
     </property>
   </property>
 </channel>

@@ -1,0 +1,7 @@
+# Pine OS: its own menu entries (for example "App Store") come before Flatpak's ones.
+# (20flatpak has just added the Flatpak folders to the front of XDG_DATA_DIRS.)
+case ":${XDG_DATA_DIRS}:" in
+    *:/usr/share/pine/xdg:*) ;;
+    *) XDG_DATA_DIRS="/usr/share/pine/xdg:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+       export XDG_DATA_DIRS ;;
+esac

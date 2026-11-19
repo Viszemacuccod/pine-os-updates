@@ -1,0 +1,8 @@
+# Pine OS App Store (Bazaar) setup. Inside Bazaar's sandbox /etc is /run/host/etc.
+# Docs: https://gitlab.gnome.org/World/bazaar (docs/overview.md)
+curated-config-paths:
+  - /run/host/etc/bazaar/curated.yaml
+# Open on Pine's home page ("Pine picks") instead of the general Explore page
+start-on-curated: true
+# Updates are installed in Settings > Pine Update, by hand: no auto-update switch here
+hide-auto-update-options: true

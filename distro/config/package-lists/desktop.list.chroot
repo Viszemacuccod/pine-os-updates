@@ -17,7 +17,15 @@ at-spi2-core
 librsvg2-common
 
 # --- Desktop (XFCE) ---
-xfce4
+# the parts of the "xfce4" package, without its file manager Thunar (Pine uses Nemo)
+xfce4-session
+xfce4-panel
+xfce4-settings
+xfdesktop4
+xfwm4
+xfconf
+libxfce4ui-utils
+xfce4-appfinder
 xfce4-docklike-plugin
 xfce4-whiskermenu-plugin
 xfce4-pulseaudio-plugin
@@ -28,9 +36,8 @@ xfce4-notifyd
 xfce4-screenshooter
 xfce4-taskmanager
 xfce4-terminal
-# Files: Nemo is the file manager (cleaner look); Thunar stays for USB drive handling
+# Files: Nemo is the only file manager (cleaner look); no Thunar
 nemo
-thunar-volman
 tumbler
 xarchiver
 
@@ -63,9 +70,11 @@ mousepad
 ristretto
 atril
 parole
+# App Store: Bazaar (a Flatpak itself, installed from Flathub by the 9200-pine-appstore hook)
 flatpak
-gnome-software
-gnome-software-plugin-flatpak
+# Flatpak apps learn dark / light mode (and open files, print) through the portal
+xdg-desktop-portal
+xdg-desktop-portal-gtk
 
 # --- Pine Settings app (Python + GTK 4 / libadwaita) and the tools it uses ---
 python3-gi

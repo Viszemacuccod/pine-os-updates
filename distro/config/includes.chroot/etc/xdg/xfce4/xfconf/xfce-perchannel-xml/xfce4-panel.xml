@@ -71,7 +71,7 @@
       <property name="favorites" type="array">
         <value type="string" value="firefox-esr.desktop"/>
         <value type="string" value="nemo.desktop"/>
-        <value type="string" value="org.gnome.Software.desktop"/>
+        <value type="string" value="io.github.kolunmi.Bazaar.desktop"/>
         <value type="string" value="org.pineos.Settings.desktop"/>
         <value type="string" value="org.xfce.mousepad.desktop"/>
         <value type="string" value="org.xfce.ristretto.desktop"/>

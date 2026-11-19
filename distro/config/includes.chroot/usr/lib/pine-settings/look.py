@@ -8,38 +8,16 @@ from gi.repository import Adw, Gdk, Gtk  # noqa: E402
 import theme  # noqa: E402
 
 
-LOOK = {
-    "dark": {"window": "#0b1215", "fg": "#f2f4f3", "view": "#0f171b", "sidebar": "#0d1519",
-             "card": "rgba(255, 255, 255, 0.045)", "popover": "#131d22", "dialog": "#111a1e",
-             "shade": "rgba(0, 0, 0, 0.25)", "mix": "white"},
-    "light": {"window": "#f3f5f4", "fg": "#14201b", "view": "#ffffff", "sidebar": "#e9eeeb",
-              "card": "#ffffff", "popover": "#ffffff", "dialog": "#f8faf9",
-              "shade": "rgba(0, 0, 0, 0.08)", "mix": "black"},
-}
+LOOK = theme.ADW
 
 
 def theme_css(accent, mode="dark"):
 
     v = LOOK.get(mode, LOOK["dark"])
-    mix, on = v["mix"], theme.on_accent(accent)
+    mix = v["mix"]
     return f"""
 :root {{
-  --accent-bg-color: {accent};
-  --accent-fg-color: {on};
-  --accent-color: color-mix(in srgb, {accent} {80 if mode == 'dark' else 72}%, {mix});
-  --window-bg-color: {v['window']};
-  --window-fg-color: {v['fg']};
-  --view-bg-color: {v['view']};
-  --view-fg-color: {v['fg']};
-  --headerbar-bg-color: {v['window']};
-  --headerbar-fg-color: {v['fg']};
-  --headerbar-shade-color: {v['shade']};
-  --sidebar-bg-color: {v['sidebar']};
-  --sidebar-fg-color: {v['fg']};
-  --card-bg-color: {v['card']};
-  --popover-bg-color: {v['popover']};
-  --dialog-bg-color: {v['dialog']};
-}}
+{theme.adw_vars(accent, mode)}}}
 .pine-hero {{ padding: 18px 20px; }}
 .pine-badge {{ background-color: color-mix(in srgb, {accent} 16%, transparent);
               color: color-mix(in srgb, {accent} {100 if mode == 'dark' else 70}%, {mix}); border-radius: 14px; padding: 12px; }}

@@ -253,7 +253,7 @@ def desktop_group():
     rows = [c.switch_row("Desktop icons", "Show files and shortcuts on the desktop", style != 0, icons, "user-desktop-symbolic")]
     if style != 0:
         for key, title, default in (("show-home", "Home folder", True), ("show-trash", "Trash", True),
-                                    ("show-removable", "USB drives and disks", True)):
+                                    ("show-removable", "USB drives and disks", False)):
             prop = f"/desktop-icons/file-icons/{key}"
             rows.append(c.switch_row(f"Show {title}", None, c.xget_bool(DESK, prop, default),
                                      lambda on, p=prop: c.xset(DESK, p, on, "bool")))

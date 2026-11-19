@@ -1,0 +1,129 @@
+# Pine OS App Store home page: popular, beginner-friendly apps from Flathub.
+# Bazaar reloads this file when it changes. Syntax: Bazaar docs/example.yaml
+rows:
+  - banner:
+      height: 220
+      image:
+        uri: file:///run/host/etc/bazaar/pine-banner.png
+        fit: cover
+        alt: "Pine OS App Store"
+        can-shrink: true
+        halign: center
+      dark-color: "#06090c"
+      light-color: "#06090c"
+
+  - featured-carousel:
+      appids:
+        list:
+          - org.libreoffice.LibreOffice
+          - com.valvesoftware.Steam
+          - org.videolan.VLC
+          - com.spotify.Client
+          - org.gimp.GIMP
+          - com.obsproject.Studio
+
+  - section:
+      title: "Popular apps"
+      subtitle:
+        string: "What most people install first"
+      list-type: rich
+      appids:
+        list:
+          - org.libreoffice.LibreOffice
+          - org.videolan.VLC
+          - com.spotify.Client
+          - com.discordapp.Discord
+          - com.google.Chrome
+          - org.mozilla.Thunderbird
+          - us.zoom.Zoom
+          - org.telegram.desktop
+
+  - section:
+      title: "Games"
+      subtitle:
+        string: "Your game libraries and launchers, Windows games too"
+      overflow-count: 8
+      appids:
+        list:
+          - com.valvesoftware.Steam
+          - com.heroicgameslauncher.hgl
+          - net.lutris.Lutris
+          - com.usebottles.bottles
+          - org.prismlauncher.PrismLauncher
+          - org.libretro.RetroArch
+          - net.davidotek.pupgui2
+
+  - section:
+      title: "Office and productivity"
+      subtitle:
+        string: "Documents, mail, notes and video calls"
+      overflow-count: 8
+      appids:
+        list:
+          - org.libreoffice.LibreOffice
+          - org.onlyoffice.desktopeditors
+          - org.mozilla.Thunderbird
+          - md.obsidian.Obsidian
+          - us.zoom.Zoom
+          - com.slack.Slack
+          - org.kde.okular
+
+  - section:
+      title: "Photo, video and music"
+      subtitle:
+        string: "Edit pictures, cut videos, record and listen"
+      overflow-count: 8
+      appids:
+        list:
+          - org.gimp.GIMP
+          - org.kde.krita
+          - org.inkscape.Inkscape
+          - org.kde.kdenlive
+          - org.shotcut.Shotcut
+          - com.obsproject.Studio
+          - org.audacityteam.Audacity
+          - fr.handbrake.ghb
+          - org.blender.Blender
+          - org.darktable.Darktable
+
+  - section:
+      title: "Chat and calls"
+      subtitle:
+        string: "Stay in touch with friends and colleagues"
+      overflow-count: 8
+      appids:
+        list:
+          - com.discordapp.Discord
+          - org.telegram.desktop
+          - org.signal.Signal
+          - us.zoom.Zoom
+          - com.slack.Slack
+          - im.riot.Riot
+
+  - section:
+      title: "Web browsers"
+      subtitle:
+        string: "Firefox is already on Pine OS. Prefer another one?"
+      overflow-count: 8
+      appids:
+        list:
+          - com.google.Chrome
+          - com.brave.Browser
+          - org.chromium.Chromium
+          - com.vivaldi.Vivaldi
+          - com.microsoft.Edge
+          - com.opera.Opera
+
+  - section:
+      title: "Handy tools"
+      subtitle:
+        string: "Passwords, downloads, USB sticks and system monitoring"
+      overflow-count: 8
+      appids:
+        list:
+          - io.missioncenter.MissionCenter
+          - com.bitwarden.desktop
+          - org.keepassxc.KeePassXC
+          - org.qbittorrent.qBittorrent
+          - io.gitlab.adhami3310.Impression
+          - org.localsend.localsend_app
