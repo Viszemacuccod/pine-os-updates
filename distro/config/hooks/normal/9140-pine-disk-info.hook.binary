@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pine OS: the ISO names itself Pine OS (not "Debian GNU/Linux ... LIVE").
+# VirtualBox reads .disk/info to recognise an ISO. When it sees Debian it offers
+# "Unattended Installation", which replaces the boot menu with one made for Debian's own
+# installer: Pine OS then stops at an "(initramfs)" prompt. With its own name, VirtualBox
+# does not try that and simply boots the ISO.
+set -e
+V=$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' ../chroot/usr/lib/os-release 2>/dev/null)
+mkdir -p .disk
+printf 'Pine OS %s amd64 live\n' "${V:-}" > .disk/info
+exit 0

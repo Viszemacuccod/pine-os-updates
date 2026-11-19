@@ -1,0 +1,16 @@
+[Unit]
+Description=Pine OS language packs for the chosen system language
+Wants=network-online.target
+After=network-online.target
+# Installed system only (not the live USB), and only until it has worked once
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/pine/langpacks-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/pine-langpacks
+TimeoutStartSec=15min
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

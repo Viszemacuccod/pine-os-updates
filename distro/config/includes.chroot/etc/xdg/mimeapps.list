@@ -1,0 +1,35 @@
+# Pine OS: which app opens each kind of file (users change this in Settings > Apps)
+[Default Applications]
+inode/directory=nemo.desktop
+text/plain=org.xfce.mousepad.desktop
+text/x-log=org.xfce.mousepad.desktop
+text/markdown=org.xfce.mousepad.desktop
+text/html=firefox-esr.desktop
+x-scheme-handler/http=firefox-esr.desktop
+x-scheme-handler/https=firefox-esr.desktop
+application/pdf=atril.desktop
+image/png=org.xfce.ristretto.desktop
+image/jpeg=org.xfce.ristretto.desktop
+image/gif=org.xfce.ristretto.desktop
+image/webp=org.xfce.ristretto.desktop
+image/bmp=org.xfce.ristretto.desktop
+image/tiff=org.xfce.ristretto.desktop
+image/svg+xml=org.xfce.ristretto.desktop
+image/x-icon=org.xfce.ristretto.desktop
+video/mp4=org.xfce.Parole.desktop
+video/x-matroska=org.xfce.Parole.desktop
+video/webm=org.xfce.Parole.desktop
+video/quicktime=org.xfce.Parole.desktop
+video/x-msvideo=org.xfce.Parole.desktop
+video/mpeg=org.xfce.Parole.desktop
+audio/mpeg=org.xfce.Parole.desktop
+audio/flac=org.xfce.Parole.desktop
+audio/ogg=org.xfce.Parole.desktop
+audio/x-vorbis+ogg=org.xfce.Parole.desktop
+audio/x-wav=org.xfce.Parole.desktop
+audio/mp4=org.xfce.Parole.desktop
+application/zip=xarchiver.desktop
+application/x-tar=xarchiver.desktop
+application/x-compressed-tar=xarchiver.desktop
+application/x-7z-compressed=xarchiver.desktop
+application/vnd.rar=xarchiver.desktop

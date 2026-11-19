@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine OS – a jelenlegi asztal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #3ccf7d; --on-accent: #04130b;
+    --bg: #06090c; --surface: #0b1215; --raised: #111a1e;
+    --text: #f2f4f3; --muted: #8a9a93; --line: rgba(255,255,255,.08);
+    --good: #3ccf7d; --bad: #ff8a8d; --warn: #ffb35c;
+    --font: "Inter", "Noto Sans", system-ui, sans-serif;
+    --display: "Poppins", "Inter", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 44px 0 26px; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: .6px;
+    text-transform: uppercase; color: var(--accent); }
+  h1 { font: 600 clamp(28px, 4vw, 40px)/1.15 var(--display); margin: 10px 0 10px; letter-spacing: -.4px; }
+  .lead { color: var(--muted); max-width: 760px; margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill { font-size: 12.5px; padding: 5px 11px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); color: #cfd8d4; }
+  .pill.warn { color: var(--warn); border-color: rgba(255,179,92,.3); background: rgba(255,179,92,.06); }
+
+  h2 { font: 600 22px var(--display); margin: 46px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+
+  /* hero with numbered hotspots */
+  .hero { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .hero img { display: block; width: 100%; height: auto; }
+  .dot { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent); font: 700 13px var(--font); display: grid; place-items: center;
+    box-shadow: 0 0 0 4px rgba(60,207,125,.25), 0 6px 18px rgba(0,0,0,.5); cursor: default; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 22px; margin-top: 16px; }
+  .legend div { display: flex; gap: 10px; font-size: 14px; color: #cfd8d4; }
+  .legend b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--raised); border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 12px; color: var(--accent); }
+
+  /* components table */
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .parts div { background: var(--surface); padding: 12px 16px; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .parts span { color: var(--muted); }
+  .parts strong { font-weight: 500; text-align: right; }
+
+  /* gallery */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .card button { display: block; padding: 0; border: 0; background: #000; cursor: zoom-in; }
+  .card button { overflow: hidden; }
+  .card img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; transform-origin: var(--o, 50% 50%);
+    transform: scale(var(--z, 1)); transition: transform .3s; }
+  .card button:hover img { transform: scale(calc(var(--z, 1) * 1.04)); }
+  .card .body { padding: 14px 16px 16px; }
+  .card h3 { margin: 0 0 8px; font: 600 16px var(--display); }
+  .card ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+  .card li { position: relative; padding-left: 20px; margin: 4px 0; color: #cfd8d4; }
+  .card li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+  .card li.g::before { content: "+"; color: var(--good); }
+  .card li.b::before { content: "–"; color: var(--bad); }
+  .card li.w::before { content: "!"; color: var(--warn); }
+  .tag { display: inline-block; margin-left: 6px; font: 600 10.5px var(--font); padding: 1px 6px; border-radius: 5px;
+    vertical-align: 2px; background: rgba(60,207,125,.12); color: var(--accent); }
+
+  /* summary */
+  .summary { display: grid; gap: 10px; counter-reset: s; }
+  .item { counter-increment: s; display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: start;
+    padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .item::before { content: counter(s); width: 28px; height: 28px; border-radius: 8px; background: var(--raised);
+    display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .item p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .prio { font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .p1 { color: #ffb3b5; background: rgba(229,72,77,.14); }
+  .p2 { color: var(--warn); background: rgba(255,179,92,.12); }
+  .p3 { color: #cfd8d4; background: var(--raised); }
+
+  footer { color: var(--muted); font-size: 13px; padding: 40px 0 50px; }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center;
+    padding: 28px; flex-direction: column; gap: 12px; cursor: zoom-out; }
+  .lb.open { display: flex; }
+  .lb img { max-width: 100%; max-height: calc(100vh - 100px); border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .lb .cap { color: #cfd8d4; font-size: 14px; }
+  .lb .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--line); background: rgba(17,26,30,.9); color: var(--text); font-size: 22px; cursor: pointer; }
+  .lb .prev { left: 18px; } .lb .next { right: 18px; }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } .grid { grid-template-columns: 1fr; } .dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; font-size: 11px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Pine OS · jelenlegi állapot</div>
+  <h1>Így néz ki most az asztal</h1>
+  <p class="lead">Valódi képernyőképek a build 6-ról, nem tervek. A rendszer VM-ben, „Pine OS kipróbálása” módban futott.
+    Az asztal ugyanaz, mint telepítés után, csak itt van egy „Install Pine OS” ikon is, és a felhasználó neve „Debian Live user”.</p>
+  <div class="meta">
+    <span class="pill">Build 6 · 2026. 11. 18.</span>
+    <span class="pill">1600 × 900</span>
+    <span class="pill warn">A 0.6 változásai (magyar nyelv, frissítések, új boot menük) még nincsenek a képeken</span>
+  </div>
+</header>
+
+<h2>Az asztal</h2>
+<p class="sub">A számokra nincs mit kattintani, a magyarázat lent van.</p>
+<div class="hero">
+  <img src="current/01-asztal.webp" alt="A Pine OS asztal: sötét háttér nagy fenyő logóval, alul tálca" width="1600" height="900">
+  <span class="dot" style="left:1.5%;top:97.2%">1</span>
+  <span class="dot" style="left:12%;top:92.5%">2</span>
+  <span class="dot" style="left:89%;top:92.5%">3</span>
+  <span class="dot" style="left:7.5%;top:11%">4</span>
+  <span class="dot" style="left:50%;top:44%">5</span>
+  <span class="dot" style="left:98.6%;top:92.5%">6</span>
+</div>
+<div class="legend">
+  <div><b>1</b>Start menü (fenyő ikon, Whisker menü)</div>
+  <div><b>2</b>Rögzített appok: Fájlok, Firefox, Alkalmazásbolt, Beállítások, Terminál (Docklike)</div>
+  <div><b>3</b>Hálózat, billentyűzet (US), hang, értesítések, óra és dátum</div>
+  <div><b>4</b>Asztali ikonok: Home, Trash, Install Pine OS</div>
+  <div><b>5</b>Háttérkép: nagy fenyő és „Pine OS” felirat, alul hullámok</div>
+  <div><b>6</b>„Asztal megjelenítése” gomb, egy alig látható csík a tálca jobb szélén</div>
+</div>
+
+<h2>Miből áll</h2>
+<p class="sub">A beállítások a <code>distro/config/includes.chroot</code> mappából.</p>
+<div class="parts">
+  <div><span>Asztali környezet</span><strong>XFCE 4.20</strong></div>
+  <div><span>GTK téma</span><strong>Adwaita-dark + Pine színek (gtk.css)</strong></div>
+  <div><span>Ikonok</span><strong>Papirus-Dark</strong></div>
+  <div><span>Betűtípus</span><strong>Inter 10 · címsor Inter Semi-Bold</strong></div>
+  <div><span>Ablakkeret</span><strong>xfwm4 „Default”</strong></div>
+  <div><span>Start menü</span><strong>Whisker menü</strong></div>
+  <div><span>Tálca</span><strong>Docklike, zöld jelző, 26 px ikonok</strong></div>
+  <div><span>Fájlkezelő</span><strong>Thunar</strong></div>
+  <div><span>Terminál</span><strong>Xfce Terminal</strong></div>
+  <div><span>Alkalmazásbolt</span><strong>GNOME Software</strong></div>
+  <div><span>Böngésző</span><strong>Firefox ESR</strong></div>
+  <div><span>Beállítások</span><strong>XFCE beállításkezelő</strong></div>
+</div>
+
+<h2>Képernyők</h2>
+<p class="sub">Kattints egy képre a nagyításhoz. A ← → billentyűkkel lapozhatsz.</p>
+<div class="grid" id="grid">
+
+  <article class="card">
+    <button data-i="0"><img src="current/02-start-menu.webp" alt="Start menü" style="--z:1.6;--o:0% 85%" loading="lazy"></button>
+    <div class="body"><h3>Start menü</h3><ul>
+      <li class="g">Van kereső, kedvencek és kategóriák. Gyorsan megnyílik.</li>
+      <li class="b">Fejlécében „Debian Live user” áll. Ez csak a live rendszerben van így, telepítés után a felhasználó neve jelenik meg.</li>
+      <li class="b">Kicsi és sűrű, az XFCE alap kinézete. Az alsó gombok (beállítások, zárolás, kijelentkezés) apró ikonok felirat nélkül.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="1"><img src="current/03-osszes-app.webp" alt="Összes alkalmazás" style="--z:1.6;--o:0% 85%" loading="lazy"></button>
+    <div class="body"><h3>Összes alkalmazás</h3><ul>
+      <li class="b">Sok technikai rendszereszköz egy listában: „Advanced Network Configuration”, „Bulk Rename”, „Color Profiles”…</li>
+      <li class="w">Egy laikus felhasználónak ezek nagy része felesleges, el lehetne rejteni őket egy „Rendszer” mappába.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="2"><img src="current/04-fajlkezelo.webp" alt="Fájlkezelő" style="--z:1.6;--o:50% 40%" loading="lazy"></button>
+    <div class="body"><h3>Fájlkezelő (Thunar)</h3><ul>
+      <li class="g">Sötét, zöld kiemeléssel, a Pine színeivel.</li>
+      <li class="b">Klasszikus menüsor (File, Edit, View…), kicsi ablak, sűrű oldalsáv.</li>
+      <li class="b">Az ablak címe „pine - Thunar”, nem „Fájlok”.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="3"><img src="current/05-terminal.webp" alt="Terminál" style="--z:1.6;--o:48% 43%" loading="lazy"></button>
+    <div class="body"><h3>Terminál</h3><ul>
+      <li class="g">Működik, a felhasználónév zöld.</li>
+      <li class="b">Teljesen alap kinézet, menüsorral. A háttere tiszta fekete, nem a Pine sötétje.</li>
+      <li class="w">A neofetch nincs telepítve, a „Pine OS” rendszerinfóhoz jó lenne egy saját változat.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="4"><img src="current/06-beallitasok.webp" alt="Beállítások" style="--z:1.6;--o:50% 48%" loading="lazy"></button>
+    <div class="body"><h3>Beállítások</h3><ul>
+      <li class="b">Az XFCE beállításkezelője: sok különálló ablak, technikai nevek („Window Manager Tweaks”), angolul.</li>
+      <li class="w">A tervezett Pine Beállítások (<a href="settings.html">settings.html</a>) még csak terv.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="5"><img src="current/07-megjelenes.webp" alt="Megjelenés" style="--z:1.6;--o:50% 30%" loading="lazy"></button>
+    <div class="body"><h3>Megjelenés</h3><ul>
+      <li class="b">Csak két téma választható: Adwaita és Adwaita-dark. Pine téma (sötét és világos) nincs.</li>
+      <li class="b">Kiemelő színt nem lehet választani.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="6"><img src="current/08-alkalmazasbolt.webp" alt="Alkalmazásbolt" loading="lazy"></button>
+    <div class="body"><h3>Alkalmazásbolt <span class="tag">legsúlyosabb</span></h3><ul>
+      <li class="b">Üres: „No App Data Found”. Nincs Flathub és nincsenek app-leírások (AppStream adatok), így nincs mit böngészni.</li>
+      <li class="b">Világos témájú, nem követi a sötét rendszert (GTK4 app).</li>
+      <li class="w">A tálcán rámutatáskor megjelenő előnézet itt egy üres fekete doboz (bal alul).</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="7"><img src="current/09-firefox.webp" alt="Firefox" style="--z:1.15;--o:50% 50%" loading="lazy"></button>
+    <div class="body"><h3>Firefox</h3><ul>
+      <li class="g">Működik, a sötét téma nagyjából illik.</li>
+      <li class="b">Első indításkor a Firefox lila üdvözlőoldala jön, nem egy Pine kezdőlap. Angol felület (a 0.6-ban már magyar).</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="8"><img src="current/10-jobb-klikk.webp" alt="Jobb klikk menü" style="--z:3;--o:78% 47%" loading="lazy"></button>
+    <div class="body"><h3>Jobb klikk az asztalon</h3><ul>
+      <li class="b">Apró, sűrű menü technikai pontokkal: „Create Launcher…”, „Create URL Link…”.</li>
+      <li class="w">A „Háttérkép módosítása” és a „Megjelenítés beállításai” hiányzik, pedig ezeket keresik a legtöbben.</li>
+    </ul></div>
+  </article>
+
+  <article class="card">
+    <button data-i="9"><img src="current/11-kijelentkezes.webp" alt="Kijelentkezés" style="--z:2.2;--o:50% 44%" loading="lazy"></button>
+    <div class="body"><h3>Kijelentkezés / kikapcsolás</h3><ul>
+      <li class="b">Régi stílusú ablak színes, különböző stílusú ikonokkal. A címe „Log out Debian Live user”.</li>
+      <li class="w">Nem illik az új login képernyőhöz (<a href="login.html">login.html</a>).</li>
+    </ul></div>
+  </article>
+</div>
+
+<h2>Összegzés: mi zavar a legjobban</h2>
+<p class="sub">A képek alapján, fontossági sorrendben.</p>
+<div class="summary">
+  <div class="item"><div><strong>Üres az Alkalmazásbolt</strong><p>Flathub és app-leírások kellenek, különben a „Rengeteg ingyenes alkalmazás” dia nem igaz.</p></div><span class="prio p1">Sürgős</span></div>
+  <div class="item"><div><strong>Vegyes kinézet</strong><p>A Thunar sötét-zöld, a Bolt világos, a kijelentkezés régi stílusú, a Firefox lila. Kell egy egységes Pine téma (GTK3 + GTK4/libadwaita + xfwm4).</p></div><span class="prio p2">Fontos</span></div>
+  <div class="item"><div><strong>Debian / angol maradványok</strong><p>„Debian Live user”, angol menük és ikonnevek. A nyelv nagy részét a 0.6 javítja, a live felhasználó nevét még át kell írni.</p></div><span class="prio p2">Fontos</span></div>
+  <div class="item"><div><strong>Technikai menük</strong><p>Az összes app listája, a jobb klikk menü és a beállítások mind egy haladó felhasználónak szólnak. Rendezett menük és egy saját Pine Beállítások kellene.</p></div><span class="prio p2">Fontos</span></div>
+  <div class="item"><div><strong>A háttérkép zsúfolt</strong><p>A nagy logó és felirat minden ablak mögül kilátszik. Egy nyugodtabb, felirat nélküli változat jobban illene a munkához (a login tervben is így van).</p></div><span class="prio p3">Ízlés kérdése</span></div>
+  <div class="item"><div><strong>Apróságok</strong><p>Fekete terminál-háttér, alig látható „asztal megjelenítése” csík, üres előnézet a tálcán.</p></div><span class="prio p3">Apróság</span></div>
+</div>
+
+<footer>
+  Terv-mockupok ugyanebben a mappában: <a href="login.html">login.html</a> (új bejelentkezés) · <a href="desktop.html">desktop.html</a> (asztal terv) · <a href="settings.html">settings.html</a> (Beállítások terv) · <a href="installer.html">installer.html</a> (telepítő terv)
+</footer>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Nagyított kép">
+  <button class="nav prev" id="prev" aria-label="Előző">‹</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+  <button class="nav next" id="next" aria-label="Következő">›</button>
+</div>
+
+<script>
+  const shots = [...document.querySelectorAll(".card")].map((c) => ({ src: c.querySelector("img").src, cap: c.querySelector("h3").firstChild.textContent.trim() }));
+  shots.unshift({ src: document.querySelector(".hero img").src, cap: "Az asztal" });
+  const lb = document.getElementById("lb"), img = document.getElementById("lbImg"), cap = document.getElementById("lbCap");
+  let at = 0;
+  function show(i) { at = (i + shots.length) % shots.length; img.src = shots[at].src; img.alt = shots[at].cap; cap.textContent = `${at + 1} / ${shots.length} · ${shots[at].cap}`; lb.classList.add("open"); }
+  document.querySelectorAll(".card button").forEach((b) => b.addEventListener("click", () => show(+b.dataset.i + 1)));
+  document.querySelector(".hero").addEventListener("click", () => show(0));
+  document.querySelector(".hero").style.cursor = "zoom-in";
+  document.getElementById("prev").addEventListener("click", (e) => { e.stopPropagation(); show(at - 1); });
+  document.getElementById("next").addEventListener("click", (e) => { e.stopPropagation(); show(at + 1); });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") lb.classList.remove("open");
+    if (e.key === "ArrowRight") show(at + 1);
+    if (e.key === "ArrowLeft") show(at - 1);
+  });
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 # Pine OS: boot menu look and language (runs on the ISO tree, after 9100-9120).
 #  - Pine colors and layout for the UEFI (GRUB) and BIOS (isolinux) menus
 #  - no "Live Boot Menu" title, no start-up beep
-#  - Hungarian entry names (Pine OS's default language)
+#  - English text (the language of the installed system is chosen in the installer)
 set -e
 
 # ---------- UEFI: GRUB ----------
@@ -43,7 +43,7 @@ terminal-font: "Unifont Regular 16"
         fg_color = "#2a9d63"
         bg_color = "#13241C"
         border_color = "#13241C"
-        text = "Automatikus indítás %d mp múlva"
+        text = "Starting automatically in %d s"
 }
 
 + label {
@@ -54,7 +54,7 @@ terminal-font: "Unifont Regular 16"
         align = "center"
         color = "#8A9A93"
         font = "Unifont Regular 16"
-        text = "Enter: indítás   e: szerkesztés   c: parancssor"
+        text = "Enter: start   e: edit   c: command line"
 }
 THEME
 fi
@@ -66,19 +66,12 @@ fi
 G=boot/grub/grub.cfg
 if [ -f "$G" ]; then
     sed -i \
-        -e 's/"Start Pine OS"/"Pine OS indítása"/' \
-        -e 's/"Install Pine OS"/"Pine OS telepítése"/' \
-        -e 's/"Try Pine OS (safe graphics)"/"Pine OS kipróbálása (biztonságos grafika)"/' \
-        -e 's/"Try Pine OS"/"Pine OS kipróbálása"/' \
-        -e "s/'Utilities...'/'Eszközök...'/" \
-        -e 's/"UEFI Firmware Settings"/"UEFI beállítások"/' \
-        -e 's/"Verify integrity of the boot medium"/"A telepítő ellenőrzése"/' \
+        -e "s/'Utilities...'/'Tools...'/" \
+        -e 's/"Verify integrity of the boot medium"/"Check the USB stick for errors"/' \
         "$G"
 fi
 
 # ---------- BIOS: isolinux ----------
-# syslinux shows text in code page 437 (has á é í ó ö ú ü, but not ő ű)
-to437() { printf '%s' "$1" | iconv -f UTF-8 -t CP437; }
 if [ -d isolinux ]; then
     S=isolinux/stdmenu.cfg
     cat > "$S" <<'STD'
@@ -103,24 +96,16 @@ menu tabmsgrow 24
 menu hshift 18
 menu width 44
 STD
-    printf 'menu tabmsg %s\n' "$(to437 'Enter: indítás   Tab: szerkesztés')" >> "$S"
+    printf 'menu tabmsg %s\n' 'Enter: start   Tab: edit' >> "$S"
 
     M=isolinux/menu.cfg
     if [ -f "$M" ]; then
         sed -i \
             -e 's/^menu title Boot menu.*$/menu title/' \
-            -e "s/^\tmenu label ^Utilities$/\tmenu label $(to437 '^Eszközök')/" \
-            -e "s/^\tmenu title Utilities$/\tmenu title $(to437 'Eszközök')/" \
-            -e "s/^\t\tmenu label ^Back..$/\t\tmenu label $(to437 '^Vissza')/" \
+            -e "s/^\tmenu label ^Utilities$/\tmenu label ^Tools/" \
+            -e "s/^\tmenu title Utilities$/\tmenu title Tools/" \
+            -e "s/^\t\tmenu label ^Back..$/\t\tmenu label ^Back/" \
             "$M"
-    fi
-    L=isolinux/live.cfg
-    if [ -f "$L" ]; then
-        sed -i \
-            -e "s/menu label ^Install Pine OS$/menu label $(to437 'Pine OS ^telepítése')/" \
-            -e "s/menu label Try Pine OS (safe graphics)$/menu label $(to437 'Pine OS kipróbálása (biztonságos grafika)')/" \
-            -e "s/menu label ^Try Pine OS$/menu label $(to437 'Pine OS ^kipróbálása')/" \
-            "$L"
     fi
 fi
 

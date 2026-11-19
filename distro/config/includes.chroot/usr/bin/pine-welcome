@@ -1,0 +1,3 @@
+#!/bin/sh
+# Pine OS Welcome tour. See /usr/lib/pine-welcome/welcome.py
+exec python3 /usr/lib/pine-welcome/welcome.py "$@"

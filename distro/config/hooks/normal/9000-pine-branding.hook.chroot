@@ -37,9 +37,23 @@ chmod 755 /usr/bin/pine-install /usr/bin/pine-live-setup /usr/libexec/pine-hw-se
 # No battery -> no battery icon (checked at every boot, before the login screen)
 systemctl enable pine-hw-setup.service
 
+# Pine Settings: all settings in one app
+chmod 755 /usr/bin/pine-settings
+python3 -m compileall -q /usr/lib/pine-settings || true
+
+# Language packs for the language chosen in the installer (installed system, first online start)
+chmod 755 /usr/libexec/pine-langpacks
+systemctl enable pine-langpacks.service
+
 # "Install Pine OS" boot entry -> full-screen installer session instead of the desktop
 systemctl enable pine-installer-mode.service
-chmod 755 /usr/libexec/pine-installer-session /usr/libexec/pine-set-bootorder
+chmod 755 /usr/libexec/pine-installer-session /usr/libexec/pine-set-bootorder /usr/libexec/pine-installer-exit
+
+# Safety net: basic graphics after a start that did not reach the sign-in screen
+chmod 755 /etc/grub.d/05_pine_safe_graphics /usr/libexec/pine-boot-ok /usr/libexec/pine-safe-graphics-notice
+
+# Welcome tour after the first sign-in
+chmod 755 /usr/bin/pine-welcome
 
 # Boot splash: Pine wave animation (rebuilds the boot image with it)
 plymouth-set-default-theme pine
@@ -51,27 +65,9 @@ F=/usr/share/fonts/opentype/inter
 for size in 20 22; do grub-mkfont -r 0x20-0x24F,0x2000-0x206F -s $size -o $T/inter-regular-$size.pf2 $F/Inter-Regular.otf 2>/dev/null; done
 for size in 22 36; do grub-mkfont -r 0x20-0x24F,0x2000-0x206F -s $size -o $T/inter-bold-$size.pf2 $F/Inter-Bold.otf 2>/dev/null; done
 
-# Update indicator: tray icon only when updates wait, opens GNOME Software's
-# update page (90_pine.gschema.override); not started in the live session.
-# The package's autostart file is diverted (not edited), so its updates never
-# stop automatic updates with a "config file changed" question.
-A=/etc/xdg/autostart/org.guido-berhoerster.code.package-update-indicator.desktop
-if [ -e "$A" ]; then
-    dpkg-divert --quiet --local --rename --divert "$A.debian" --add "$A"
-fi
-cat > "$A" <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Package Update Indicator
-Name[hu]=Frissítésjelző
-Comment=Notify about available software updates
-Comment[hu]=Jelzi, ha szoftverfrissítések érhetők el
-Icon=system-software-update
-Exec=sh -c '[ -d /run/live/medium ] || exec package-update-indicator'
-Terminal=false
-NoDisplay=true
-NotShowIn=GNOME;KDE;
-DESKTOP
+# Updates are by hand (Settings > Pine Update); at most once a week a quiet notification
+# says when some are waiting (pine-update-notify). No tray icon.
+chmod 755 /usr/libexec/pine-update-notify
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
 # Icon and font caches (for the Pine logo and Inter)

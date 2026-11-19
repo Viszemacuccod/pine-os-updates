@@ -1,12 +1,10 @@
 #!/bin/sh
-# Pine OS: start the installer from the live session.
+# Pine OS: start the installer from the live session (pine-installer-session).
 # The live user has password-free sudo, so no password prompt is needed.
-# PINE_KIOSK=1 (installer boot mode): the installer can't be cancelled or closed.
-# Otherwise (started from the "Try Pine OS" desktop) it is still full-screen with the
-# taskbar hidden, but can be cancelled before copying starts.
+# The installer can be cancelled until copying starts; then pine-installer-session asks
+# whether to continue, restart or shut down.
 if pgrep -x calamares >/dev/null; then exit 0; fi
-if [ "$PINE_KIOSK" = 1 ]; then cancel=true; else cancel=false; fi
-sudo sed -i "s/^disable-cancel: .*/disable-cancel: $cancel/" /etc/calamares/settings.conf
+sudo sed -i "s/^disable-cancel: .*/disable-cancel: false/" /etc/calamares/settings.conf
 
 [ -f /etc/fstab ] && sudo mv /etc/fstab /etc/fstab.orig.calamares
 
@@ -14,8 +12,14 @@ sudo sed -i "s/^disable-cancel: .*/disable-cancel: $cancel/" /etc/calamares/sett
 panel=0
 if pgrep -x xfce4-panel >/dev/null; then xfce4-panel --quit; panel=1; fi
 
+# Animations in the installer follow Settings > Personalization > Animation effects
+anim=1
+grep -q '"animations": *false' "$HOME/.config/pine/settings.json" 2>/dev/null && anim=0
+echo "$anim" | sudo tee /run/pine-animations >/dev/null
+
 xhost +si:localuser:root >/dev/null 2>&1
-sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" LANG="${LANG:-hu_HU.UTF-8}" LANGUAGE="$LANGUAGE" QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
+sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" LANG="${LANG:-en_US.UTF-8}" LANGUAGE="$LANGUAGE" \
+    QT_AUTO_SCREEN_SCALE_FACTOR=1 QML_XHR_ALLOW_FILE_READ=1 calamares "$@"
 xhost -si:localuser:root >/dev/null 2>&1
 
 [ "$panel" = 1 ] && setsid xfce4-panel >/dev/null 2>&1 &

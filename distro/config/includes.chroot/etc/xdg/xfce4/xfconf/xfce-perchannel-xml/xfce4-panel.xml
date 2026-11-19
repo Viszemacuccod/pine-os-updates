@@ -29,20 +29,57 @@
     </property>
   </property>
   <property name="plugins" type="empty">
-    <!-- Start button: Pine logo, opens the start menu -->
+    <!-- Start button: Pine logo, opens the start menu.
+         Windows 11-like layout: search on top, pinned apps as a grid of big icons,
+         categories as a row of icons, user and power buttons at the bottom. -->
     <property name="plugin-1" type="string" value="whiskermenu">
       <property name="button-icon" type="string" value="pine-logo"/>
       <property name="show-button-title" type="bool" value="false"/>
       <property name="show-button-icon" type="bool" value="true"/>
-      <property name="position-search-alternate" type="bool" value="true"/>
-      <property name="position-commands-alternate" type="bool" value="true"/>
-      <property name="menu-width" type="int" value="420"/>
+      <property name="menu-width" type="int" value="600"/>
       <property name="menu-height" type="int" value="560"/>
+      <property name="menu-opacity" type="int" value="100"/>
+      <property name="view-mode" type="int" value="0"/>
+      <property name="launcher-show-name" type="bool" value="true"/>
+      <property name="launcher-show-description" type="bool" value="false"/>
+      <property name="launcher-show-tooltip" type="bool" value="true"/>
+      <property name="launcher-icon-size" type="int" value="3"/>
+      <property name="category-show-name" type="bool" value="false"/>
+      <property name="category-icon-size" type="int" value="1"/>
+      <property name="position-categories-horizontal" type="bool" value="true"/>
+      <property name="position-search-alternate" type="bool" value="false"/>
+      <property name="position-commands-alternate" type="bool" value="false"/>
+      <property name="position-categories-alternate" type="bool" value="false"/>
+      <property name="position-profile-alternate" type="bool" value="true"/>
+      <property name="profile-shape" type="int" value="0"/>
+      <property name="default-category" type="int" value="0"/>
+      <property name="hover-switch-category" type="bool" value="false"/>
+      <property name="recent-items-max" type="int" value="12"/>
+      <property name="favorites-in-recent" type="bool" value="false"/>
+      <property name="confirm-session-command" type="bool" value="true"/>
+      <property name="show-command-settings" type="bool" value="false"/>
+      <property name="show-command-lockscreen" type="bool" value="true"/>
+      <property name="show-command-switchuser" type="bool" value="false"/>
+      <property name="show-command-logoutuser" type="bool" value="false"/>
+      <property name="show-command-restart" type="bool" value="true"/>
+      <property name="show-command-shutdown" type="bool" value="true"/>
+      <property name="show-command-suspend" type="bool" value="false"/>
+      <property name="show-command-hibernate" type="bool" value="false"/>
+      <property name="show-command-logout" type="bool" value="true"/>
+      <property name="show-command-menueditor" type="bool" value="false"/>
+      <property name="show-command-profile" type="bool" value="false"/>
       <property name="favorites" type="array">
         <value type="string" value="firefox-esr.desktop"/>
-        <value type="string" value="thunar.desktop"/>
+        <value type="string" value="nemo.desktop"/>
         <value type="string" value="org.gnome.Software.desktop"/>
-        <value type="string" value="xfce-settings-manager.desktop"/>
+        <value type="string" value="org.pineos.Settings.desktop"/>
+        <value type="string" value="org.xfce.mousepad.desktop"/>
+        <value type="string" value="org.xfce.ristretto.desktop"/>
+        <value type="string" value="atril.desktop"/>
+        <value type="string" value="org.xfce.Parole.desktop"/>
+        <value type="string" value="xfce4-screenshooter.desktop"/>
+        <value type="string" value="xfce4-taskmanager.desktop"/>
+        <value type="string" value="xarchiver.desktop"/>
         <value type="string" value="xfce4-terminal.desktop"/>
       </property>
     </property>
@@ -63,6 +100,8 @@
     </property>
     <property name="plugin-6" type="string" value="pulseaudio">
       <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
+      <!-- "Audio mixer..." in the volume menu opens the Sound page of Pine Settings -->
+      <property name="mixer-command" type="string" value="pine-settings sound"/>
     </property>
     <property name="plugin-7" type="string" value="power-manager-plugin"/>
     <property name="plugin-8" type="string" value="notification-plugin"/>

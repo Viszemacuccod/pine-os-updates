@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Pine OS look: dark theme, Papirus icons, Inter font -->
+<!-- Pine OS look: Pine-Dark theme (Adwaita-dark + Pine colors; Settings switches to Pine-Light),
+     Pine icons (Papirus Dark + one-color start menu icons), Inter font -->
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
-    <property name="ThemeName" type="string" value="Adwaita-dark"/>
-    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+    <property name="ThemeName" type="string" value="Pine-Dark"/>
+    <property name="IconThemeName" type="string" value="Pine"/>
     <property name="EnableEventSounds" type="bool" value="false"/>
     <property name="EnableInputFeedbackSounds" type="bool" value="false"/>
   </property>

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pine OS: after sign-in, tell the user when this start uses basic graphics (because an
+# earlier start failed), with a button to try normal graphics again on the next start.
+[ -e /run/pine-safe-graphics ] || exit 0
+sleep 4
+answer=$(notify-send -a "Pine OS" -i video-display -u critical -w \
+    -A retry="Try normal graphics" \
+    "Pine OS started with basic graphics" \
+    "An earlier start had a problem with the display, so Pine OS is using basic graphics. Everything works, but some effects may be slower.")
+if [ "$answer" = "retry" ]; then
+    if pkexec grub-editenv /boot/grub/grubenv unset pine_safe_next; then
+        notify-send -a "Pine OS" -i system-reboot "Normal graphics next time" \
+            "Restart your computer to use normal graphics. If the screen stays black, Pine OS goes back to basic graphics by itself."
+    fi
+fi

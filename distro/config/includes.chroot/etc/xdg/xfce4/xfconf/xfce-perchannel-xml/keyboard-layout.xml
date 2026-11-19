@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Keyboard layouts: Hungarian + English (US), switch with Super+Space -->
+<!-- Keyboard layout: follow the system setting (/etc/default/keyboard), which the
+     installer writes from its Keyboard page. The live session uses US English. -->
 <channel name="keyboard-layout" version="1.0">
   <property name="Default" type="empty">
-    <property name="XkbDisable" type="bool" value="false"/>
-    <property name="XkbLayout" type="string" value="hu,us"/>
-    <property name="XkbVariant" type="string" value=","/>
-    <property name="XkbOptions" type="empty">
-      <property name="Group" type="string" value="grp:win_space_toggle"/>
-    </property>
+    <property name="XkbDisable" type="bool" value="true"/>
   </property>
 </channel>

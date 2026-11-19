@@ -1,27 +1,49 @@
 #!/bin/sh
-# Pine OS: if Pine OS is already installed on this computer, the USB's boot menu
-# offers "Start Pine OS" as the first (default) entry - so leaving the USB stick in
-# after installing still starts the installed system.
+# Pine OS: what the USB stick does when the computer starts from it, without a menu:
+#  - Pine OS not installed on this computer: the installer starts straight away
+#  - Pine OS already installed: like the Windows installer USB - a short message,
+#    "Press Esc to install Pine OS again"; without a key press, the installed Pine OS
+#    starts after 5 seconds (its kernel is started directly, not its own boot menu)
+# The menu (installer, safe graphics, tools) still opens with Esc at that message, or
+# by holding Shift while the computer starts. The installer leaves
+# /boot/grub/pine-installed on the installed system.
 set -e
 
 G=boot/grub/grub.cfg
 [ -f "$G" ] || exit 0
-grep -q 'Start Pine OS' "$G" && exit 0
+grep -q 'pine-installed' "$G" && exit 0
 
 awk '
 { print }
 /^source \/boot\/grub\/config.cfg/ && !done {
     print ""
-    print "# Pine OS already installed on this computer? Then starting it is the first choice,"
-    print "# chosen automatically after 5 seconds. (The installer leaves /boot/grub/pine-installed.)"
+    print "# No menu: the first entry (Install Pine OS) starts at once"
+    print "set timeout_style=hidden"
+    print "set timeout=0"
+    print ""
+    print "# Pine OS already installed? (BIOS GRUB needs these to see the disk partitions)"
+    print "insmod part_gpt"
+    print "insmod part_msdos"
+    print "insmod ext2"
+    print "insmod btrfs"
     print "if search --no-floppy --set=pine_root --file /boot/grub/pine-installed; then"
-    print "\texport pine_root"
-    print "\tset timeout=5"
-    print "\tmenuentry \"Start Pine OS\" --hotkey=s {"
+    print "\tprobe --set=pine_uuid --fs-uuid $pine_root"
+    print "\tclear"
+    print "\techo"
+    print "\techo"
+    print "\techo \"    Pine OS is already installed on this computer.\""
+    print "\techo"
+    print "\techo \"    Press Esc to install Pine OS again.\""
+    print "\techo \"    Otherwise Pine OS starts in 5 seconds...\""
+    print "\tif sleep --interruptible 5; then"
     print "\t\tset root=$pine_root"
-    print "\t\tset prefix=($pine_root)/boot/grub"
-    print "\t\tconfigfile /boot/grub/grub.cfg"
-    print "\t}"
+    print "\t\tlinux /vmlinuz root=UUID=$pine_uuid ro quiet splash loglevel=3 vt.global_cursor_default=0"
+    print "\t\tinitrd /initrd.img"
+    print "\t\tboot"
+    print "\tfi"
+    print "\t# Esc: show the menu, nothing starts by itself"
+    print "\tset timeout_style=menu"
+    print "\tset timeout=-1"
     print "fi"
     done = 1
 }' "$G" > "$G.new"

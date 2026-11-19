@@ -1,0 +1,10 @@
+[Desktop Entry]
+NoDisplay=true
+Version=1.0
+Encoding=UTF-8
+Type=X-XFCE-Helper
+X-XFCE-Category=FileManager
+X-XFCE-CommandsWithParameter=nemo "%s"
+Icon=system-file-manager
+Name=Files (Nemo)
+X-XFCE-Commands=nemo

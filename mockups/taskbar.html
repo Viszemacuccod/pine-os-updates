@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine OS – asztal az új tálcával (teszt)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pine-bar.css">
+<style>
+  :root { --accent: #3ccf7d; --bg: #06090c; --text: #f2f4f3; --muted: #8a9a93; --line: rgba(255,255,255,.08);
+    --font: "Inter", "Noto Sans", system-ui, sans-serif; --display: "Poppins", "Inter", system-ui, sans-serif; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 14px var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+  button { font: inherit; color: inherit; }
+
+  /* same background as the login screen */
+  .scene { position: fixed; inset: 0; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 18%, #10221a 0%, #070c0e 55%, #06090c 100%); }
+  .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 40vh; }
+  .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; }
+  .w1 { animation: drift 40s linear infinite; } .w2 { animation: drift 28s linear infinite reverse; height: 76%; }
+  .w3 { animation: drift 20s linear infinite; height: 50%; }
+  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+  /* a window, so the bar has something to show as "open" */
+  .win { position: absolute; left: 50%; top: 44%; width: min(760px, calc(100vw - 40px)); height: min(440px, calc(100vh - 170px));
+    transform: translate(-50%, -50%); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+    background: #0b1215; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); transition: opacity .2s, transform .2s; }
+  .win.min { opacity: 0; transform: translate(-50%, -40%) scale(.96); pointer-events: none; }
+  .titlebar { height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; background: #0b1215; border-bottom: 1px solid var(--line); }
+  .titlebar .t { flex: 1; font-weight: 600; font-size: 13.5px; }
+  .tb { width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; color: var(--muted); }
+  .tb:hover { background: rgba(255,255,255,.07); color: var(--text); }
+  .tb.x:hover { background: #e5484d; color: #fff; }
+  .tb svg { width: 15px; height: 15px; }
+  .wbody { flex: 1; display: grid; grid-template-columns: 190px 1fr; min-height: 0; }
+  .side { padding: 10px; border-right: 1px solid var(--line); background: #0f171b; }
+  .side div { padding: 8px 10px; border-radius: 8px; color: #cfd8d4; font-size: 13.5px; display: flex; gap: 10px; align-items: center; }
+  .side div.on { background: rgba(60,207,125,.14); color: var(--accent); font-weight: 600; }
+  .side svg { width: 16px; height: 16px; }
+  .files { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; align-content: start; }
+  .f { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 6px; border-radius: 10px; font-size: 12.5px; color: #cfd8d4; }
+  .f:hover { background: rgba(255,255,255,.05); }
+  .f svg { width: 48px; height: 48px; }
+  @media (max-width: 640px) { .wbody { grid-template-columns: 1fr; } .side { display: none; } }
+
+  /* start menu */
+  .start { left: 10px; width: min(420px, calc(100vw - 20px)); padding: 14px; }
+  .search { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 21px;
+    border: 1px solid rgba(60,207,125,.5); background: rgba(0,0,0,.25); color: var(--muted); font-size: 14px; }
+  .search svg { width: 17px; height: 17px; }
+  .start h4 { margin: 16px 4px 8px; font: 600 12px var(--font); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .pmenu .apps button { flex-direction: column; gap: 7px; padding: 12px 4px; font-size: 12px; text-align: center; }
+  .start .apps .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; }
+  .start .apps .ic svg { width: 21px; height: 21px; color: #fff; }
+  .start .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .me { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+
+  /* app tile colors (bar + start menu) */
+  .ic.fm { background: linear-gradient(145deg, #5aa0ff, #2f6fe0); }
+  .ic.web   { background: linear-gradient(145deg, #ffae5c, #f26b2a); }
+  .ic.store { background: linear-gradient(145deg, #b59bff, #7a56f0); }
+  .ic.set   { background: linear-gradient(145deg, #6b7c76, #3e4a46); }
+  .ic.term  { background: linear-gradient(145deg, #26343a, #141c20); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .ic.text  { background: linear-gradient(145deg, #7fe0a8, #2a9d63); }
+  .ic.img   { background: linear-gradient(145deg, #ff8fb5, #e2457b); }
+  .ic.video { background: linear-gradient(145deg, #ffd166, #f0a020); }
+  .ic svg { color: #fff; }
+
+  /* calendar popup */
+  .cal { right: 60px; width: 280px; padding: 16px; }
+  .cal .big { font: 600 30px var(--display); }
+  .cal .d { color: var(--muted); margin: 2px 0 12px; }
+  .cal table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12.5px; }
+  .cal th { color: var(--muted); font-weight: 500; padding: 4px 0; }
+  .cal td { padding: 6px 0; border-radius: 8px; }
+  .cal td.today { background: var(--accent); color: #04130b; font-weight: 700; }
+  .cal td.out { color: #4d5a55; }
+
+  .toast { position: fixed; left: 50%; bottom: 72px; z-index: 20; transform: translate(-50%, 8px); opacity: 0; padding: 10px 16px;
+    border-radius: 12px; background: rgba(13,21,24,.95); border: 1px solid var(--line); font-size: 13.5px; transition: .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .test { position: fixed; right: 16px; top: 16px; z-index: 30; padding: 9px 12px; border-radius: 12px; background: rgba(255,196,0,.07);
+    border: 1px dashed rgba(255,196,0,.4); font-size: 12px; color: #e8dcb8; display: flex; align-items: center; gap: 10px; }
+  .test b { color: #ffd76a; }
+  .test a { color: #ffe39a; border: 1px solid rgba(255,196,0,.35); border-radius: 7px; padding: 3px 8px; text-decoration: none; }
+  .test a:hover { background: rgba(255,196,0,.12); }
+  .test span.here { color: #04130b; background: #ffd76a; border-radius: 7px; padding: 3px 8px; font-weight: 600; }
+  @media (max-width: 640px) { .test { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="waves">
+    <svg class="wave w1" viewBox="0 0 2880 400" preserveAspectRatio="none"><path fill="#0d1f17" d="M0,170 C360,90 720,90 1080,170 C1260,210 1350,210 1440,170 C1800,90 2160,90 2520,170 C2700,210 2790,210 2880,170 L2880,400 L0,400 Z"/></svg>
+    <svg class="wave w2" viewBox="0 0 2880 400" preserveAspectRatio="none"><path fill="#11301f" d="M0,200 C240,130 480,120 720,170 C960,220 1200,240 1440,200 C1680,130 1920,120 2160,170 C2400,220 2640,240 2880,200 L2880,400 L0,400 Z"/></svg>
+    <svg class="wave w3" viewBox="0 0 2880 400" preserveAspectRatio="none"><path fill="#164a31" d="M0,220 C300,160 600,170 900,210 C1140,240 1300,250 1440,220 C1740,160 2040,170 2340,210 C2580,240 2740,250 2880,220 L2880,400 L0,400 Z"/></svg>
+  </div>
+</div>
+
+<!-- A "Fájlok" window -->
+<div class="win" id="win">
+  <div class="titlebar">
+    <span class="t">Saját mappa</span>
+    <button class="tb" id="minBtn" title="Kis méret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+    <button class="tb" title="Teljes méret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    <button class="tb x" id="closeBtn" title="Bezárás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </div>
+  <div class="wbody">
+    <div class="side">
+      <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Saját mappa</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>Asztal</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Letöltések</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/></svg>Dokumentumok</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Képek</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Kuka</div>
+    </div>
+    <div class="files" id="files"></div>
+  </div>
+</div>
+
+<!-- The shared Pine bar (same as on the login screen) -->
+<footer class="pbar">
+  <div class="pbar-left">
+    <button class="pbtn tree" id="startBtn" aria-expanded="false" data-tip="Start">
+      <svg viewBox="630 195 412 372"><defs>
+        <linearGradient id="tl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe7b0"/><stop offset="1" stop-color="#36be72"/></linearGradient>
+        <linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc985"/><stop offset="1" stop-color="#1f7a51"/></linearGradient></defs>
+        <rect x="829" y="455" width="14" height="100" rx="5" fill="#2a9d63"/>
+        <path fill="url(#tl)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+        <path fill="url(#tr)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+      </svg>
+    </button>
+    <span class="pdiv"></span>
+    <button class="pbtn item on" data-app="files" data-tip="Fájlok"><span class="ic fm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></button>
+    <button class="pbtn item open" data-app="web" data-tip="Firefox"><span class="ic web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg></span></button>
+    <button class="pbtn item" data-app="store" data-tip="Alkalmazásbolt"><span class="ic store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span></button>
+    <button class="pbtn item" data-app="set" data-tip="Beállítások"><span class="ic set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span></button>
+    <button class="pbtn item hide-sm" data-app="term" data-tip="Terminál"><span class="ic term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4 4-4 4M12 16h6"/></svg></span></button>
+  </div>
+
+  <div class="pbar-right">
+    <button class="pbtn lang" id="lang" data-tip="Billentyűzet: magyar (Win+Szóköz)">HU</button>
+    <button class="pbtn hide-sm" data-tip="Wi-Fi: Otthoni hálózat" data-toast="Teszt: Wi-Fi beállítások"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor"/></svg></button>
+    <button class="pbtn hide-sm" data-tip="Hangerő: 60%" data-toast="Teszt: hangerő csúszka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="pbtn" data-tip="Akkumulátor: 84%, kb. 5 óra" data-toast="Teszt: energiagazdálkodás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
+    <button class="pbtn" data-tip="Értesítések" data-toast="Teszt: nincs új értesítés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+    <button class="pbtn pclock" id="clockBtn" aria-expanded="false" data-tip="">10:42</button>
+    <button class="pbtn" id="powerBtn" aria-expanded="false" data-tip="Kikapcsolás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+  </div>
+</footer>
+
+<!-- Start menu -->
+<div class="pmenu start" id="startMenu">
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>Keresés alkalmazások és fájlok között</div>
+  <h4>Kedvencek</h4>
+  <div class="apps" id="apps"></div>
+  <div class="foot">
+    <div class="me"><span class="pav">A</span>Kovács Anna</div>
+    <button class="pbtn" style="width:auto" data-toast="Teszt: Beállítások"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+</div>
+
+<!-- Calendar -->
+<div class="pmenu cal" id="calMenu"></div>
+
+<!-- Power menu (same as on the login screen, plus lock / log out) -->
+<div class="pmenu right" id="powerMenu">
+  <button onclick="location.href='login.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Zárolás</button>
+  <button onclick="location.href='login.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>Kijelentkezés</button>
+  <hr>
+  <button data-toast="Teszt: alvó állapot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Alvó állapot</button>
+  <button data-toast="Teszt: újraindítás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>Újraindítás</button>
+  <button data-toast="Teszt: leállítás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>Leállítás</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="test"><b>Teszt</b><span class="here">Asztal</span><a href="login.html">Bejelentkezés →</a></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ICON = {
+    fm: document.querySelector('[data-app="files"] .ic').innerHTML,
+    web: document.querySelector('[data-app="web"] .ic').innerHTML,
+    store: document.querySelector('[data-app="store"] .ic').innerHTML,
+    set: document.querySelector('[data-app="set"] .ic').innerHTML,
+    term: document.querySelector('[data-app="term"] .ic').innerHTML,
+    text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4h10M7 9h10M7 14h6M7 19h8"/></svg>',
+    img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M20 16l-5-5-7 7"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  };
+
+  // files in the window
+  const folder = '<svg viewBox="0 0 48 48"><path d="M5 12a3 3 0 0 1 3-3h10l4 4h18a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#3a7be0"/><path d="M5 18h38v18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#5aa0ff"/></svg>';
+  $("files").innerHTML = ["Asztal", "Dokumentumok", "Letöltések", "Zene", "Képek", "Videók", "Nyilvános", "Sablonok"]
+    .map((n) => `<div class="f">${folder}${n}</div>`).join("");
+
+  // start menu apps
+  $("apps").innerHTML = [["fm","Fájlok"],["web","Firefox"],["store","Alkalmazásbolt"],["set","Beállítások"],["term","Terminál"],["text","Szövegszerkesztő"],["img","Képnézegető"],["video","Videólejátszó"]]
+    .map(([k, n]) => `<button data-toast="Teszt: ${n} megnyitása"><span class="ic ${k}">${ICON[k]}</span>${n}</button>`).join("");
+
+  // clock + calendar
+  function tick() {
+    const d = new Date();
+    $("clockBtn").textContent = d.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+    $("clockBtn").dataset.tip = d.toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+  }
+  tick(); setInterval(tick, 1000);
+  function calendar() {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
+    let cells = "", n = 0;
+    for (let i = 0; i < 42; i++) {
+      const day = i - first + 1;
+      const txt = day < 1 ? prev + day : day > days ? day - days : day;
+      const cls = day < 1 || day > days ? "out" : day === d.getDate() ? "today" : "";
+      cells += (i % 7 === 0 ? "<tr>" : "") + `<td class="${cls}">${txt}</td>` + (i % 7 === 6 ? "</tr>" : "");
+    }
+    $("calMenu").innerHTML = `<div class="big">${d.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" })}</div>
+      <div class="d">${d.toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", weekday: "long" })}</div>
+      <table><tr>${["H","K","Sze","Cs","P","Szo","V"].map((x) => `<th>${x}</th>`).join("")}</tr>${cells}</table>`;
+  }
+
+  // popups
+  const pops = { startBtn: "startMenu", clockBtn: "calMenu", powerBtn: "powerMenu" };
+  function closeAll(except) {
+    for (const [b, m] of Object.entries(pops)) if (b !== except) { $(m).classList.remove("open"); $(b).setAttribute("aria-expanded", false); }
+  }
+  for (const [b, m] of Object.entries(pops)) {
+    $(b).addEventListener("click", (e) => {
+      e.stopPropagation(); closeAll(b);
+      if (b === "clockBtn") calendar();
+      const open = !$(m).classList.contains("open");
+      $(m).classList.toggle("open", open); $(b).setAttribute("aria-expanded", open);
+    });
+    $(m).addEventListener("click", (e) => e.stopPropagation());
+  }
+  document.addEventListener("click", () => closeAll());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+    if (e.key === "Meta" || e.key === "OS") $("startBtn").click();
+  });
+
+  // apps in the bar: focus / minimise / open
+  document.querySelectorAll(".pbtn.item").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation(); closeAll();
+    if (b.dataset.app === "files") {
+      const win = $("win");
+      if (!b.classList.contains("open") && !b.classList.contains("on")) { win.classList.remove("min"); b.classList.add("on"); return; }
+      const minimise = b.classList.contains("on");
+      win.classList.toggle("min", minimise); b.classList.toggle("on", !minimise); b.classList.toggle("open", minimise);
+    } else {
+      toast(`Teszt: ${b.dataset.tip} ${b.classList.contains("open") ? "előtérbe hozása" : "megnyitása"}`);
+      b.classList.add("open");
+    }
+  }));
+  $("minBtn").addEventListener("click", () => { $("win").classList.add("min"); const b = document.querySelector('[data-app="files"]'); b.classList.remove("on"); b.classList.add("open"); });
+  $("closeBtn").addEventListener("click", () => { $("win").classList.add("min"); const b = document.querySelector('[data-app="files"]'); b.classList.remove("on", "open"); });
+
+  // keyboard layout
+  $("lang").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const hu = $("lang").textContent !== "HU";
+    $("lang").textContent = hu ? "HU" : "US";
+    $("lang").dataset.tip = hu ? "Billentyűzet: magyar (Win+Szóköz)" : "Billentyűzet: angol (US) (Win+Szóköz)";
+  });
+
+  // toasts
+  let tt;
+  function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2000); }
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-toast]");
+    if (el) { toast(el.dataset.toast); closeAll(); }
+  }, true);
+
+  // open a popup directly: #start, #naptar, #menu
+  const direct = { start: "startBtn", naptar: "clockBtn", menu: "powerBtn" }[location.hash.slice(1)];
+  if (direct) {
+    document.querySelectorAll(".pmenu").forEach((m) => m.style.transition = "none");
+    $(direct).click();
+    setTimeout(() => document.querySelectorAll(".pmenu").forEach((m) => m.style.transition = ""), 100);
+  }
+</script>
+</body>
+</html>

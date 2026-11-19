@@ -1,0 +1,23 @@
+#!/bin/sh
+# Pine OS: a quiet note when updates are waiting - at most once a week, at sign-in.
+# Nothing is installed here; the button opens Settings > Pine Update.
+[ -d /run/live/medium ] && exit 0
+STAMP="${XDG_CACHE_HOME:-$HOME/.cache}/pine/update-notified"
+if [ -e "$STAMP" ] && [ -n "$(find "$STAMP" -mtime -7 2>/dev/null)" ]; then
+    exit 0
+fi
+sleep 180                                    # let the computer settle after signing in
+
+# Refresh the package lists (allowed without a password) and count what is waiting
+pkcon refresh --noninteractive >/dev/null 2>&1 || exit 0
+n=$(apt list --upgradable 2>/dev/null | grep -c 'upgradable from')
+apps=$(flatpak remote-ls --updates --columns=application 2>/dev/null | grep -c .)
+total=$((n + apps))
+mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+[ "$total" -gt 0 ] || exit 0
+
+if [ "$total" = 1 ]; then text="1 update is ready to install."; else text="$total updates are ready to install."; fi
+answer=$(notify-send -a "Pine Update" -i software-update-available -w \
+    -A open="Open Pine Update" "Updates are available" "$text Install them whenever it suits you.")
+[ "$answer" = "open" ] && exec pine-settings update
+exit 0

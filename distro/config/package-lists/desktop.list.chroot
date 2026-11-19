@@ -28,7 +28,8 @@ xfce4-notifyd
 xfce4-screenshooter
 xfce4-taskmanager
 xfce4-terminal
-thunar-archive-plugin
+# Files: Nemo is the file manager (cleaner look); Thunar stays for USB drive handling
+nemo
 thunar-volman
 tumbler
 xarchiver
@@ -42,7 +43,14 @@ network-manager
 network-manager-gnome
 pipewire
 pipewire-pulse
+pipewire-audio
 wireplumber
+# Bluetooth headphones and speakers
+libspa-0.2-bluetooth
+# the per-user D-Bus that PipeWire and WirePlumber need (without it there is no sound)
+dbus-user-session
+# automatic time from internet time servers (Settings > Time & language)
+systemd-timesyncd
 pavucontrol
 bluez
 blueman
@@ -59,29 +67,53 @@ flatpak
 gnome-software
 gnome-software-plugin-flatpak
 
-# --- Updates (security updates install automatically; tray icon when updates wait) ---
+# --- Pine Settings app (Python + GTK 4 / libadwaita) and the tools it uses ---
+python3-gi
+gir1.2-gtk-4.0
+gir1.2-adw-1
+pulseaudio-utils
+packagekit-tools
+xinput
+rfkill
+accountsservice
+pciutils
+
+# --- Updates: by hand in Settings > Pine Update; only security fixes install by themselves ---
 unattended-upgrades
-package-update-indicator
+# firmware updates from device makers (LVFS), and driver suggestions for this hardware
+fwupd
+isenkram-cli
 
 # --- Installer (live session only; removed from the installed system) ---
 calamares
 calamares-settings-debian
+# Calamares is a Qt 6 program: its slideshow and last page need the Qt 6 QML modules
+qml6-module-qtquick
+qml6-module-qtquick-window
+qml6-module-qtquick-layouts
+qml6-module-qtqml-workerscript
 x11-xserver-utils
 squashfs-tools
 btrfs-progs
 ntfs-3g
 dosfstools
 efibootmgr
+# finds Windows (or another system) for dual boot, in the installer and in the boot menu
+os-prober
+# keyboard preview picture on the installer's Keyboard page
+console-setup
 
 # --- Boot splash ---
 plymouth
 plymouth-label
 
-# --- Hungarian language (default) ---
-firefox-esr-l10n-hu
-hunspell-hu
+# --- Languages ---
+# English is built in. Language packs for the language chosen in the installer
+# are added on the first online start (pine-langpacks).
 
 # --- Look ---
+# compositor: window shadows, rounded corners, open/close animations
+picom
 fonts-inter
 fonts-noto-core
 fonts-noto-color-emoji

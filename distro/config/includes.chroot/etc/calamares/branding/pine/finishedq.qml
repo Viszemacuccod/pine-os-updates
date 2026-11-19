@@ -1,8 +1,9 @@
 /* Pine OS installer: last page ("finishedq" module).
- * One clear message and one button that restarts the computer.
+ * One clear message and one button that restarts the computer, centered on the page.
+ * The content glides in when the page opens (unless animations are turned off).
  * Uses only QtQuick (the live system has no QtQuick.Controls).
  * Hungarian or English, like the slideshow (show.qml). */
-import QtQuick 2.0
+import QtQuick
 
 Item {
     id: finished
@@ -22,12 +23,20 @@ Item {
         hint: "Remove the USB stick, then click Restart.",
         button: "Restart"
     }
+    property bool animate: true
+    property bool shown: false
 
-    Rectangle { anchors.fill: parent; color: "#06090C" }
+    Rectangle { anchors.fill: parent; color: "#0b1215" }
 
     Column {
-        anchors.centerIn: parent
+        id: content
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: finished.shown ? 0 : 30
+        opacity: finished.shown ? 1 : 0
         spacing: 18
+        Behavior on opacity { NumberAnimation { duration: finished.animate ? 700 : 0; easing.type: Easing.OutCubic } }
+        Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: finished.animate ? 800 : 0; easing.type: Easing.OutCubic } }
 
         Image {
             source: "logo.png"
@@ -35,6 +44,8 @@ Item {
             fillMode: Image.PreserveAspectFit
             smooth: true; mipmap: true
             anchors.horizontalCenter: parent.horizontalCenter
+            scale: finished.shown ? 1.0 : 0.8
+            Behavior on scale { NumberAnimation { duration: finished.animate ? 900 : 0; easing.type: Easing.OutBack } }
         }
         Text {
             text: finished.t.title
@@ -61,6 +72,9 @@ Item {
             radius: 10
             color: mouse.pressed ? "#2a9d63" : (mouse.containsMouse ? "#4cdd96" : "#3DD68C")
             anchors.horizontalCenter: parent.horizontalCenter
+            scale: mouse.pressed ? 0.97 : 1.0
+            Behavior on color { ColorAnimation { duration: finished.animate ? 150 : 0 } }
+            Behavior on scale { NumberAnimation { duration: finished.animate ? 100 : 0 } }
             Text {
                 id: label
                 anchors.centerIn: parent
@@ -78,6 +92,19 @@ Item {
         }
     }
 
-    function onActivate() { }
+    function readAnimationSetting() {
+        var req = new XMLHttpRequest();
+        req.onreadystatechange = function() {
+            if (req.readyState === XMLHttpRequest.DONE && req.responseText.trim() === "0")
+                finished.animate = false;
+        };
+        req.open("GET", "file:///run/pine-animations");
+        req.send();
+    }
+
+    Component.onCompleted: { readAnimationSetting(); if (visible) shown = true; }
+    onVisibleChanged: if (visible) shown = true
+
+    function onActivate() { shown = true; }
     function onLeave() { }
 }

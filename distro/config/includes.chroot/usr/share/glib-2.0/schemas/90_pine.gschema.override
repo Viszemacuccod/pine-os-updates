@@ -1,4 +1,12 @@
 # Pine OS defaults
-[org.guido-berhoerster.code.package-update-indicator]
-update-command='gnome-software --mode=updates'
-always-active=false
+
+# Dark mode for GTK 4 / libadwaita apps too (Pine Settings switches these with the mode)
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Pine-Dark'
+icon-theme='Pine'
+
+# Files (Nemo): "Open in Terminal" opens Pine's terminal
+[org.cinnamon.desktop.default-applications.terminal]
+exec='xfce4-terminal'
+exec-arg='-x'

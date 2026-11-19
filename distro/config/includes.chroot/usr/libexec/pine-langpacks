@@ -1,0 +1,50 @@
+#!/bin/sh
+# Pine OS: install the language packs (Firefox translation, spell checking) for the
+# system language chosen in the installer. Runs at start-up on the installed system
+# until it has succeeded once; needs an internet connection.
+set -u
+DONE=/var/lib/pine/langpacks-done
+[ -e "$DONE" ] && exit 0
+
+LANG=en_US.UTF-8
+. /etc/default/locale 2>/dev/null
+lang=${LANG%%.*}                                     # pt_BR.UTF-8 -> pt_BR
+ll=$(printf '%s' "${lang%%_*}" | tr 'A-Z' 'a-z')     # pt
+cc=$(printf '%s' "${lang#*_}" | tr 'A-Z' 'a-z')      # br
+[ "$cc" = "$ll" ] && cc=""                           # no country part
+
+# Wait up to 2 minutes for the network
+i=0
+until getent hosts deb.debian.org >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ "$i" -ge 24 ] && exit 0
+    sleep 5
+done
+apt-get update -q || exit 0
+
+# First package name Debian actually has, e.g. firefox-esr-l10n-pt-br, hunspell-de-de
+pick() {
+    for p in "$@"; do
+        if apt-cache policy "$p" 2>/dev/null | grep -q '^ *Candidate: [^(]'; then
+            echo "$p"
+            return
+        fi
+    done
+}
+
+pkgs=""
+for base in firefox-esr-l10n hunspell; do
+    if [ -n "$cc" ]; then
+        p=$(pick "$base-$ll-$cc" "$base-$ll")
+    else
+        p=$(pick "$base-$ll")
+    fi
+    pkgs="$pkgs $p"
+done
+
+pkgs=$(echo $pkgs)
+if [ -n "$pkgs" ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $pkgs || exit 0
+fi
+mkdir -p "${DONE%/*}"
+touch "$DONE"

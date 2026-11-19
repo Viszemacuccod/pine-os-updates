@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Pine Update (weekly note)
+Exec=/usr/libexec/pine-update-notify
+OnlyShowIn=XFCE;
+NoDisplay=true

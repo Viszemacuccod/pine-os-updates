@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS window effects
+Comment=Shadows, rounded corners and animations (picom compositor)
+Exec=picom
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

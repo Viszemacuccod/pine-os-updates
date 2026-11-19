@@ -1,0 +1,24 @@
+#!/bin/sh
+# Pine OS: start with basic graphics after a start that did not reach the sign-in screen.
+# Every start sets pine_boot_ok=0; /usr/libexec/pine-boot-ok sets it back to 1 when the
+# sign-in screen is up. If it is still 0, the last start failed (e.g. a black screen
+# from the graphics driver): this start adds "nomodeset" (basic graphics).
+# After a good start in basic graphics, pine_safe_next=1 keeps it until the user chooses
+# "Try normal graphics" in the notification. The kernel lines use $pine_safe
+# (see /etc/default/grub.d/pine.cfg).
+cat <<'EOF'
+### Pine OS: basic graphics after a failed start ###
+set pine_safe=""
+if [ -s $prefix/grubenv ]; then
+  load_env pine_boot_ok pine_safe_next
+  if [ "${pine_boot_ok}" = "0" ]; then
+    set pine_safe="nomodeset"
+  fi
+  if [ "${pine_safe_next}" = "1" ]; then
+    set pine_safe="nomodeset"
+  fi
+  set pine_boot_ok=0
+  save_env pine_boot_ok
+fi
+export pine_safe
+EOF

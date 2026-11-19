@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine OS – bejelentkezés (teszt)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pine-bar.css">
+<style>
+  /* ---------- Pine theme tokens (same as the other mockups) ---------- */
+  :root {
+    --accent: #3ccf7d;
+    --accent-2: #2a9d63;
+    --on-accent: #04130b;
+    --bg: #06090c;
+    --surface: rgba(11, 18, 21, 0.58);
+    --raised: rgba(255, 255, 255, 0.07);
+    --text: #f2f4f3;
+    --muted: #8a9a93;
+    --line: rgba(255, 255, 255, 0.08);
+    --danger: #e5484d;
+    --warn: #ff9f43;
+    --bar: 56px;
+    --font: "Inter", "Noto Sans", system-ui, sans-serif;
+    --display: "Poppins", "Inter", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font);
+    -webkit-font-smoothing: antialiased; user-select: none; }
+  button { font: inherit; color: inherit; }
+  svg { display: block; }
+
+  /* ---------- Background: night glow + slowly moving waves (continues the boot splash) ---------- */
+  .scene { position: fixed; inset: 0; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 18%, #10221a 0%, #070c0e 55%, #06090c 100%); }
+  .scene::after { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.5) 100%); }
+  .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 40vh; }
+  .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; }
+  .w1 { animation: drift 40s linear infinite; }
+  .w2 { animation: drift 28s linear infinite reverse; height: 76%; }
+  .w3 { animation: drift 20s linear infinite; height: 50%; }
+  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+  /* ---------- Bottom bar: shared with the desktop (pine-bar.css) ---------- */
+  /* users appear after unlocking; the bar clock only in the login view (the big clock shows it before) */
+  .switch { display: flex; gap: 2px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .35s .1s; }
+  body.unlocked .switch { opacity: 1; transform: none; pointer-events: auto; }
+  #barClock { max-width: 0; padding: 0; min-width: 0; overflow: hidden; opacity: 0; transition: max-width .4s, padding .4s, opacity .3s; }
+  body.unlocked #barClock { max-width: 90px; padding: 0 10px; opacity: .9; }
+
+  /* ---------- Lock view: big clock ---------- */
+  .lock { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding-bottom: 12vh; cursor: pointer;
+    transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .45s; }
+  .time { font-family: var(--display); font-weight: 500; font-size: clamp(84px, 13vw, 160px);
+    line-height: 1; letter-spacing: -2px; text-shadow: 0 6px 40px rgba(0,0,0,.45); font-variant-numeric: tabular-nums; }
+  .date { margin-top: 14px; font-size: clamp(17px, 2vw, 22px); color: #cfd8d4; }
+  .hint { position: absolute; bottom: calc(var(--bar) + 26px); padding: 0 16px; text-align: center;
+    color: var(--muted); font-size: 13.5px; animation: nudge 2.4s ease-in-out infinite; }
+  @keyframes nudge { 0%,100% { transform: translateY(0); opacity: .7 } 50% { transform: translateY(-4px); opacity: 1 } }
+  body.unlocked .lock { transform: translateY(-36vh); opacity: 0; pointer-events: none; }
+
+  /* ---------- Login view ---------- */
+  .login { position: fixed; inset: 0 0 var(--bar) 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(30px) scale(.98); pointer-events: none;
+    transition: opacity .45s .08s, transform .55s .08s cubic-bezier(.2,.8,.2,1); }
+  body.unlocked .login { opacity: 1; transform: none; pointer-events: auto; }
+  .card { width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; align-items: center;
+    padding: 36px 28px 22px; border-radius: 24px; background: var(--surface);
+    border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.45);
+    backdrop-filter: blur(22px) saturate(120%); }
+  .avatar { position: relative; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+    font: 600 38px var(--display); color: var(--on-accent);
+    background: linear-gradient(145deg, #8fe7b0, var(--accent) 45%, var(--accent-2));
+    box-shadow: 0 0 0 4px rgba(60,207,125,.14), 0 14px 40px rgba(42,157,99,.3); }
+  .avatar.b { background: linear-gradient(145deg, #a8c8ff, #4c8dff 50%, #2f5fc4); box-shadow: 0 0 0 4px rgba(76,141,255,.14), 0 14px 40px rgba(76,141,255,.28); }
+  .avatar.g { background: linear-gradient(145deg, #3a4a45, #26312e); color: var(--text); box-shadow: 0 0 0 4px rgba(255,255,255,.06); }
+  .avatar svg { width: 42px; height: 42px; }
+  .name { margin: 18px 0 22px; font: 600 23px var(--display); }
+  .field { position: relative; width: 100%; }
+  .field input { width: 100%; height: 48px; padding: 0 92px 0 18px; border-radius: 24px;
+    border: 1px solid var(--line); background: rgba(0,0,0,.26); color: var(--text);
+    font: 500 15px var(--font); outline: none; transition: border-color .15s, box-shadow .15s; user-select: text; }
+  .field input::placeholder { color: #6f7f78; }
+  .field input:focus { border-color: rgba(60,207,125,.6); box-shadow: 0 0 0 4px rgba(60,207,125,.12); }
+  .field.error input { border-color: rgba(229,72,77,.8); box-shadow: 0 0 0 4px rgba(229,72,77,.13); }
+  .field .eye { position: absolute; right: 50px; top: 6px; width: 36px; height: 36px; border-radius: 18px;
+    border: 0; background: none; display: grid; place-items: center; cursor: pointer; color: var(--muted); }
+  .field .eye:hover { background: var(--raised); color: var(--text); }
+  .field .go { position: absolute; right: 5px; top: 5px; width: 38px; height: 38px; border-radius: 19px; border: 0;
+    display: grid; place-items: center; cursor: pointer; color: var(--on-accent); background: var(--accent);
+    transition: transform .12s, background .15s; }
+  .field .go:hover { background: #4cdd96; }
+  .field .go:active { transform: scale(.93); }
+  .field svg { width: 19px; height: 19px; }
+  .msg { min-height: 20px; margin-top: 10px; font-size: 13px; display: flex; align-items: center; gap: 7px; }
+  .msg.err { color: #ff8a8d; }
+  .msg.warn { color: var(--warn); }
+  .msg svg { width: 15px; height: 15px; }
+  .shake { animation: shake .42s; }
+  @keyframes shake { 15%,55% { transform: translateX(-9px) } 35%,75% { transform: translateX(9px) } 90% { transform: translateX(-3px) } }
+  .link { border: 0; background: none; cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 2px; margin-top: 4px; }
+  .link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .guest-go { display: none; margin-top: 2px; height: 46px; padding: 0 26px; border-radius: 23px; border: 0; cursor: pointer;
+    background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14.5px; }
+  .guest-go:hover { background: #4cdd96; }
+  .card.guest .field, .card.guest .msg, .card.guest .link { display: none; }
+  .card.guest .guest-go { display: block; }
+  .spinner { width: 19px; height: 19px; border-radius: 50%; border: 2.5px solid rgba(4,19,11,.3);
+    border-top-color: var(--on-accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  /* ---------- Welcome (after a successful login) ---------- */
+  .welcome { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 16px; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .6s; }
+  .welcome.show { opacity: 1; pointer-events: auto; }
+  .welcome h1 { margin: 0; font: 600 34px var(--display); }
+  .welcome p { margin: 0; color: var(--muted); }
+  .welcome .again { margin-top: 10px; height: 42px; padding: 0 20px; border-radius: 21px; border: 1px solid var(--line);
+    background: var(--raised); cursor: pointer; }
+
+  /* ---------- Toast + test note (only for this mockup) ---------- */
+  .toast { position: fixed; left: 50%; bottom: calc(var(--bar) + 16px); z-index: 20; transform: translate(-50%, 8px); opacity: 0;
+    padding: 10px 16px; border-radius: 12px; background: rgba(13,21,24,.95); border: 1px solid var(--line);
+    font-size: 13.5px; transition: .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .test { position: fixed; right: 16px; top: 16px; z-index: 30; padding: 9px 12px; border-radius: 12px;
+    background: rgba(255, 196, 0, .07); border: 1px dashed rgba(255, 196, 0, .4);
+    font-size: 12px; color: #e8dcb8; display: flex; align-items: center; gap: 10px; }
+  .test b { color: #ffd76a; }
+  .test code { color: #fff; background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; }
+  .test button { border: 1px solid rgba(255,196,0,.35); background: none; border-radius: 7px; padding: 3px 7px;
+    cursor: pointer; font-size: 11.5px; color: #ffe39a; }
+  .test button:hover, .test .tlink:hover { background: rgba(255,196,0,.12); }
+  .test .tlink { border: 1px solid rgba(255,196,0,.35); border-radius: 7px; padding: 3px 7px; font-size: 11.5px; color: #ffe39a; text-decoration: none; }
+
+  @media (max-width: 760px) {
+    .test, .brand span, .icon.hide-sm { display: none; }
+    .bar { padding: 0 8px; }
+  }
+  body.instant * { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="scene" aria-hidden="true">
+  <div class="waves">
+    <svg class="wave w1" viewBox="0 0 2880 400" preserveAspectRatio="none"><path fill="#0d1f17"
+      d="M0,170 C360,90 720,90 1080,170 C1260,210 1350,210 1440,170 C1800,90 2160,90 2520,170 C2700,210 2790,210 2880,170 L2880,400 L0,400 Z"/></svg>
+    <svg class="wave w2" viewBox="0 0 2880 400" preserveAspectRatio="none"><path fill="#11301f"
+      d="M0,200 C240,130 480,120 720,170 C960,220 1200,240 1440,200 C1680,130 1920,120 2160,170 C2400,220 2640,240 2880,200 L2880,400 L0,400 Z"/></svg>
+    <svg class="wave w3" viewBox="0 0 2880 400" preserveAspectRatio="none"><path fill="#164a31"
+      d="M0,220 C300,160 600,170 900,210 C1140,240 1300,250 1440,220 C1740,160 2040,170 2340,210 C2580,240 2740,250 2880,220 L2880,400 L0,400 Z"/></svg>
+  </div>
+</div>
+
+<!-- Lock view -->
+<section class="lock" id="lock" aria-label="Zárolt képernyő">
+  <div class="time" id="time">10:42</div>
+  <div class="date" id="date">november 18., szerda</div>
+  <div class="hint">Kattints vagy nyomj meg egy gombot a bejelentkezéshez</div>
+</section>
+
+<!-- Login view -->
+<section class="login" aria-label="Bejelentkezés">
+  <form class="card" id="card" autocomplete="off">
+    <div class="avatar" id="avatar">A</div>
+    <div class="name" id="name">Kovács Anna</div>
+    <div class="field" id="field">
+      <input id="pw" type="password" placeholder="Jelszó" aria-label="Jelszó">
+      <button type="button" class="eye" id="eye" title="Jelszó megjelenítése">
+        <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button type="submit" class="go" id="go" title="Bejelentkezés">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <button type="button" class="link" data-toast="Teszt: jelszó-emlékeztető – „a kutyám neve”">Elfelejtetted a jelszót?</button>
+    <button type="submit" class="guest-go">Belépés vendégként</button>
+  </form>
+</section>
+
+<!-- Bottom bar: the same Pine bar as the desktop taskbar (pine-bar.css, taskbar.html) -->
+<footer class="pbar">
+  <div class="pbar-left">
+    <span class="pbtn tree static" aria-hidden="true">
+      <svg viewBox="630 195 412 372"><defs>
+        <linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe7b0"/><stop offset="1" stop-color="#36be72"/></linearGradient>
+        <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc985"/><stop offset="1" stop-color="#1f7a51"/></linearGradient></defs>
+        <rect x="829" y="455" width="14" height="100" rx="5" fill="#2a9d63"/>
+        <path fill="url(#bl)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+        <path fill="url(#br)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+      </svg>
+    </span>
+    <span class="pdiv"></span>
+    <div class="switch" aria-label="Felhasználók">
+      <button class="pbtn item on" data-user="anna" data-tip="Kovács Anna"><span class="pav">A</span></button>
+      <button class="pbtn item" data-user="bence" data-tip="Kovács Bence"><span class="pav b">B</span></button>
+      <button class="pbtn item" data-user="guest" data-tip="Vendég"><span class="pav g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></button>
+    </div>
+  </div>
+
+  <div class="pbar-right">
+    <button class="pbtn hide-sm" data-tip="Akadálymentesítés" data-toast="Teszt: nagyítás, képernyő-billentyűzet, nagy kontraszt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><path d="M5 8l7 1.5L19 8M12 9.5V14l-3 6M12 14l3 6"/></svg></button>
+    <button class="pbtn lang" id="lang" data-tip="Billentyűzet: magyar (Win+Szóköz)">HU</button>
+    <button class="pbtn hide-sm" data-tip="Wi-Fi: Otthoni hálózat" data-toast="Teszt: Wi-Fi – Otthoni hálózat (kiváló jel)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor"/></svg></button>
+    <button class="pbtn hide-sm" data-tip="Hangerő: 60%" data-toast="Teszt: hangerő csúszka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="pbtn" data-tip="Akkumulátor: 84%, kb. 5 óra" data-toast="Teszt: akkumulátor 84%, kb. 5 óra van hátra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
+    <span class="pbtn pclock" id="barClock" data-tip="">10:42</span>
+    <button class="pbtn" id="powerBtn" aria-expanded="false" data-tip="Kikapcsolás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+  </div>
+</footer>
+
+<div class="pmenu right" id="powerMenu" role="menu">
+  <button data-toast="Teszt: alvó állapot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Alvó állapot</button>
+  <button data-toast="Teszt: újraindítás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>Újraindítás</button>
+  <button data-toast="Teszt: leállítás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>Leállítás</button>
+</div>
+
+<div class="welcome" id="welcome">
+  <h1 id="welcomeTitle">Szia, Anna!</h1>
+  <p>Az asztal indul…</p>
+  <button class="again" id="again">Vissza a teszt elejére</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Only for this mockup -->
+<div class="test">
+  <span><b>Teszt</b> · jelszó: <code>pine</code></span>
+  <a href="taskbar.html" class="tlink">Asztal →</a>
+  <button id="tLock">Zárolt nézet</button>
+  <button id="tCaps">Caps Lock</button>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const body = document.body;
+  const users = {
+    anna:  { name: "Kovács Anna",  first: "Anna",  init: "A", cls: "" },
+    bence: { name: "Kovács Bence", first: "Bence", init: "B", cls: "b" },
+    guest: { name: "Vendég",       first: "",      init: "",  cls: "g", guest: true },
+  };
+  let current = "anna";
+
+  // ---- clock (Hungarian date) ----
+  function tick() {
+    const d = new Date();
+    const t = d.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+    $("time").textContent = t;
+    $("barClock").textContent = t;
+    $("barClock").dataset.tip = d.toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+    $("date").textContent = d.toLocaleDateString("hu-HU", { month: "long", day: "numeric", weekday: "long" });
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---- lock <-> login ----
+  function unlock() {
+    if (body.classList.contains("unlocked")) return;
+    body.classList.add("unlocked");
+    setTimeout(() => { if (!users[current].guest) $("pw").focus(); }, 350);
+  }
+  function lock() { body.classList.remove("unlocked"); $("pw").value = ""; setMsg(""); }
+  $("lock").addEventListener("click", unlock);
+  document.addEventListener("keydown", (e) => {
+    if (!body.classList.contains("unlocked") && !e.ctrlKey && !e.metaKey && !e.altKey) { unlock(); e.preventDefault(); }
+    if (e.key === "Escape" && body.classList.contains("unlocked") && !$("welcome").classList.contains("show")) lock();
+  });
+
+  // ---- messages ----
+  const ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+  const ICON_CAPS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l7 8h-4v4H9v-4H5z"/><path d="M9 20h6"/></svg>';
+  function setMsg(text, kind) {
+    const m = $("msg");
+    m.className = "msg" + (kind ? " " + kind : "");
+    m.innerHTML = text ? (kind === "warn" ? ICON_CAPS : ICON_ERR) + text : "";
+    $("field").classList.toggle("error", kind === "err");
+  }
+  $("pw").addEventListener("keydown", (e) => {
+    const caps = e.getModifierState && e.getModifierState("CapsLock");
+    if (caps) setMsg("A Caps Lock be van kapcsolva", "warn");
+    else if ($("msg").classList.contains("warn")) setMsg("");
+  });
+  $("pw").addEventListener("input", () => { if ($("msg").classList.contains("err")) setMsg(""); });
+
+  // ---- show / hide password ----
+  $("eye").addEventListener("click", () => {
+    const pw = $("pw"), show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    $("eye").title = show ? "Jelszó elrejtése" : "Jelszó megjelenítése";
+    $("eyeIcon").innerHTML = show
+      ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
+      : '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+    pw.focus();
+  });
+
+  // ---- sign in ----
+  const ARROW = $("go").innerHTML;
+  $("card").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = users[current], pw = $("pw").value;
+    if (!u.guest && pw === "") { $("pw").focus(); return; }
+    $("go").innerHTML = '<span class="spinner"></span>';
+    $("pw").disabled = true;
+    setTimeout(() => {
+      $("go").innerHTML = ARROW; $("pw").disabled = false;
+      if (u.guest || pw === "pine") {
+        $("welcomeTitle").textContent = u.guest ? "Szia!" : `Szia, ${u.first}!`;
+        $("welcome").classList.add("show");
+        setTimeout(() => { location.href = "taskbar.html"; }, 1400);
+      } else {
+        setMsg("Hibás jelszó. Próbáld újra!", "err");
+        const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+        $("pw").select();
+      }
+    }, 700);
+  });
+
+  // ---- switch user (avatars in the bar) ----
+  document.querySelectorAll(".switch .pbtn").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    current = b.dataset.user; const u = users[current];
+    document.querySelectorAll(".switch .pbtn").forEach((x) => x.classList.toggle("on", x === b));
+    const av = $("avatar");
+    av.className = "avatar " + u.cls;
+    av.innerHTML = u.guest ? b.querySelector(".pav").innerHTML : u.init;
+    $("name").textContent = u.name;
+    $("card").classList.toggle("guest", !!u.guest);
+    $("pw").value = ""; setMsg("");
+    if (!u.guest) $("pw").focus();
+  }));
+
+  // ---- keyboard layout ----
+  $("lang").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const hu = $("lang").textContent !== "HU";
+    $("lang").textContent = hu ? "HU" : "US";
+    $("lang").dataset.tip = hu ? "Billentyűzet: magyar (Win+Szóköz)" : "Billentyűzet: angol (US) (Win+Szóköz)";
+    toast(hu ? "Billentyűzet: magyar" : "Billentyűzet: angol (US)");
+  });
+
+  // ---- power menu ----
+  $("powerBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !$("powerMenu").classList.contains("open");
+    $("powerMenu").classList.toggle("open", open);
+    $("powerBtn").setAttribute("aria-expanded", open);
+  });
+  document.addEventListener("click", () => { $("powerMenu").classList.remove("open"); $("powerBtn").setAttribute("aria-expanded", false); });
+
+  // ---- toasts ----
+  let toastTimer;
+  function toast(text) {
+    const t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+  document.querySelectorAll("[data-toast]").forEach((el) => {
+    el.addEventListener("click", (e) => { e.stopPropagation(); toast(el.dataset.toast); $("powerMenu").classList.remove("open"); });
+  });
+
+  // ---- test controls ----
+  $("tLock").addEventListener("click", (e) => { e.stopPropagation(); $("welcome").classList.remove("show"); lock(); });
+  $("tCaps").addEventListener("click", (e) => { e.stopPropagation(); unlock(); setTimeout(() => setMsg("A Caps Lock be van kapcsolva", "warn"), 400); });
+  $("again").addEventListener("click", () => { $("welcome").classList.remove("show"); lock(); });
+
+  // ---- open a state directly: #login, #hiba, #caps, #vendeg, #udv, #menu ----
+  (function showState() {
+    const h = location.hash.slice(1);
+    if (!h) return;
+    body.classList.add("instant", "unlocked");
+    setTimeout(() => body.classList.remove("instant"), 50);
+    if (h === "hiba") { $("pw").value = "jelszo"; setMsg("Hibás jelszó. Próbáld újra!", "err"); }
+    if (h === "caps") setMsg("A Caps Lock be van kapcsolva", "warn");
+    if (h === "vendeg") document.querySelector('[data-user="guest"]').click();
+    if (h === "udv") $("welcome").classList.add("show");
+    if (h === "menu") { $("powerMenu").classList.add("open"); $("powerBtn").setAttribute("aria-expanded", true); }
+  })();
+</script>
+</body>
+</html>

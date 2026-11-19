@@ -1,0 +1,114 @@
+#!/bin/sh
+# Pine OS: a tidy start menu.
+#  - simple app names ("Files" instead of "Nemo")
+#  - settings sub-dialogs and developer tools hidden from "All apps"
+# Copies go to /usr/local/share/applications, which wins over /usr/share/applications,
+# so package updates don't undo this. Only the untranslated Name= line changes:
+# other languages keep their own translated names.
+set -e
+SRC=/usr/share/applications
+DST=/usr/local/share/applications
+mkdir -p "$DST"
+
+rename() {   # rename <file.desktop> <new name>
+    [ -f "$SRC/$1" ] || { echo "pine-menu: $1 not found, skipped"; return 0; }
+    sed "s/^Name=.*/Name=$2/" "$SRC/$1" > "$DST/$1"
+}
+hide() {     # hide <file.desktop>...
+    for f in "$@"; do
+        [ -f "$SRC/$f" ] || continue
+        sed '/^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$SRC/$f" > "$DST/$f"
+    done
+}
+
+rename firefox-esr.desktop            "Firefox"
+rename nemo.desktop                   "Files"
+rename xfce4-terminal.desktop         "Terminal"
+rename org.xfce.mousepad.desktop      "Text Editor"
+rename org.xfce.ristretto.desktop     "Image Viewer"
+rename atril.desktop                  "Document Viewer"
+rename org.xfce.Parole.desktop        "Media Player"
+rename xarchiver.desktop              "Archive Manager"
+
+# Thunar stays installed (XFCE uses it for USB drives), but Files (Nemo) is the file manager
+hide thunar.desktop thunar-bulk-rename.desktop
+hide vim.desktop xfce4-appfinder.desktop python3.13.desktop \
+     xfce4-terminal-emulator.desktop xfce4-file-manager.desktop xfce4-web-browser.desktop \
+     xfce4-mail-reader.desktop xfce4-about.desktop
+
+# All settings live in one app (Pine Settings). Every separate settings window is hidden
+# from the menu: XFCE's settings dialogs (category "Settings") and the tools for sound,
+# Bluetooth, printers and network connections. They stay installed (tray icons use some).
+for f in "$SRC"/*.desktop; do
+    id=$(basename "$f")
+    case "$id" in org.pineos.Settings.desktop|pine-install.desktop) continue ;; esac
+    if grep -qE '^Categories=.*(Settings|X-XFCE-SettingsDialog|X-XFCE-HardwareSettings|X-XFCE-PersonalSettings|X-XFCE-SystemSettings)' "$f"; then
+        hide "$id"
+    fi
+done
+hide org.pulseaudio.pavucontrol.desktop blueman-manager.desktop blueman-adapters.desktop \
+     system-config-printer.desktop nm-connection-editor.desktop xfce-settings-manager.desktop \
+     org.guido-berhoerster.code.package-update-indicator.preferences.desktop
+echo "pine-menu: hidden: $(grep -l '^NoDisplay=true' "$DST"/*.desktop | xargs -n1 basename | tr '\n' ' ')"
+
+update-desktop-database -q "$DST" 2>/dev/null || true
+
+# ---------- "Pine" and "Pine-Light" icon themes ----------
+# Papirus (Dark for dark mode, normal for light mode), except that the start menu's
+# category row and power buttons get calm one-color icons (Windows 11 style).
+# Papirus's one-color icons are dark grey (#444444); they are recolored to the menu
+# text color of each mode (light grey in dark mode, dark grey in light mode).
+PAP=/usr/share/icons/Papirus/16x16/symbolic
+icon_theme() {   # icon_theme <name> <inherits> <menu icon color>
+    T=/usr/share/icons/$1
+    mkdir -p "$T/scalable/pine"
+    cat > "$T/index.theme" <<EOF
+[Icon Theme]
+Name=$1
+Comment=Papirus with Pine OS start menu icons
+Inherits=$2,Adwaita,hicolor
+Directories=scalable/pine
+
+[scalable/pine]
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Actions
+EOF
+    mono() {    # mono <name> <Papirus one-color icon, relative to $PAP>
+        if [ -f "$PAP/$2" ]; then
+            sed "s/#444444/$COLOR/g" "$PAP/$2" > "$T/scalable/pine/$1.svg"
+        else
+            echo "pine-menu: icon $2 not found, skipped"
+        fi
+    }
+    COLOR=$3
+    # Power buttons (the menu asks for the xfsm-* names; the log-out dialog uses them too)
+    for pair in shutdown:system-shutdown reboot:system-reboot logout:system-log-out lock:system-lock-screen; do
+        mono "xfsm-${pair%%:*}" "actions/${pair#*:}-symbolic.svg"
+        mono "${pair#*:}"       "actions/${pair#*:}-symbolic.svg"
+    done
+    # Category row: Pinned, Recent, All apps, then the app categories
+    mono user-bookmarks           places/user-bookmarks-symbolic.svg
+    mono document-open-recent     actions/document-open-recent-symbolic.svg
+    mono applications-other       actions/view-app-grid-symbolic.svg
+    mono applications-accessories categories/applications-utilities-symbolic.svg
+    mono applications-graphics    categories/applications-graphics-symbolic.svg
+    mono applications-internet    categories/applications-internet-symbolic.svg
+    mono applications-multimedia  categories/applications-multimedia-symbolic.svg
+    mono applications-office      categories/applications-office-symbolic.svg
+    mono applications-system      devices/computer-symbolic.svg
+    mono preferences-desktop      categories/preferences-system-symbolic.svg
+    gtk-update-icon-cache -q -f "$T" 2>/dev/null || true
+}
+icon_theme Pine       Papirus-Dark "#c9d3ce"
+icon_theme Pine-Light Papirus      "#2f3d37"
+
+# ---------- Pine-Dark and Pine-Light GTK themes (Pine green) ----------
+# (generated by the same code Pine Settings uses when the mode or accent changes;
+#  a user's own accent color goes into ~/.local/share/themes)
+python3 /usr/lib/pine-settings/theme.py --write-themes /usr/share/themes
+# Window effects: shadows, rounded corners, animations (a user's choice goes to ~/.config/picom)
+python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf
+exit 0

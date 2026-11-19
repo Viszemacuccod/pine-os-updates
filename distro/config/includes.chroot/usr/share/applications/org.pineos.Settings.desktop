@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[hu]=Beállítások
+Name[de]=Einstellungen
+Comment=Display, sound, network, Bluetooth, background, apps, accounts and more
+Comment[hu]=Kijelző, hang, hálózat, Bluetooth, háttérkép, alkalmazások, fiókok és még sok más
+Keywords=settings;preferences;control panel;display;sound;network;wifi;bluetooth;wallpaper;language;printer;mouse;keyboard;update;
+Exec=pine-settings %u
+Icon=org.xfce.settings.manager
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Settings
+Categories=Settings;System;

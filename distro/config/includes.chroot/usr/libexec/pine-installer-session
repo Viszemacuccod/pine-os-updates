@@ -5,7 +5,8 @@ export XDG_CURRENT_DESKTOP=Pine-Installer
 
 xsetroot -solid '#06090C'
 xset s off s noblank -dpms
-setxkbmap -layout hu,us -variant , -option grp:win_space_toggle
+# US keyboard to start with; the installer's Keyboard page switches it live
+setxkbmap -layout us
 
 # Window manager for dialogs and full-screen; its shortcuts are reduced to Alt+F4,
 # which the installer itself ignores (closing is disabled in settings.conf).
@@ -15,17 +16,18 @@ xfconf-query -c xfce4-keyboard-shortcuts -p /xfwm4/custom -r -R 2>/dev/null
 xfconf-query -c xfce4-keyboard-shortcuts -p /xfwm4/custom/override -n -t bool -s true
 xfconf-query -c xfce4-keyboard-shortcuts -p '/xfwm4/custom/<Alt>F4' -n -t string -s close_window_key
 xfwm4 --compositor=off &
+# Window effects (dialogs fade in, shadows) from the picom compositor
+picom >/dev/null 2>&1 &
 sleep 1
 
-# Normally the installer's last page restarts the computer.
-# If it closes unexpectedly it is started again; after 3 quick failures the
-# normal desktop opens instead, so the user is never left with a blank screen.
-fails=0
+# Normally the installer's last page restarts the computer. If the installer is closed
+# or cancelled (or stops by itself), there is no desktop behind it: a full-screen
+# question offers "Continue installing", "Restart" and "Shut down".
 while :; do
-    start=$(date +%s)
     PINE_KIOSK=1 pine-install
-    if [ $(( $(date +%s) - start )) -lt 30 ]; then fails=$((fails + 1)); else fails=0; fi
-    [ "$fails" -ge 3 ] && break
+    /usr/libexec/pine-installer-exit
+    case $? in
+        10) exec systemctl reboot ;;
+        11) exec systemctl poweroff ;;
+    esac
 done
-pkill -x xfwm4
-exec startxfce4

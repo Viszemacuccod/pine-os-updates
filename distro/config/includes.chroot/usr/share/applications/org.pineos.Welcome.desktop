@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Name[hu]=Üdvözlő
+Comment=A quick tour of Pine OS
+Comment[hu]=Rövid bemutató a Pine OS-ről
+Keywords=welcome;tour;help;getting started;
+Exec=pine-welcome
+Icon=pine-logo
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Welcome
+Categories=System;Core;

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS Welcome (first sign-in)
+Exec=pine-welcome --first-run
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

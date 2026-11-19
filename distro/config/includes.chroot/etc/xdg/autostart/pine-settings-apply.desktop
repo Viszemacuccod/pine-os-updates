@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pine Settings (restore display and mouse settings)
+Exec=pine-settings --apply
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

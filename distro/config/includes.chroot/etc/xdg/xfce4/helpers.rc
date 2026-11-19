@@ -1,0 +1,5 @@
+# Pine OS: the apps XFCE opens for "file manager", "web browser" and "terminal"
+# (desktop icons, panel menus, exo-open). Files is Nemo.
+FileManager=pine-nemo
+WebBrowser=firefox
+TerminalEmulator=xfce4-terminal

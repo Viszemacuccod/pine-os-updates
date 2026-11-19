@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- Pine OS wallpaper "Aurora": soft northern lights over a dark sky -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05080b"/>
+      <stop offset="1" stop-color="#0a1418"/>
+    </linearGradient>
+    <radialGradient id="a1" cx="0.3" cy="0.35" r="0.45">
+      <stop offset="0" stop-color="#3ccf7d" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3ccf7d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a2" cx="0.68" cy="0.28" r="0.4">
+      <stop offset="0" stop-color="#2ec4b6" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#2ec4b6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a3" cx="0.5" cy="0.55" r="0.35">
+      <stop offset="0" stop-color="#9b7bff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#9b7bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#sky)"/>
+  <ellipse cx="1150" cy="760" rx="1900" ry="700" fill="url(#a1)" transform="rotate(-8 1150 760)"/>
+  <ellipse cx="2600" cy="600" rx="1700" ry="600" fill="url(#a2)" transform="rotate(6 2600 600)"/>
+  <rect width="3840" height="2160" fill="url(#a3)"/>
+  <path d="M0 1880 L 300 1700 L 520 1820 L 820 1600 L 1100 1780 L 1450 1560 L 1800 1760 L 2150 1620 L 2500 1800 L 2900 1580 L 3250 1760 L 3600 1650 L 3840 1740 V2160 H0 Z" fill="#070d10"/>
+</svg>

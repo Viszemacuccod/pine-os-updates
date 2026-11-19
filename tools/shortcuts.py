@@ -25,9 +25,9 @@ xfwm = section("xfwm4")
 # App shortcuts
 for key, cmd in [
     ("Super_L", "xfce4-popup-whiskermenu"),             # Windows key opens Start
-    ("<Super>e", "thunar"),                              # Files
+    ("<Super>e", "nemo"),                                # Files
     ("<Super>l", "xflock4"),                             # Lock
-    ("<Super>i", "xfce4-settings-manager"),              # Settings
+    ("<Super>i", "pine-settings"),                       # Settings
     ("<Super>r", "xfce4-appfinder --collapsed"),         # Run
     ("<Primary><Shift>Escape", "xfce4-taskmanager"),     # Task Manager
     ("<Super><Shift>s", "xfce4-screenshooter -r"),       # Screenshot of an area

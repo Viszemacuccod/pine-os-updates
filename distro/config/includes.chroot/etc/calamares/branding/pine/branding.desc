@@ -15,10 +15,10 @@ navigation:   widget
 strings:
     productName:         Pine OS
     shortProductName:    Pine OS
-    version:             0.6
-    shortVersion:        0.6
-    versionedName:       Pine OS 0.6
-    shortVersionedName:  Pine OS 0.6
+    version:             0.8.1
+    shortVersion:        0.8.1
+    versionedName:       Pine OS 0.8.1
+    shortVersionedName:  Pine OS 0.8.1
     bootloaderEntryName: Pine OS
     productUrl:          ""
     supportUrl:          ""

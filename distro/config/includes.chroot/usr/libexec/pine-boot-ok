@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pine OS: the display server is up (the sign-in screen or automatic sign-in follows), so
+# this start worked. Called by LightDM as root (display-setup-script); must be quick.
+# See /etc/grub.d/05_pine_safe_graphics.
+ENV=/boot/grub/grubenv
+[ -w "$ENV" ] || exit 0
+grub-editenv "$ENV" set pine_boot_ok=1
+if grep -qw nomodeset /proc/cmdline; then
+    # Basic graphics worked: keep using it until the user asks for normal graphics again,
+    # and tell them (pine-safe-graphics-notice, at sign-in)
+    grub-editenv "$ENV" set pine_safe_next=1
+    touch /run/pine-safe-graphics
+fi
+exit 0

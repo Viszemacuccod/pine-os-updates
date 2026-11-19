@@ -1,45 +1,22 @@
 #!/bin/sh
-# Pine OS: add "Install Pine OS" as the first (default) boot menu entry.
-# It boots the same live system with "pine-install", which opens the installer at login.
+# Pine OS: the USB stick only installs Pine OS (there is no "try it" live desktop).
+# The live entries become installer entries: "Install Pine OS" (first, the default) and
+# "Install Pine OS (safe graphics)". "pine-install" on the kernel command line opens the
+# full-screen installer instead of a desktop (see pine-installer-mode.service).
+# The menu itself is hidden (9120); it shows only when needed.
 set -e
 
-# UEFI (GRUB): copy the "Try Pine OS" entry above itself as "Install Pine OS"
 G=boot/grub/grub.cfg
-if [ -f "$G" ] && ! grep -q 'Install Pine OS' "$G"; then
-    awk '
-    /^menuentry "Try Pine OS" --hotkey=l/ { inblk = 1; blk = "" }
-    inblk {
-        blk = blk $0 "\n"
-        if ($0 ~ /^}/) {
-            inst = blk
-            sub(/"Try Pine OS" --hotkey=l/, "\"Install Pine OS\" --hotkey=i", inst)
-            sub(/ username=pine/, " username=pine pine-install", inst)
-            printf "%s", inst
-            printf "%s", blk
-            inblk = 0
-        }
-        next
-    }
-    { print }
-    ' "$G" > "$G.new"
-    mv "$G.new" "$G"
-fi
+[ -f "$G" ] || exit 0
+grep -q 'Install Pine OS' "$G" && exit 0
 
-# BIOS (isolinux): new default entry on top
-L=isolinux/live.cfg
-if [ -f "$L" ] && ! grep -q 'Install Pine OS' "$L"; then
-    APPEND=$(grep -m1 'append boot=live' "$L" | sed 's/^[[:space:]]*append //')
-    sed -i '/menu default/d' "$L"
-    {
-        printf 'label install-amd64\n'
-        printf '\tmenu label ^Install Pine OS\n'
-        printf '\tmenu default\n'
-        printf '\tlinux /live/vmlinuz\n'
-        printf '\tinitrd /live/initrd.img\n'
-        printf '\tappend %s pine-install\n\n' "$APPEND"
-        cat "$L"
-    } > "$L.new"
-    mv "$L.new" "$L"
-fi
+awk '
+/^menuentry "Try Pine OS \(safe graphics\)"/ { sub(/"Try Pine OS \(safe graphics\)"/, "\"Install Pine OS (safe graphics)\""); inblk = 1 }
+/^menuentry "Try Pine OS"/                    { sub(/"Try Pine OS" --hotkey=l/, "\"Install Pine OS\" --hotkey=i"); inblk = 1 }
+inblk && /^[[:space:]]*linux/ { sub(/ username=pine/, " username=pine pine-install") }
+inblk && /^}/ { inblk = 0 }
+{ print }
+' "$G" > "$G.new"
+mv "$G.new" "$G"
 
 exit 0

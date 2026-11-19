@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+"""Pine OS installer session: shown when the installer was closed or cancelled.
+
+There is no desktop behind the installer (the USB stick only installs Pine OS), so this
+asks what to do next. Exit code: 0 = continue installing, 10 = restart, 11 = shut down.
+"""
+import sys
+
+sys.path.insert(0, "/usr/lib/pine-settings")
+
+import gi  # noqa: E402
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gtk  # noqa: E402
+
+import look  # noqa: E402
+
+RESULT = {"code": 0}
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="org.pineos.InstallerExit")
+
+    def do_activate(self):
+        look.apply()
+        win = Adw.ApplicationWindow(application=self, title="Pine OS")
+        win.set_decorated(False)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER,
+                      valign=Gtk.Align.CENTER)
+        logo = Gtk.Image.new_from_icon_name("pine-logo")
+        logo.set_pixel_size(96)
+        box.append(logo)
+        title = Gtk.Label(label="The installer was closed")
+        title.add_css_class("title-1")
+        box.append(title)
+        body = Gtk.Label(label="Pine OS is not installed yet. What would you like to do?", wrap=True,
+                         justify=Gtk.Justification.CENTER)
+        body.add_css_class("dim-label")
+        box.append(body)
+
+        buttons = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=18)
+        for label, code, style in (("Continue installing", 0, "suggested-action"),
+                                   ("Restart", 10, None), ("Shut down", 11, None)):
+            b = Gtk.Button(label=label)
+            b.add_css_class("pill")
+            if style:
+                b.add_css_class(style)
+            b.connect("clicked", lambda _b, c=code: self.finish(c))
+            buttons.append(b)
+        box.append(buttons)
+
+        win.set_content(box)
+        win.fullscreen()
+        win.present()
+        buttons.get_first_child().grab_focus()
+
+    def finish(self, code):
+        RESULT["code"] = code
+        self.quit()
+
+
+if __name__ == "__main__":
+    App().run([])
+    sys.exit(RESULT["code"])

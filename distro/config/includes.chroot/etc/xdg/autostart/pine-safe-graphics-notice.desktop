@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS basic graphics notice
+Exec=/usr/libexec/pine-safe-graphics-notice
+OnlyShowIn=XFCE;
+NoDisplay=true

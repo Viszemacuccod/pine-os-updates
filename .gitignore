@@ -26,3 +26,6 @@ distro/config/hooks/live/
 distro/config/hooks/normal/*
 !distro/config/hooks/normal/*pine*
 distro/config/package-lists/live.list.chroot
+releases/
+# test virtual machine (VirtualBox files)
+vm/
