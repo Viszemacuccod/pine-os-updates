@@ -28,8 +28,9 @@ MODULES = [pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_accounts,
 # Sidebar order: (page id, label, icon)
 NAV = [
     ("system", "System", "computer-symbolic"),
-    ("devices", "Bluetooth & devices", "bluetooth-active-symbolic"),
-    ("network", "Network & internet", "network-wireless-symbolic"),
+    # without Bluetooth hardware: just "Devices"; without Wi-Fi: a network cable icon
+    ("devices", pg_devices.DEVICES_TITLE, "bluetooth-active-symbolic" if pg_devices.has_bluetooth() else "input-mouse-symbolic"),
+    ("network", "Network & internet", "network-wireless-symbolic" if pg_network.has_wifi() else "network-wired-symbolic"),
     ("personal", "Personalization", "applications-graphics-symbolic"),
     ("apps", "Apps", "view-app-grid-symbolic"),
     ("accounts", "Accounts", "system-users-symbolic"),

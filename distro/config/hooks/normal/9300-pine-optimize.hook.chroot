@@ -1,0 +1,49 @@
+#!/bin/sh
+# Pine OS: nothing runs that isn't needed. Less memory, faster start.
+set -e
+
+# ---------- programs that started with every sign-in, now off ----------
+# Diverted (the package's file is kept as *.pine), so package updates keep them off.
+autostart_off() {    # autostart_off <file in /etc/xdg/autostart>
+    f=/etc/xdg/autostart/$1
+    [ -f "$f" ] || { echo "pine-optimize: $1 not found, skipped"; return 0; }
+    dpkg-divert --quiet --local --rename --divert "$f.pine" --add "$f"
+    sed '/^Hidden=/d; /^\[Desktop Entry\]/a Hidden=true' "$f.pine" > "$f"
+}
+# network applet: Quick Settings and Pine Settings connect to networks
+autostart_off nm-applet.desktop
+# Bluetooth applet (~100 MB): Pine Quick Settings starts it only while Bluetooth is on
+autostart_off blueman.desktop
+# printer tray applet: printers are in Pine Settings
+autostart_off print-applet.desktop
+# picom's own autostart: Pine starts it with its settings (pine-picom), a second one only fails
+autostart_off picom.desktop
+
+# ---------- services ----------
+# Printing starts when something is printed (cups.socket / cups.path), not at every boot.
+# (Disabling cups.service also disables the other two through Debian's SysV sync: back on.)
+systemctl disable cups.service
+systemctl enable cups.socket cups.path
+# The desktop doesn't wait for the network before starting
+systemctl disable NetworkManager-wait-online.service
+# Per-user helpers that started with every sign-in:
+#  mpris-proxy (Bluetooth headphone buttons): Quick Settings starts it with Bluetooth
+#  obex (receiving files over Bluetooth), filter-chain (empty sound effects chain)
+systemctl --global disable mpris-proxy.service obex.service filter-chain.service 2>/dev/null || true
+
+# ---------- online accounts (GNOME Online Accounts) are not used: no watcher for them ----------
+m=/usr/share/gvfs/remote-volume-monitors/goa.monitor
+if [ -f "$m" ]; then
+    dpkg-divert --quiet --local --rename --divert "$m.pine" --add "$m"
+fi
+
+# ---------- compressed memory (zram): more room on computers with little memory ----------
+if [ -f /etc/default/zramswap ]; then
+    sed -i -E 's/^#?\s*ALGO=.*/ALGO=zstd/; s/^#?\s*PERCENT=.*/PERCENT=50/; s/^#?\s*PRIORITY=.*/PRIORITY=100/' /etc/default/zramswap
+    grep -q '^ALGO=' /etc/default/zramswap || echo 'ALGO=zstd' >> /etc/default/zramswap
+    grep -q '^PERCENT=' /etc/default/zramswap || echo 'PERCENT=50' >> /etc/default/zramswap
+    systemctl enable zramswap.service
+fi
+
+echo "pine-optimize: autostart off: $(grep -l '^Hidden=true' /etc/xdg/autostart/*.desktop | xargs -n1 basename | tr '\n' ' ')"
+exit 0

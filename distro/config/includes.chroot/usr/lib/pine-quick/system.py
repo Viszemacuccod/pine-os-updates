@@ -156,7 +156,33 @@ def rfkill_blocked(kind):
     return all(l.split()[-1] == "blocked" for l in out.splitlines() if l.strip())
 
 
+# ---------------------------------------------------------------- what this computer has
+def has_wifi():
+    return any(os.path.isdir(p + "/wireless") or os.path.isdir(p + "/phy80211") for p in glob.glob("/sys/class/net/*"))
+
+
+def has_bluetooth():
+    return bool(glob.glob("/sys/class/bluetooth/hci*"))
+
+
+def has_radios():
+    """Any wireless radio (Wi-Fi, Bluetooth, mobile broadband): airplane mode makes sense."""
+    return bool(glob.glob("/sys/class/rfkill/rfkill*"))
+
+
 # ---------------------------------------------------------------- Bluetooth
+def bt_helpers(on):
+    """The Bluetooth helpers run only while Bluetooth is on: blueman's applet (answers pairing
+    requests, switches headphone profiles) and mpris-proxy (headphone play / pause buttons)."""
+    running = run(["pgrep", "-u", str(os.getuid()), "-x", "blueman-applet"])[0] == 0
+    if on and not running:
+        spawn(["blueman-applet"])
+        run(["systemctl", "--user", "start", "mpris-proxy.service"])
+    elif not on and running:
+        run(["pkill", "-u", str(os.getuid()), "-x", "blueman-applet"])
+        run(["systemctl", "--user", "stop", "mpris-proxy.service"])
+
+
 DEVICE_ICONS = {"audio": "audio-headphones-symbolic", "input-mouse": "input-mouse-symbolic",
                 "input-keyboard": "input-keyboard-symbolic", "phone": "phone-symbolic",
                 "input-gaming": "input-gaming-symbolic", "computer": "computer-symbolic"}

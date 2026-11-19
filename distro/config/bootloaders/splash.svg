@@ -31,5 +31,5 @@
     <path fill="url(#r)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
   </g>
   <text x="320" y="160" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="34" fill="#F2F4F3">Pine <tspan fill="#3DD68C">OS</tspan></text>
-  <text id="pine-version" x="320" y="182" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" fill="#8A9A93">0.8.2</text>
+  <text id="pine-version" x="320" y="182" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" fill="#8A9A93">0.8.3</text>
 </svg>

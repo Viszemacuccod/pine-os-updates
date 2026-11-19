@@ -1,4 +1,6 @@
-"""Bluetooth & devices: Bluetooth, mouse and touchpad, keyboard, printers."""
+"""Bluetooth & devices: Bluetooth, mouse and touchpad, keyboard, printers.
+(Without Bluetooth hardware the page is just "Devices".)"""
+import glob
 import re
 
 from gi.repository import Adw, Gtk
@@ -109,9 +111,16 @@ def add_bt_dialog():
     d.present(c.WINDOW)
 
 
+def has_bluetooth():
+    """Bluetooth hardware in this computer (whether it is on or off)."""
+    return bool(glob.glob("/sys/class/bluetooth/hci*"))
+
+
 def bluetooth_group():
+    if not has_bluetooth():
+        return None      # no Bluetooth in this computer: nothing about it is shown
     if not bt_available():
-        return c.group("Bluetooth", None, [c.row("No Bluetooth found", "This computer has no Bluetooth, or it is turned off in the firmware",
+        return c.group("Bluetooth", None, [c.row("Bluetooth is not ready", "Restart the computer, or check that Bluetooth is on in the firmware",
                                                  "bluetooth-disabled-symbolic")])
     powered = bt_powered()
     rows = [c.switch_row("Bluetooth", "On" if powered else "Off", powered, set_bt_power, "bluetooth-active-symbolic")]
@@ -134,16 +143,21 @@ def bluetooth_group():
     return g
 
 
+DEVICES_TITLE = "Bluetooth & devices" if has_bluetooth() else "Devices"
+
+
 def build_devices():
-    return c.page("Bluetooth & devices", bluetooth_group(), c.group("Other devices", None, [
+    others = c.group("Other devices" if has_bluetooth() else None, None, [
         c.row("Printers & scanners", "Add, remove, set the default printer", "printer-symbolic", nav="printers"),
         c.row("Mouse & touchpad", "Pointer speed, scrolling, primary button, taps", "input-mouse-symbolic", nav="mouse"),
         c.row("Keyboard", "Key repeat, Num Lock, layouts", "input-keyboard-symbolic", nav="keyboard"),
-    ]))
+    ])
+    return c.page(DEVICES_TITLE, *[g for g in (bluetooth_group(), others) if g])
 
 
-register("devices", "Bluetooth & devices", build_devices, search=[
-    ("Bluetooth", "Headphones, wireless mouse, pair device"), ("Add device", "Pair Bluetooth device")])
+register("devices", DEVICES_TITLE, build_devices, search=[
+    ("Bluetooth", "Headphones, wireless mouse, pair device"), ("Add device", "Pair Bluetooth device")]
+    if has_bluetooth() else [("Devices", "Printers, mouse, keyboard")])
 
 
 # ================================================================ Mouse & touchpad

@@ -1,4 +1,7 @@
-"""Network & internet: Wi-Fi, Ethernet, airplane mode, IP settings (NetworkManager / nmcli)."""
+"""Network & internet: Wi-Fi, Ethernet, airplane mode, IP settings (NetworkManager / nmcli).
+Wi-Fi and airplane mode are shown only when the computer has them."""
+import glob
+import os
 import re
 
 from gi.repository import Adw, Gtk
@@ -17,6 +20,15 @@ def register(pid, title, build, parent=None, search=()):
 def split(line):
     """Split one line of `nmcli -t` output (':' separated, '\\:' is a literal colon)."""
     return [p.replace("\\:", ":").replace("\\\\", "\\") for p in re.split(r"(?<!\\):", line)]
+
+
+def has_wifi():
+    return any(os.path.isdir(p + "/wireless") or os.path.isdir(p + "/phy80211") for p in glob.glob("/sys/class/net/*"))
+
+
+def has_radios():
+    """Any wireless radio (Wi-Fi, Bluetooth, mobile broadband): airplane mode makes sense."""
+    return bool(glob.glob("/sys/class/rfkill/rfkill*"))
 
 
 def nm(*args, timeout=15):
@@ -186,8 +198,10 @@ def build_network():
     rows = []
     if wifi:
         rows.append(c.switch_row("Wi-Fi", "Connect to wireless networks", wifi_on, set_wifi, "network-wireless-symbolic"))
-    rows.append(c.switch_row("Airplane mode", "Stop all wireless communication", airplane, set_airplane, "airplane-mode-symbolic"))
-    groups.append(c.group(rows=rows))
+    if has_radios():
+        rows.append(c.switch_row("Airplane mode", "Stop all wireless communication", airplane, set_airplane, "airplane-mode-symbolic"))
+    if rows:
+        groups.append(c.group(rows=rows))
 
     if wifi and wifi_on:
         known = known_wifi()
@@ -261,7 +275,8 @@ def build_network():
     return c.page("Network & internet", *groups)
 
 
-register("network", "Network & internet", build_network, search=[
-    ("Wi-Fi", "Wireless network, internet, WLAN"), ("Airplane mode", "Flight mode, turn off wireless"),
-    ("Ethernet", "Cable, wired network, LAN"), ("IP settings", "Static IP, DNS, gateway, DHCP"),
-    ("Hidden network", "Connect to hidden Wi-Fi"), ("Forget network", "Saved Wi-Fi networks")])
+register("network", "Network & internet", build_network, search=
+    ([("Wi-Fi", "Wireless network, internet, WLAN"), ("Hidden network", "Connect to hidden Wi-Fi"),
+      ("Forget network", "Saved Wi-Fi networks")] if has_wifi() else []) +
+    ([("Airplane mode", "Flight mode, turn off wireless")] if has_radios() else []) +
+    [("Ethernet", "Cable, wired network, LAN"), ("IP settings", "Static IP, DNS, gateway, DHCP")])

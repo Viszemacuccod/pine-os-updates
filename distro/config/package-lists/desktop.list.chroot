@@ -39,6 +39,8 @@ xfce4-genmon-plugin
 redshift
 # glxinfo: tells at sign-in whether there is graphics acceleration (Xsession.d/22pine-graphics)
 mesa-utils
+# compressed memory (zram) as fast swap: computers with little memory stay smooth
+zram-tools
 xfce4-screenshooter
 xfce4-taskmanager
 xfce4-terminal

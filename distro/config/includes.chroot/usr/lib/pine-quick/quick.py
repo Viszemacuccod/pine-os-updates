@@ -342,6 +342,15 @@ class Popup(Gtk.Window):
         self.connect("key-press-event", self.on_key)
         self.connect("delete-event", lambda *_: (self.close_popup(), True)[1])
 
+    def fit(self):
+        """Shrink or grow to the content (after a page change), keeping the bottom right corner."""
+        def do():
+            if self.get_visible():
+                self.resize(self.get_size_request()[0], 1)
+                self.place()
+            return False
+        GLib.timeout_add(240, do)     # after the page's slide
+
     def place(self):
         disp = Gdk.Display.get_default()
         mon = disp.get_primary_monitor() or disp.get_monitor(0)
@@ -423,21 +432,23 @@ class QuickSettings(Popup):
         self.busy = False
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.add(outer)
-        self.stack = Gtk.Stack(homogeneous=True, transition_duration=220)
+        # each page as tall as it needs (no empty space under fewer tiles); the window follows
+        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, interpolate_size=True, transition_duration=220)
         outer.pack_start(self.stack, True, True, 0)
 
         # ---- main page: tiles and sliders
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin=18)
-        grid = Gtk.Grid(column_spacing=10, row_spacing=14, column_homogeneous=True)
+        self.grid = Gtk.Grid(column_spacing=10, row_spacing=14, column_homogeneous=True)
         self.t_wifi = Tile("network-wireless-symbolic", "Wi-Fi", self.toggle_wifi, lambda: self.go("wifi"))
         self.t_bt = Tile("bluetooth-active-symbolic", "Bluetooth", self.toggle_bt, lambda: self.go("bt"))
         self.t_air = Tile("airplane-mode-symbolic", "Airplane mode", self.toggle_airplane)
         self.t_dark = Tile("weather-clear-night-symbolic", "Dark mode", self.toggle_dark)
         self.t_night = Tile("night-light-symbolic", "Night light", self.toggle_night)
         self.t_dnd = Tile("notifications-disabled-symbolic", "Do not disturb", self.toggle_dnd)
-        for i, t in enumerate((self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd)):
-            grid.attach(t, i % 3, i // 3, 1, 1)
-        main.pack_start(grid, False, False, 0)
+        self.tiles = [self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd]
+        self.shown_tiles = None
+        self.layout_tiles(self.tiles)
+        main.pack_start(self.grid, False, False, 0)
 
         sliders = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.bright_row, self.bright = self.slider_row("display-brightness-symbolic", self.on_bright)
@@ -479,6 +490,17 @@ class QuickSettings(Popup):
         outer.show_all()
 
     # ---- building blocks
+    def layout_tiles(self, tiles):
+        """Only the tiles for hardware this computer has (no Wi-Fi tile without Wi-Fi...), 3 per row."""
+        if tiles == self.shown_tiles:
+            return
+        for t in self.grid.get_children():
+            self.grid.remove(t)
+        for i, t in enumerate(tiles):
+            self.grid.attach(t, i % 3, i // 3, 1, 1)
+            t.show()
+        self.shown_tiles = list(tiles)
+
     def slider_row(self, icon_name, on_change, mute=False, more=None):
         row = Gtk.Box(spacing=8)
         ib = flat_button(icon(icon_name, 18), self.on_mute if mute else (lambda: None), "icon")
@@ -511,7 +533,7 @@ class QuickSettings(Popup):
         msg = label("", "muted", wrap=True)
         msg.set_no_show_all(True)
         page.pack_start(msg, False, False, 0)
-        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, min_content_height=230)
         lst = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         lst.connect("row-activated", lambda _l, r: getattr(r, "action", lambda: None)())
         sc.add(lst)
@@ -563,8 +585,9 @@ class QuickSettings(Popup):
 
         def gather():
             net = S.network()
-            bt_av = S.bt_available()
-            return {"net": net, "bt_av": bt_av, "bt_on": bt_av and S.bt_powered(),
+            bt_hw = S.has_bluetooth()
+            bt_av = bt_hw and S.bt_available()
+            return {"net": net, "bt_hw": bt_hw, "radios": S.has_radios(), "bt_av": bt_av, "bt_on": bt_av and S.bt_powered(),
                     "bt_name": S.bt_connected_name() if bt_av else None, "vol": S.volume(),
                     "bright": S.brightness(), "bat": S.battery(), "bat_text": S.battery_text(),
                     "dark": S.look()[0] != "light", "night": S.night_light(), "dnd": S.dnd()}
@@ -576,6 +599,10 @@ class QuickSettings(Popup):
         self.state = st
         net = st["net"]
         self.busy = True
+        self.layout_tiles([t for t, show in ((self.t_wifi, bool(net["wifi_dev"])), (self.t_bt, st["bt_hw"]),
+                                             (self.t_air, st["radios"]), (self.t_dark, True), (self.t_night, True),
+                                             (self.t_dnd, True)) if show])
+        self.fit()
         wifi_on = net["wifi_on"] and not net["airplane"]
         self.t_wifi.set(wifi_on, (net["name"] if net["type"] == "wifi" else "Not connected") if wifi_on
                         else ("Airplane mode" if net["airplane"] else "Off"), bool(net["wifi_dev"]))
@@ -618,7 +645,12 @@ class QuickSettings(Popup):
 
     def toggle_bt(self):
         on = not self.t_bt.get_style_context().has_class("on")
-        bg(lambda: S.set_bt(on), lambda _r: self.after_change())
+
+        def work():
+            S.set_bt(on)
+            S.save_config(bluetooth=on)     # remembered for the next sign-in
+            S.bt_helpers(on)
+        bg(work, lambda _r: self.after_change())
 
     def toggle_airplane(self):
         on = not self.t_air.get_style_context().has_class("on")
@@ -662,6 +694,7 @@ class QuickSettings(Popup):
         anim = animate and S.look()[2]
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT if anim else Gtk.StackTransitionType.NONE)
         self.stack.set_visible_child_name(name)
+        self.fit()
         if name == "wifi":
             self.fill_wifi()
         elif name == "bt":
@@ -927,10 +960,19 @@ class QuickApp(Gtk.Application):
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), self.provider,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         self.restyle()
-        self.qs = QuickSettings(self)
-        self.nc = NotificationCenter(self)
+        # the pop-up windows are made when first opened (less memory while they are never used)
         self.hold()   # stays running for the taskbar buttons and the keyboard shortcuts
         self.start_watching()
+
+    def get_qs(self):
+        if not self.qs:
+            self.qs = QuickSettings(self)
+        return self.qs
+
+    def get_nc(self):
+        if not self.nc:
+            self.nc = NotificationCenter(self)
+        return self.nc
 
     def restyle(self):
         try:
@@ -942,11 +984,13 @@ class QuickApp(Gtk.Application):
         args = cmdline.get_arguments()[1:]
         cmd = args[0] if args else "--daemon"
         if cmd == "qs":
-            self.nc.close_popup()
-            self.qs.toggle()
+            if self.nc:
+                self.nc.close_popup()
+            self.get_qs().toggle()
         elif cmd == "nc":
-            self.qs.close_popup()
-            self.nc.toggle()
+            if self.qs:
+                self.qs.close_popup()
+            self.get_nc().toggle()
         elif cmd == "volume" and len(args) > 1:
             self.volume_key(args[1])
         elif cmd == "refresh":
@@ -1000,12 +1044,51 @@ class QuickApp(Gtk.Application):
             self.cfg_mon.connect("changed", lambda *_: debounce(self, "cfg", 400, lambda: (self.restyle(), self.update_all())))
         except GLib.Error:
             pass
-        # network and sound changes
-        self.watch_process(["nmcli", "monitor"])
-        self.watch_process(["pactl", "subscribe"], lambda line: "sink" in line or "server" in line)
-        self.watch_process(["xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb", "-m"], clock=True)
+        # Changes are heard on D-Bus inside this program (no extra monitoring programs running):
+        #  network (NetworkManager), do not disturb (xfconf), Bluetooth on / off (BlueZ).
+        # Sound has no D-Bus signals: "pactl subscribe" is the one helper program.
+        def bus(kind):
+            try:
+                return Gio.bus_get_sync(kind, None)
+            except GLib.Error:
+                return None
+        system, session = bus(Gio.BusType.SYSTEM), bus(Gio.BusType.SESSION)
+        if system:
+            for iface in ("org.freedesktop.NetworkManager", "org.freedesktop.NetworkManager.Device"):
+                system.signal_subscribe(None, iface, None, None, None,
+                                        Gio.DBusSignalFlags.NONE, lambda *_: self.update_status())
+        if session:
+            session.signal_subscribe(None, "org.xfce.Xfconf", "PropertyChanged", "/org/xfce/Xfconf",
+                                     "xfce4-notifyd", Gio.DBusSignalFlags.NONE,
+                                     lambda c, s, p, i, sig, args: args[1] == "/do-not-disturb" and self.update_clock())
+        self.watch_process(["pactl", "subscribe"], lambda line: ("sink" in line or "server" in line) and self.update_status())
+        # Bluetooth: its helpers run only while it is on (switched here, in Pine Settings or by a key)
+        if S.has_bluetooth():
+            bg(self.bt_at_sign_in)
+            if system:
+                system.signal_subscribe(None, "org.freedesktop.DBus.Properties", "PropertiesChanged", None,
+                                        "org.bluez.Adapter1", Gio.DBusSignalFlags.NONE,
+                                        lambda *_: debounce(self, "bt", 800, self.bt_changed))
 
-    def watch_process(self, cmd, interesting=lambda line: True, clock=False):
+    def bt_at_sign_in(self):
+        for _ in range(10):                 # the Bluetooth service may still be starting
+            if S.bt_available():
+                break
+            time.sleep(2)
+        if S.bt_available() and S.load_config().get("bluetooth") is False:
+            S.set_bt(False)                 # it was off at the last sign-out: it stays off
+        S.bt_helpers(S.bt_available() and S.bt_powered())
+
+    def bt_changed(self):
+        def work():
+            if S.bt_available():
+                on = S.bt_powered()
+                S.bt_helpers(on)
+                S.save_config(bluetooth=on)
+        bg(work, lambda _r: self.update_status())
+
+    def watch_process(self, cmd, on_line):
+        """Run a monitoring command (nmcli monitor...) and call on_line for each line it prints."""
         try:
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
         except OSError:
@@ -1015,11 +1098,10 @@ class QuickApp(Gtk.Application):
             if cond & GLib.IO_IN:
                 line = p.stdout.readline()
                 if line:
-                    if interesting(line):
-                        self.update_clock() if clock else self.update_status()
+                    on_line(line)
                     return True
             p.wait()
-            GLib.timeout_add_seconds(10, lambda: (self.watch_process(cmd, interesting, clock), False)[1])
+            GLib.timeout_add_seconds(10, lambda: (self.watch_process(cmd, on_line), False)[1])
             return False
         GLib.io_add_watch(p.stdout, GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR, on_data)
 
