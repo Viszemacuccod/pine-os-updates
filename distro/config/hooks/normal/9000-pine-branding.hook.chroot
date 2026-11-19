@@ -32,10 +32,17 @@ cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/xdg/xfce4/pane
 
 # Installer: Pine's own launcher replaces Debian's "Install Debian" icon and menu entry
 rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop /usr/share/applications/calamares-install-debian.desktop
-chmod 755 /usr/bin/pine-install /usr/bin/pine-live-setup /usr/libexec/pine-hw-setup
+chmod 755 /usr/bin/pine-install /usr/bin/pine-live-setup
 
-# No battery -> no battery icon (checked at every boot, before the login screen)
-systemctl enable pine-hw-setup.service
+# Quick Settings and notification center (taskbar status icons and clock, Win+A, Win+N).
+# They replace the network applet's tray icon: nm-applet no longer starts (Quick Settings
+# and Pine Settings connect to networks). Diverted, so package updates keep it off.
+chmod 755 /usr/bin/pine-quick /usr/libexec/pine-tray
+python3 -m compileall -q /usr/lib/pine-quick || true
+if [ -f /etc/xdg/autostart/nm-applet.desktop ]; then
+    dpkg-divert --quiet --local --rename --divert /etc/xdg/autostart/nm-applet.desktop.pine --add /etc/xdg/autostart/nm-applet.desktop
+    sed '/^Hidden=/d; /^\[Desktop Entry\]/a Hidden=true' /etc/xdg/autostart/nm-applet.desktop.pine > /etc/xdg/autostart/nm-applet.desktop
+fi
 
 # Pine Settings: all settings in one app
 chmod 755 /usr/bin/pine-settings

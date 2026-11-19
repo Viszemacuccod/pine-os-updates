@@ -19,12 +19,9 @@
         <value type="int" value="2"/>
         <value type="int" value="3"/>
         <value type="int" value="4"/>
-        <value type="int" value="5"/>
         <value type="int" value="6"/>
-        <value type="int" value="7"/>
-        <value type="int" value="8"/>
+        <value type="int" value="5"/>
         <value type="int" value="9"/>
-        <value type="int" value="10"/>
       </property>
     </property>
   </property>
@@ -98,23 +95,11 @@
       <property name="display-type" type="uint" value="2"/>
       <property name="group-policy" type="uint" value="0"/>
     </property>
-    <property name="plugin-6" type="string" value="pulseaudio">
-      <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
-      <!-- "Audio mixer..." in the volume menu opens the Sound page of Pine Settings -->
-      <property name="mixer-command" type="string" value="pine-settings sound"/>
-    </property>
-    <property name="plugin-7" type="string" value="power-manager-plugin"/>
-    <property name="plugin-8" type="string" value="notification-plugin"/>
-    <!-- Clock: time over date, like Windows -->
-    <property name="plugin-9" type="string" value="clock">
-      <property name="mode" type="uint" value="2"/>
-      <property name="digital-layout" type="uint" value="1"/>
-      <property name="digital-time-format" type="string" value="%H:%M"/>
-      <property name="digital-date-format" type="string" value="%Y. %m. %d."/>
-      <property name="digital-time-font" type="string" value="Inter 10"/>
-      <property name="digital-date-font" type="string" value="Inter 9"/>
-      <property name="tooltip-format" type="string" value="%A, %d %B %Y"/>
-    </property>
-    <property name="plugin-10" type="string" value="showdesktop"/>
+    <!-- Network, volume and battery icons: one button, opens Quick Settings (pine-quick qs).
+         Drawn by Pine Quick Settings; genmon shows it (settings: /etc/xdg/xfce4/panel/genmon-6.rc) -->
+    <property name="plugin-6" type="string" value="genmon"/>
+    <!-- Clock: time over date, like Windows, with the unread notification count; opens the
+         notification center (pine-quick nc). Settings: /etc/xdg/xfce4/panel/genmon-9.rc -->
+    <property name="plugin-9" type="string" value="genmon"/>
   </property>
 </channel>

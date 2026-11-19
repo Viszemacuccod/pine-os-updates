@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pine Quick Settings
+Comment=Quick Settings, notifications and the taskbar clock
+Exec=pine-quick --daemon
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

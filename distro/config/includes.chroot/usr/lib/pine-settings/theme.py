@@ -104,10 +104,10 @@ headerbar .title { font-weight: bold; }
 .xfce4-panel.background { background-color: $panel; border-top: 1px solid $panel_line; }
 .xfce4-panel button { border-radius: 6px; }
 .xfce4-panel button:hover { background-color: $panel_hover; }
-
-/* Show desktop: an empty strip in the far right corner with a thin divider, like Windows 11 */
-#showdesktop-10 button { border-radius: 0; padding: 0 2px; min-width: 8px; border: none; border-left: 1px solid $divider; }
-#showdesktop-10 button image { opacity: 0; }
+/* Pine Quick Settings buttons (genmon): status icons, and the clock that fills its button
+   (the unread count sits in the button's top right corner) */
+#genmon-6 button { padding: 0 10px; }
+#genmon-9 button { padding: 0; }
 
 /* ---------- Start menu (Whisker Menu) ---------- */
 #whiskermenu-window {
@@ -211,8 +211,8 @@ rules = (
   { match = "window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'tooltip' || window_type = 'combo'";
     corner-radius = 8;$menu_anim },
   { match = "window_type = 'notification'"; corner-radius = 12;$notify_anim },
-  # Start menu and the other taskbar pop-ups (volume, notifications): they rise from the taskbar
-  { match = "class_g = 'Wrapper-2.0'"; corner-radius = 12;$start_anim },
+  # Start menu, Quick Settings and the notification center: they rise from the taskbar
+  { match = "class_g = 'Wrapper-2.0' || class_g = 'Pine-quick'"; corner-radius = 12;$start_anim },
 );
 $animations
 """)

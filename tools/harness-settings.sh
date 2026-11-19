@@ -18,7 +18,8 @@ Xvfb :7 -screen 0 1600x900x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
 sleep 2
 for m in proc sys dev dev/pts tmp/.X11-unix; do sudo mkdir -p $c/$m; mountpoint -q $c/$m || sudo mount --bind /$m $c/$m; done
 sudo chroot $c sh -c 'userdel -rf pinetest >/dev/null 2>&1; useradd -m -k /etc/skel -s /bin/bash -c "Anna Kovacs" -G sudo pinetest'
-sudo chroot $c su - pinetest -c 'export DISPLAY=:7 XDG_RUNTIME_DIR=/tmp/rt-pinetest; mkdir -p $XDG_RUNTIME_DIR; xdg-user-dirs-update; dbus-run-session xfce4-session' >/tmp/session.log 2>&1 &
+# Like a real login: the Xsession.d scripts set XDG_DATA_DIRS (Flatpak apps, Pine's own menu entries)
+sudo chroot $c su - pinetest -c 'export DISPLAY=:7 XDG_RUNTIME_DIR=/tmp/rt-pinetest; for f in /etc/X11/Xsession.d/20flatpak /etc/X11/Xsession.d/21pine-xdg; do [ -f $f ] && . $f; done; mkdir -p $XDG_RUNTIME_DIR; xdg-user-dirs-update; dbus-run-session xfce4-session' >/tmp/session.log 2>&1 &
 sleep 22
 
 pid=$(pgrep -x xfce4-panel | while read p; do [ "$(sudo readlink /proc/$p/root)" = "$c" ] && echo $p; done | head -1)

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine Quick Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #0a0e10; --page-fg: #dfe6e2; --page-muted: #8a9a93; --page-card: #10171a; --page-line: rgba(255,255,255,.08);
+  --accent: #3ccf7d; --on-accent: #06210f;
+}
+:root[data-theme="light"] { --page: #eef2f0; --page-fg: #14201b; --page-muted: #5e6e67; --page-card: #ffffff; --page-line: rgba(0,0,0,.08); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --page: #eef2f0; --page-fg: #14201b; --page-muted: #5e6e67; --page-card: #ffffff; --page-line: rgba(0,0,0,.08); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--page-fg); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lead { color: var(--page-muted); margin: 0 0 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; }
+.seg { display: inline-flex; background: var(--page-card); border: 1px solid var(--page-line); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--page-fg); font: inherit; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.ctl-label { color: var(--page-muted); font-size: 13px; margin-right: 6px; }
+kbd { font: 600 12px Inter, sans-serif; background: var(--page-card); border: 1px solid var(--page-line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+.scroller { overflow-x: auto; border-radius: 14px; }
+
+/* ================= the desktop (Pine palette) ================= */
+.screen {
+  --bg: #0b1215; --raised: #121b20; --tile: rgba(255,255,255,.07); --tile-hover: rgba(255,255,255,.11);
+  --fg: #f2f4f3; --fg2: #c9d3ce; --muted: #8a9a93; --line: rgba(255,255,255,.08);
+  --panel: rgba(11,18,21,.94); --shadow: 0 18px 50px rgba(0,0,0,.55); --wave1: #0f2219; --wave2: #133b28; --badge-ring: #0e1518;
+  position: relative; min-width: 900px; aspect-ratio: 16 / 9.4; overflow: hidden; border-radius: 14px;
+  color: var(--fg); user-select: none;
+  background: radial-gradient(ellipse at 50% 30%, #12291e 0%, #06090c 70%);
+  transition: background .4s;
+}
+.screen.light {
+  --bg: #f3f5f4; --raised: #ffffff; --tile: rgba(0,0,0,.05); --tile-hover: rgba(0,0,0,.09);
+  --fg: #14201b; --fg2: #2f3d37; --muted: #5e6e67; --line: rgba(0,0,0,.09);
+  --panel: rgba(243,245,244,.95); --shadow: 0 18px 50px rgba(0,0,0,.18); --wave1: #a8d4ba; --wave2: #86c19e; --badge-ring: #f3f5f4;
+  background: radial-gradient(ellipse at 50% 30%, #d9efe2 0%, #b9d8c6 75%);
+}
+.waves { position: absolute; left: 0; right: 0; bottom: 48px; width: 100%; height: 34%; }
+.logo-big { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); text-align: center; opacity: .9; }
+.logo-big b { display: block; font: 700 34px Inter; letter-spacing: .3px; margin-top: 6px; }
+.logo-big b span { color: var(--accent); }
+.desk-icons { position: absolute; left: 18px; top: 14px; display: grid; gap: 14px; }
+.desk-icon { width: 76px; text-align: center; font-size: 12.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.screen.light .desk-icon { color: #14201b; text-shadow: none; }
+.desk-icon svg { width: 46px; height: 46px; display: block; margin: 0 auto 4px; }
+
+/* overlays: brightness and night light */
+.dim, .warm { position: absolute; inset: 0; pointer-events: none; z-index: 50; transition: opacity .3s; }
+.dim { background: #000; opacity: 0; }
+.warm { background: #ff9a3c; mix-blend-mode: multiply; opacity: 0; }
+
+/* taskbar */
+.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--panel); border-top: 1px solid var(--line);
+  display: flex; align-items: center; padding: 0 6px; z-index: 20; backdrop-filter: blur(12px); transition: background .4s; }
+.tb-btn { height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 6px; padding: 0 8px; cursor: pointer; position: relative; color: var(--fg); background: none; border: 0; font: inherit; }
+.tb-btn:hover, .tb-btn.active { background: var(--tile); }
+.tb-app { width: 44px; }
+.tb-app i { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; }
+.tb-app.running::after { content: ""; position: absolute; bottom: 2px; left: 15px; right: 15px; height: 3px; border-radius: 3px; background: var(--accent); }
+.tray { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.tray svg { width: 18px; height: 18px; }
+.qs-trigger { gap: 10px; padding: 0 10px; }
+.lang { font-size: 13px; font-weight: 500; padding: 0 8px; }
+/* time and date as one block in the middle of the button: the date line sets the width,
+   the time ends where the date ends; equal space on both sides (room for the badge) */
+.clock { padding: 0 18px; justify-content: center; }
+.clock .t { display: inline-block; text-align: right; }
+.clock .t { font-size: 13px; line-height: 1.15; }
+.clock .t small { display: block; font-size: 12px; color: var(--fg2); }
+/* unread count: a small green dot with a white number in the clock button's top right corner */
+.badge { position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px;
+  background: #1fae62; color: #fff; font: 700 10px/16px Inter; text-align: center;
+  box-shadow: 0 0 0 2px var(--badge-ring); pointer-events: none; transform-origin: center; }
+.badge.pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.3); } to { transform: scale(1); } }
+.no-anim .badge.pop { animation: none; }
+.dnd-on .badge { display: none; }
+
+/* flyouts */
+.flyout { position: absolute; bottom: 58px; right: 10px; width: 372px; background: var(--raised); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow); z-index: 30; overflow: hidden;
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+.flyout.open { opacity: 1; transform: none; pointer-events: auto; }
+.no-anim .flyout, .no-anim .qs-page, .no-anim * { transition: none !important; }
+
+/* quick settings */
+.qs-pages { position: relative; height: 356px; }
+.laptop-off .qs-pages { height: 272px; }
+.qs-page { position: absolute; inset: 0; padding: 18px 18px 0; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.qs-page.sub { transform: translateX(100%); opacity: 0; }
+.qs-pages.in-sub .qs-page.main { transform: translateX(-30%); opacity: 0; }
+.qs-pages.in-sub .qs-page.sub.show { transform: none; opacity: 1; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+.tile { text-align: center; }
+.tile .btn { height: 48px; border-radius: 8px; background: var(--tile); display: flex; overflow: hidden; border: 1px solid var(--line); }
+.tile .btn button { flex: 1; border: 0; background: none; color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.tile .btn button:hover { background: var(--tile-hover); }
+.tile .btn .more { flex: 0 0 30px; border-left: 1px solid var(--line); }
+.tile.on .btn { background: var(--accent); border-color: transparent; }
+.tile.on .btn button { color: var(--on-accent); }
+.tile.on .btn .more { border-left-color: rgba(0,0,0,.15); }
+.tile.on .btn button:hover { background: rgba(255,255,255,.12); }
+.tile.disabled { opacity: .45; pointer-events: none; }
+.tile svg { width: 20px; height: 20px; }
+.tile .more svg { width: 15px; height: 15px; }
+.tile label { display: block; font-size: 12.5px; margin-top: 6px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile label small { display: block; font-size: 11px; color: var(--muted); margin-top: -2px; }
+.sliders { margin-top: 20px; display: grid; gap: 14px; }
+.slider { display: flex; align-items: center; gap: 12px; }
+.slider .ico { width: 34px; height: 34px; border-radius: 8px; border: 0; background: none; color: var(--fg); display: grid; place-items: center; cursor: pointer; }
+.slider .ico:hover { background: var(--tile); }
+.slider .ico svg { width: 20px; height: 20px; }
+.slider input { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+.slider .val { width: 34px; text-align: right; font-size: 12.5px; color: var(--muted); }
+.qs-foot { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--bg); }
+.qs-foot .bat { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 0 6px; margin-right: auto; }
+.qs-foot .bat svg { width: 22px; height: 22px; }
+.laptop-off .qs-foot .bat { visibility: hidden; }
+.icon-btn { width: 36px; height: 36px; border-radius: 8px; border: 0; background: none; color: var(--fg); display: grid; place-items: center; cursor: pointer; position: relative; }
+.icon-btn:hover { background: var(--tile); }
+.icon-btn svg { width: 19px; height: 19px; }
+.power-menu { position: absolute; right: 10px; bottom: 54px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 5px; width: 170px; display: none; z-index: 2; }
+.power-menu.open { display: block; }
+.power-menu button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13.5px;
+  padding: 8px 10px; border-radius: 7px; cursor: pointer; text-align: left; }
+.power-menu button:hover { background: var(--tile); }
+.power-menu svg { width: 17px; height: 17px; }
+.sub-head { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px -6px; }
+.sub-head h3 { font-size: 15px; margin: 0; }
+.sub-head .sw { margin-left: auto; }
+.list { display: grid; gap: 4px; max-height: 270px; overflow: auto; }
+.laptop-off .list { max-height: 214px; }
+.item { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.item:hover { background: var(--tile); }
+.item.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.item svg { width: 19px; height: 19px; flex: none; }
+.item .nm { flex: 1; font-size: 13.5px; line-height: 1.25; }
+.item .nm small { display: block; color: var(--muted); font-size: 11.5px; }
+.item .act { font-size: 12px; font-weight: 600; color: var(--accent); }
+.sw { width: 38px; height: 22px; border-radius: 11px; background: var(--tile-hover); position: relative; cursor: pointer; border: 1px solid var(--line); flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--fg2); transition: left .18s; }
+.sw.on { background: var(--accent); border-color: transparent; }
+.sw.on::after { left: 18px; background: #fff; }
+
+/* notification center */
+.nc { width: 372px; }
+.nc-head { display: flex; align-items: center; padding: 14px 16px 6px; }
+.nc-head h3 { margin: 0; font-size: 15px; }
+.nc-head .link { margin-left: auto; font-size: 12.5px; color: var(--accent); background: none; border: 0; cursor: pointer; font: inherit; font-size: 12.5px; }
+.notes { padding: 6px 12px 10px; display: grid; gap: 8px; max-height: 214px; overflow: auto; }
+.note { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; position: relative; transition: opacity .2s, transform .2s; }
+.note.gone { opacity: 0; transform: translateX(40px); }
+.note .src { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.note .src i { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; }
+.note .src i svg { width: 12px; height: 12px; }
+.note .src .x { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 4px; border-radius: 4px; }
+.note .src .x:hover { background: var(--tile-hover); color: var(--fg); }
+.note b { display: block; font-size: 13.5px; margin-top: 6px; }
+.note p { margin: 2px 0 0; font-size: 12.5px; color: var(--fg2); }
+.note .na { margin-top: 8px; border: 0; background: var(--tile-hover); color: var(--fg); font: 600 12.5px Inter; padding: 6px 10px; border-radius: 7px; cursor: pointer; }
+.note .na:hover { background: var(--accent); color: var(--on-accent); }
+.empty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 0 22px; display: none; }
+.empty svg { width: 30px; height: 30px; display: block; margin: 0 auto 6px; opacity: .6; }
+.dnd-row { display: flex; align-items: center; gap: 10px; padding: 8px 16px; font-size: 13px; border-top: 1px solid var(--line); }
+.dnd-row svg { width: 17px; height: 17px; }
+.dnd-row .sw { margin-left: auto; }
+.cal { border-top: 1px solid var(--line); padding: 10px 16px 10px; background: var(--bg); }
+.cal-grid .today { width: 25px; margin: 0 auto; }
+.cal-top { display: flex; align-items: center; font-weight: 600; font-size: 13.5px; margin-bottom: 8px; }
+.cal-top small { margin-left: auto; color: var(--muted); font-weight: 500; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; }
+.cal-grid span { height: 25px; display: grid; place-items: center; border-radius: 50%; }
+.cal-grid .dow { color: var(--muted); font-size: 11px; height: 22px; }
+.cal-grid .out { color: var(--muted); opacity: .5; }
+.cal-grid .today { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* toast (top right, like a real notification popup) */
+.toast { position: absolute; right: 12px; bottom: 60px; width: 330px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 12px 14px; z-index: 25; opacity: 0; transform: translateX(30px); pointer-events: none; transition: opacity .2s, transform .25s; font-size: 13px; }
+.toast.show { opacity: 1; transform: none; }
+.toast b { display: block; margin-bottom: 2px; }
+.toast span { color: var(--fg2); font-size: 12.5px; }
+
+/* notes under the preview */
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 20px; }
+.card { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 12px; padding: 14px 16px; }
+.card h2 { font-size: 15px; margin: 0 0 8px; }
+.card ul { margin: 0; padding-left: 18px; color: var(--page-fg); }
+.card li { margin: 4px 0; }
+.card li span { color: var(--page-muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe7b0"/><stop offset=".35" stop-color="#55d48c"/><stop offset="1" stop-color="#36be72"/></linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc985"/><stop offset=".4" stop-color="#2a9d63"/><stop offset="1" stop-color="#1f7a51"/></linearGradient>
+  </defs>
+  <symbol id="pine" viewBox="640 200 392 360">
+    <rect x="829" y="455" width="14" height="100" rx="5" fill="#2a9d63"/>
+    <path fill="url(#gl)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+    <path fill="url(#gr)" transform="translate(1672 0) scale(-1 1)" d="M836,205 Q795,292 708,342 Q762,338 804,322 Q745,384 668,426 Q762,414 822,386 Q728,468 645,504 Q748,486 830,464 L836,464 Z"/>
+  </symbol>
+  <g id="icons" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.5 12.2a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.5 12.2a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0" opacity=".35"/><path d="M4 4l16 16"/></g></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V4a1.5 1.5 0 0 0-3 0v4.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+    <symbol id="i-night" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v3M5.6 11.6 7 13M18.4 11.6 17 13M4 21h16"/></g></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0M3.5 3.5l17 17"/></g></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></g></symbol>
+    <symbol id="i-vol-low" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></g></symbol>
+    <symbol id="i-bat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3" stroke-linecap="round"/></g><rect x="4.5" y="9" width="10.5" height="6" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v8.5"/><path d="M6.6 6.6a7.6 7.6 0 1 0 10.8 0"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g></symbol>
+    <symbol id="i-sleep" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/></g></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/></g></symbol>
+    <symbol id="i-head" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/></g></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></g></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></g></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16"/></g></symbol>
+    <symbol id="i-shot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></g></symbol>
+  </g>
+</svg>
+
+<div class="wrap">
+  <h1>Quick Settings és értesítési központ: előnézet</h1>
+  <p class="lead">Kattintható előnézet. A tálca jobb oldalán a <b>Wi-Fi / hang / akku</b> ikonokra kattintva nyílik a Quick Settings, az <b>órára</b> kattintva az értesítési központ. Billentyűvel: <kbd>Win</kbd>+<kbd>A</kbd> és <kbd>Win</kbd>+<kbd>N</kbd> (itt: <kbd>A</kbd> és <kbd>N</kbd>), bezárás: <kbd>Esc</kbd> vagy kattintás mellé.</p>
+
+  <div class="controls">
+    <span><span class="ctl-label">Eszköz:</span><span class="seg" id="seg-dev"><button class="on" data-v="laptop">Laptop</button><button data-v="desktop">Asztali gép</button></span></span>
+    <span><span class="ctl-label">Animációk (Settings kapcsoló):</span><span class="seg" id="seg-anim"><button class="on" data-v="on">Be</button><button data-v="off">Ki</button></span></span>
+    <span><span class="ctl-label">Próba:</span><span class="seg"><button id="send-note">Új értesítés érkezik</button></span></span>
+  </div>
+
+  <div class="scroller">
+  <div class="screen" id="screen">
+    <svg class="waves" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,150 C260,110 470,230 760,200 C1000,175 1260,130 1600,120 L1600,300 L0,300 Z" style="fill:var(--wave1)" opacity=".9"/>
+      <path d="M0,220 C300,190 560,262 860,244 C1100,230 1350,214 1600,206 L1600,300 L0,300 Z" style="fill:var(--wave2)"/>
+    </svg>
+    <div class="logo-big"><svg width="84" height="78"><use href="#pine"/></svg><b>Pine <span>OS</span></b></div>
+    <div class="desk-icons">
+      <div class="desk-icon"><svg viewBox="0 0 48 48"><path d="M4 12a4 4 0 0 1 4-4h11l4 4h17a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#4a90e2"/><path d="M4 18h40v18a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#5fa3f0"/><path d="M24 23l-6 5v7h4v-4h4v4h4v-7z" fill="#1d4f8a"/></svg>Home</div>
+      <div class="desk-icon"><svg viewBox="0 0 48 48"><rect x="12" y="13" width="24" height="29" rx="3" fill="#9aa5ab"/><rect x="9" y="9" width="30" height="5" rx="2" fill="#7c878d"/><rect x="20" y="6" width="8" height="4" rx="1.5" fill="#7c878d"/><path d="M18 19v18M24 19v18M30 19v18" stroke="#5d676c" stroke-width="2.5" stroke-linecap="round"/></svg>Trash</div>
+    </div>
+
+    <!-- Quick Settings -->
+    <div class="flyout" id="qs" role="dialog" aria-label="Quick Settings">
+      <div class="qs-pages" id="qs-pages">
+        <div class="qs-page main">
+          <div class="tiles">
+            <div class="tile on" id="t-wifi"><div class="btn"><button data-toggle="wifi" title="Wi-Fi"><svg><use href="#i-wifi"/></svg></button><button class="more" data-sub="wifi" title="Choose a network"><svg><use href="#i-chev"/></svg></button></div><label>Wi-Fi<small id="wifi-name">Otthon-5G</small></label></div>
+            <div class="tile" id="t-bt"><div class="btn"><button data-toggle="bt" title="Bluetooth"><svg><use href="#i-bt"/></svg></button><button class="more" data-sub="bt" title="Bluetooth devices"><svg><use href="#i-chev"/></svg></button></div><label>Bluetooth<small id="bt-name">Off</small></label></div>
+            <div class="tile" id="t-plane"><div class="btn"><button data-toggle="plane" title="Airplane mode"><svg><use href="#i-plane"/></svg></button></div><label>Airplane mode</label></div>
+            <div class="tile on" id="t-dark"><div class="btn"><button data-toggle="dark" title="Dark mode"><svg><use href="#i-moon"/></svg></button></div><label>Dark mode</label></div>
+            <div class="tile" id="t-night"><div class="btn"><button data-toggle="night" title="Night light"><svg><use href="#i-night"/></svg></button></div><label>Night light<small id="night-sub">Off until 20:00</small></label></div>
+            <div class="tile" id="t-dnd"><div class="btn"><button data-toggle="dnd" title="Do not disturb"><svg><use href="#i-bell-off"/></svg></button></div><label>Do not disturb</label></div>
+          </div>
+          <div class="sliders">
+            <div class="slider" id="row-bright"><button class="ico" title="Brightness"><svg><use href="#i-sun"/></svg></button><input type="range" id="bright" min="10" max="100" value="80" aria-label="Brightness"><span class="val" id="bright-v">80%</span></div>
+            <div class="slider"><button class="ico" id="mute" title="Mute"><svg><use href="#i-vol" id="vol-ico"/></svg></button><input type="range" id="vol" min="0" max="100" value="45" aria-label="Volume"><button class="ico" data-sub="sound" title="Sound output"><svg style="width:16px;height:16px"><use href="#i-chev"/></svg></button></div>
+          </div>
+        </div>
+
+        <div class="qs-page sub" id="sub-wifi">
+          <div class="sub-head"><button class="icon-btn" data-back title="Back"><svg><use href="#i-back"/></svg></button><h3>Wi-Fi</h3><span class="sw on" id="sw-wifi" data-toggle="wifi"></span></div>
+          <div class="list" id="wifi-list"></div>
+        </div>
+        <div class="qs-page sub" id="sub-bt">
+          <div class="sub-head"><button class="icon-btn" data-back title="Back"><svg><use href="#i-back"/></svg></button><h3>Bluetooth</h3><span class="sw" id="sw-bt" data-toggle="bt"></span></div>
+          <div class="list" id="bt-list"></div>
+        </div>
+        <div class="qs-page sub" id="sub-sound">
+          <div class="sub-head"><button class="icon-btn" data-back title="Back"><svg><use href="#i-back"/></svg></button><h3>Sound output</h3></div>
+          <div class="list" id="sound-list"></div>
+        </div>
+      </div>
+      <div class="qs-foot">
+        <div class="bat" title="Battery"><svg><use href="#i-bat"/></svg><span>84% · 3 h 40 min left</span></div>
+        <button class="icon-btn" id="open-settings" title="All settings"><svg><use href="#i-gear"/></svg></button>
+        <button class="icon-btn" id="power-btn" title="Power"><svg><use href="#i-power"/></svg></button>
+      </div>
+      <div class="power-menu" id="power-menu">
+        <button data-power="Lock"><svg><use href="#i-lock"/></svg>Lock</button>
+        <button data-power="Sleep"><svg><use href="#i-sleep"/></svg>Sleep</button>
+        <button data-power="Restart"><svg><use href="#i-restart"/></svg>Restart</button>
+        <button data-power="Shut down"><svg><use href="#i-power"/></svg>Shut down</button>
+      </div>
+    </div>
+
+    <!-- Notification center -->
+    <div class="flyout nc" id="nc" role="dialog" aria-label="Notifications">
+      <div class="nc-head"><h3>Notifications</h3><button class="link" id="clear-all">Clear all</button></div>
+      <div class="notes" id="notes"></div>
+      <div class="empty" id="empty"><svg><use href="#i-bell"/></svg>No new notifications</div>
+      <div class="dnd-row"><svg><use href="#i-bell-off"/></svg>Do not disturb<span class="sw" id="sw-dnd" data-toggle="dnd"></span></div>
+      <div class="cal"><div class="cal-top">Thursday, November 19<small>November 2026</small></div><div class="cal-grid" id="cal"></div></div>
+    </div>
+
+    <div class="toast" id="toast"><b id="toast-t"></b><span id="toast-b"></span></div>
+
+    <div class="taskbar">
+      <button class="tb-btn tb-app" title="Start"><svg width="24" height="22"><use href="#pine"/></svg></button>
+      <button class="tb-btn tb-app running" title="Files"><i style="background:#e8b84a"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#7a5410"/></svg></i></button>
+      <button class="tb-btn tb-app running" title="Firefox"><i style="background:linear-gradient(135deg,#ff9a3c,#e2475b)"><svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#5b2ea6"/></svg></i></button>
+      <button class="tb-btn tb-app" title="App Store"><i style="background:#e55b4d"><svg width="16" height="16" style="color:#fff"><use href="#i-store"/></svg></i></button>
+      <button class="tb-btn tb-app" title="Settings"><i style="background:#1f9d6b"><svg width="16" height="16" style="color:#fff"><use href="#i-gear"/></svg></i></button>
+      <button class="tb-btn tb-app" title="Terminal"><i style="background:#2b3338;color:#cfe;font:700 11px monospace">&gt;_</i></button>
+
+      <div class="tray">
+        <button class="tb-btn qs-trigger" id="qs-btn" title="Quick Settings (Win+A)">
+          <svg><use href="#i-wifi" id="tray-wifi"/></svg>
+          <svg><use href="#i-vol" id="tray-vol"/></svg>
+          <svg id="tray-bat"><use href="#i-bat"/></svg>
+        </button>
+        <span class="tb-btn lang" title="Keyboard layout">US</span>
+        <button class="tb-btn clock" id="nc-btn" title="Notifications (Win+N)">
+          <span class="t"><span id="time">16:21</span><small>2026. 11. 19.</small></span>
+          <span class="badge" id="badge">3</span>
+        </button>
+      </div>
+    </div>
+    <div class="warm" id="warm"></div>
+    <div class="dim" id="dim"></div>
+  </div>
+  </div>
+
+  <div class="explain">
+    <div class="card">
+      <h2>Quick Settings (Win+A)</h2>
+      <ul>
+        <li>Gyorsgombok: <b>Wi-Fi, Bluetooth, repülő mód, sötét mód, éjszakai fény, ne zavarjanak</b>. <span>A kis nyíllal a Wi-Fi hálózat, a Bluetooth eszköz és a hangkimenet is itt választható, a Settings megnyitása nélkül.</span></li>
+        <li>Csúszkák: <b>fényerő</b> (csak laptopon) és <b>hangerő</b>, a hangszóró ikonnal némítás.</li>
+        <li>Alul: <b>akku</b> töltöttsége és hátralévő ideje (csak ha van akku), <b>fogaskerék</b> = Settings, <b>főkapcsoló</b> = zárolás, alvás, újraindítás, leállítás.</li>
+        <li>Asztali gépen nincs fényerő és akku: próbáld ki fent az „Asztali gép” gombbal.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Értesítési központ (Win+N)</h2>
+      <ul>
+        <li>Az <b>órára</b> kattintva nyílik, mint Windows 11-en. Az óra gombjának jobb felső sarkában egy kis zöld pötty fehér számmal mutatja az olvasatlan értesítéseket (9 felett „9+”). Ha nincs értesítés, vagy be van kapcsolva a „ne zavarjanak”, nem látszik.</li>
+        <li>Értesítések gombokkal (például „Open Pine Update”), egyenként vagy <b>Clear all</b>-lal törölhetők.</li>
+        <li><b>Ne zavarjanak</b>: nem ugranak fel értesítések, csak csendben gyűlnek itt.</li>
+        <li>Alatta naptár, a mai nap kiemelve.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Hogyan épülne be</h2>
+      <ul>
+        <li>Saját Pine app (Python + GTK 4, mint a Settings), a tálca jelenlegi Wi-Fi, hang, akku és értesítés ikonjainak helyén.</li>
+        <li>A Settings meglévő kódját használja (hálózat, Bluetooth, hang, fényerő, téma), és a Pine színeket és animációkat követi.</li>
+        <li>Az értesítéseket továbbra is az XFCE értesítő szolgáltatás kezeli, az előzményeket innen olvassa.</li>
+        <li>Az éjszakai fény új funkció lenne: este melegebb színek, időzítés a Settingsben.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), qs = $('#qs'), nc = $('#nc'), pages = $('#qs-pages');
+const state = { wifi: true, bt: false, plane: false, dark: true, night: false, dnd: false, vol: 45, muted: false, bright: 80,
+  laptop: true, net: 'Otthon-5G', out: 'Speakers', btDev: null };
+
+const NETS = [['Otthon-5G', 4, true], ['Otthon-2.4G', 3, true], ['Kovacs_WiFi', 2, true], ['Cafe Free', 2, false], ['DIRECT-HP-Printer', 1, true]];
+const BTS = [['Galaxy Buds', 'i-head', 'Headphones'], ['MX Master 3', 'i-mouse', 'Mouse'], ['Anna telefonja', 'i-phone', 'Phone']];
+const OUTS = [['Speakers', 'i-speaker', 'Built-in audio'], ['HDMI monitor', 'i-monitor', 'LG 27"'], ['Galaxy Buds', 'i-head', 'Bluetooth']];
+let notes = [
+  { app: 'Pine Update', color: '#1f9d6b', icon: 'i-update', title: '3 updates are ready', body: 'Firefox, LibreOffice and 1 more. Install them when it suits you.', action: 'Open Pine Update' },
+  { app: 'App Store', color: '#e55b4d', icon: 'i-store', title: 'Spotify is installed', body: 'You can find it in the start menu.', action: 'Open' },
+  { app: 'Screenshot', color: '#3b82c4', icon: 'i-shot', title: 'Screenshot copied', body: 'Paste it anywhere with Ctrl+V.', action: null },
+];
+
+function render() {
+  screen.classList.toggle('light', !state.dark);
+  screen.classList.toggle('dnd-on', state.dnd);
+  screen.classList.toggle('laptop-off', !state.laptop);
+  const wifiOn = state.wifi && !state.plane, btOn = state.bt && !state.plane;
+  setTile('wifi', wifiOn); setTile('bt', btOn); setTile('plane', state.plane); setTile('dark', state.dark); setTile('night', state.night); setTile('dnd', state.dnd);
+  $('#wifi-name').textContent = wifiOn ? state.net : (state.plane ? 'Airplane mode' : 'Off');
+  $('#bt-name').textContent = btOn ? (state.btDev || 'On') : 'Off';
+  $('#night-sub').textContent = state.night ? 'On until 07:00' : 'Off until 20:00';
+  $('#sw-wifi').classList.toggle('on', wifiOn); $('#sw-bt').classList.toggle('on', btOn); $('#sw-dnd').classList.toggle('on', state.dnd);
+  $('#tray-wifi').setAttribute('href', wifiOn ? '#i-wifi' : '#i-wifi-off');
+  const vi = state.muted || state.vol == 0 ? '#i-mute' : state.vol < 50 ? '#i-vol-low' : '#i-vol';
+  $('#tray-vol').setAttribute('href', vi); $('#vol-ico').setAttribute('href', vi);
+  $('#tray-bat').style.display = state.laptop ? '' : 'none';
+  $('#row-bright').style.display = state.laptop ? '' : 'none';
+  $('#bright-v').textContent = state.bright + '%';
+  $('#dim').style.opacity = state.laptop ? (100 - state.bright) / 160 : 0;
+  $('#warm').style.opacity = state.night ? .28 : 0;
+  lists(); renderNotes();
+}
+function setTile(id, on) { $('#t-' + id).classList.toggle('on', on); }
+const isDisabled = id => state.plane && (id === 'wifi' || id === 'bt');
+
+function lists() {
+  const wifiOn = state.wifi && !state.plane;
+  $('#wifi-list').innerHTML = wifiOn ? NETS.map(([n, s, lock]) =>
+    `<div class="item ${n === state.net ? 'sel' : ''}" data-net="${n}"><svg><use href="#i-wifi"/></svg><span class="nm">${n}<small>${n === state.net ? 'Connected, secured' : (lock ? 'Secured' : 'Open')}${'' }</small></span>${n === state.net ? '<span class="act">Disconnect</span>' : '<span class="act">Connect</span>'}</div>`).join('')
+    : `<div class="empty" style="display:block">${state.plane ? 'Airplane mode is on' : 'Wi-Fi is off'}</div>`;
+  const btOn = state.bt && !state.plane;
+  $('#bt-list').innerHTML = btOn ? BTS.map(([n, ic, kind]) =>
+    `<div class="item ${n === state.btDev ? 'sel' : ''}" data-bt="${n}"><svg><use href="#${ic}"/></svg><span class="nm">${n}<small>${n === state.btDev ? 'Connected · ' + kind : 'Paired · ' + kind}</small></span><span class="act">${n === state.btDev ? 'Disconnect' : 'Connect'}</span></div>`).join('')
+    + '<div class="item" style="color:var(--accent);font-weight:600;font-size:13px">+ Add a device…</div>'
+    : `<div class="empty" style="display:block">${state.plane ? 'Airplane mode is on' : 'Bluetooth is off'}</div>`;
+  $('#sound-list').innerHTML = OUTS.filter(o => o[0] !== 'Galaxy Buds' || state.btDev === 'Galaxy Buds').map(([n, ic, sub]) =>
+    `<div class="item ${n === state.out ? 'sel' : ''}" data-out="${n}"><svg><use href="#${ic}"/></svg><span class="nm">${n}<small>${sub}</small></span>${n === state.out ? '<span class="act">✓</span>' : ''}</div>`).join('');
+}
+function renderNotes() {
+  $('#notes').innerHTML = notes.map((n, i) => `<div class="note" data-i="${i}"><div class="src"><i style="background:${n.color};color:#fff"><svg><use href="#${n.icon}"/></svg></i>${n.app} · now<button class="x" data-close="${i}" title="Dismiss">×</button></div><b>${n.title}</b><p>${n.body}</p>${n.action ? `<button class="na" data-act="${i}">${n.action}</button>` : ''}</div>`).join('');
+  $('#empty').style.display = notes.length ? 'none' : 'block';
+  $('#clear-all').style.visibility = notes.length ? 'visible' : 'hidden';
+  const badge = $('#badge'), n = notes.length > 9 ? '9+' : String(notes.length);
+  if (badge.textContent !== n && notes.length) { badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
+  badge.textContent = n; badge.style.display = notes.length ? '' : 'none';
+}
+
+// open / close
+function openFly(el, btn) { const was = el.classList.contains('open'); closeAll(); if (!was) { el.classList.add('open'); btn.classList.add('active'); } }
+function closeAll() { [qs, nc].forEach(f => f.classList.remove('open')); $('#qs-btn').classList.remove('active'); $('#nc-btn').classList.remove('active');
+  $('#power-menu').classList.remove('open'); setTimeout(() => back(), 250); }
+function back() { pages.classList.remove('in-sub'); document.querySelectorAll('.qs-page.sub').forEach(p => p.classList.remove('show')); }
+$('#qs-btn').onclick = e => { e.stopPropagation(); openFly(qs, $('#qs-btn')); };
+$('#nc-btn').onclick = e => { e.stopPropagation(); openFly(nc, $('#nc-btn')); };
+screen.addEventListener('click', e => { if (!e.target.closest('.flyout') && !e.target.closest('.tb-btn')) closeAll(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAll();
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key.toLowerCase() === 'a') openFly(qs, $('#qs-btn'));
+  if (e.key.toLowerCase() === 'n') openFly(nc, $('#nc-btn'));
+});
+
+// toggles and sub pages
+qs.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]'), sub = e.target.closest('[data-sub]');
+  if (t && !isDisabled(t.dataset.toggle)) { state[t.dataset.toggle] = !state[t.dataset.toggle]; render(); }
+  if (sub) { if (sub.dataset.sub !== 'sound' && isDisabled(sub.dataset.sub)) return;
+    pages.classList.add('in-sub'); $('#sub-' + sub.dataset.sub).classList.add('show'); }
+  if (e.target.closest('[data-back]')) back();
+  const net = e.target.closest('[data-net]'); if (net) { state.net = net.dataset.net === state.net ? '' : net.dataset.net; if (!state.net) state.net = 'Not connected'; render(); }
+  const bt = e.target.closest('[data-bt]'); if (bt) { state.btDev = bt.dataset.bt === state.btDev ? null : bt.dataset.bt; if (state.btDev === 'Galaxy Buds') state.out = 'Galaxy Buds'; else if (state.out === 'Galaxy Buds') state.out = 'Speakers'; render(); }
+  const out = e.target.closest('[data-out]'); if (out) { state.out = out.dataset.out; render(); }
+  if (e.target.closest('#power-btn')) $('#power-menu').classList.toggle('open');
+  const pw = e.target.closest('[data-power]'); if (pw) { closeAll(); toast('Power', pw.dataset.power + ' (just a preview)'); }
+  if (e.target.closest('#open-settings')) { closeAll(); toast('Settings', 'Opens Pine Settings'); }
+});
+nc.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]'); if (t) { state.dnd = !state.dnd; render(); }
+  const x = e.target.closest('[data-close]'); if (x) dismiss(+x.dataset.close);
+  const a = e.target.closest('[data-act]'); if (a) { const n = notes[+a.dataset.act]; dismiss(+a.dataset.act); closeAll(); toast(n.app, n.action + '…'); }
+  if (e.target.closest('#clear-all')) { document.querySelectorAll('.note').forEach(n => n.classList.add('gone')); setTimeout(() => { notes = []; render(); }, 200); }
+});
+function dismiss(i) { const el = document.querySelector(`.note[data-i="${i}"]`); el.classList.add('gone'); setTimeout(() => { notes.splice(i, 1); render(); }, 200); }
+$('#vol').oninput = e => { state.vol = +e.target.value; state.muted = false; render(); };
+$('#mute').onclick = () => { state.muted = !state.muted; render(); };
+$('#bright').oninput = e => { state.bright = +e.target.value; render(); };
+
+let tt;
+function toast(t, b) { $('#toast-t').textContent = t; $('#toast-b').textContent = b; $('#toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('show'), 2600); }
+$('#send-note').onclick = () => {
+  const n = { app: 'Files', color: '#e8b84a', icon: 'i-shot', title: 'USB drive connected', body: '"SanDisk 32 GB" is ready to use.', action: 'Open in Files' };
+  notes.unshift(n); render();
+  if (!state.dnd && !nc.classList.contains('open')) toast(n.title, n.body);
+};
+
+// controls
+function seg(id, fn) { document.querySelectorAll(id + ' button').forEach(b => b.onclick = () => {
+  document.querySelectorAll(id + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); }); }
+seg('#seg-dev', v => { state.laptop = v === 'laptop'; render(); });
+seg('#seg-anim', v => screen.classList.toggle('no-anim', v === 'off'));
+
+// calendar (November 2026 starts on a Sunday; week starts on Monday)
+(function () {
+  const cal = $('#cal'); let h = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span class="dow">${d}</span>`).join('');
+  for (let d = 26; d <= 31; d++) h += `<span class="out">${d}</span>`;
+  for (let d = 1; d <= 30; d++) h += `<span class="${d === 19 ? 'today' : ''}">${d}</span>`;
+  for (let d = 1; d <= 6; d++) h += `<span class="out">${d}</span>`;
+  cal.innerHTML = h;
+})();
+render();
+</script>
+</body>
+</html>

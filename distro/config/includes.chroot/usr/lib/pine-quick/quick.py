@@ -1,0 +1,1051 @@
+#!/usr/bin/python3
+"""Pine Quick Settings and notification center (GTK 3: these pop-ups must be placed above the
+taskbar, which GTK 4 can't do on X11).
+
+    pine-quick qs                 open / close Quick Settings (taskbar status icons, Win+A)
+    pine-quick nc                 open / close the notification center (taskbar clock, Win+N)
+    pine-quick volume up|down|mute   volume keys (with an on-screen level)
+    pine-quick --daemon           start in the background (session autostart)
+
+The background part keeps the two taskbar buttons up to date: it draws them as small pictures
+($XDG_RUNTIME_DIR/pine-quick/*.svg) that the taskbar's "genmon" plugins show (pine-tray), and
+asks the taskbar to reload them when something changes (network, volume, battery, a new
+notification, the minute).
+"""
+import datetime
+import html
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("Pango", "1.0")
+gi.require_version("PangoCairo", "1.0")
+from gi.repository import GLib  # noqa: E402
+# Window class "Pine-quick" (picom lets these pop-ups rise from the taskbar). GTK picks the
+# class when it is imported, so the name has to be set before that.
+GLib.set_prgname("pine-quick")
+from gi.repository import Gdk, Gio, Gtk, Pango, PangoCairo  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import system as S  # noqa: E402
+
+APP_ID = "org.pineos.Quick"
+RUNDIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/pine-quick-{os.getuid()}", "pine-quick")
+ICON_DIRS = ["/usr/share/icons/Papirus/16x16/symbolic", "/usr/share/icons/Adwaita/symbolic",
+             "/usr/share/icons/Adwaita/scalable"]
+BADGE_GREEN = "#1fae62"
+
+
+def bg(func, done=None):
+    """Run func in a thread; done(result) on the main thread."""
+    def work():
+        try:
+            res = func()
+        except Exception as ex:  # keep the pop-ups alive whatever a tool does
+            print("pine-quick:", ex, file=sys.stderr)
+            res = None
+        if done:
+            GLib.idle_add(lambda: (done(res), False)[1])
+    threading.Thread(target=work, daemon=True).start()
+
+
+def debounce(owner, key, ms, func):
+    """Call func once, ms after the last request with this key."""
+    timers = owner.__dict__.setdefault("_debounce", {})
+    if timers.get(key):
+        GLib.source_remove(timers[key])
+
+    def fire():
+        timers[key] = 0
+        func()
+        return False
+    timers[key] = GLib.timeout_add(ms, fire)
+
+
+# ================================================================ taskbar pictures
+_icon_cache = {}
+
+
+def find_icon(*names):
+    for name in names:
+        if name in _icon_cache:
+            if _icon_cache[name]:
+                return _icon_cache[name]
+            continue
+        path = None
+        for d in ICON_DIRS:
+            for root, _, files in os.walk(d):
+                if name + ".svg" in files:
+                    path = os.path.join(root, name + ".svg")
+                    break
+            if path:
+                break
+        _icon_cache[name] = path
+        if path:
+            return path
+    return None
+
+
+def icon_svg(path, color, x, y, size=16):
+    """An icon file as a nested <svg>, recolored (symbolic icons are dark grey)."""
+    try:
+        data = open(path).read()
+    except (OSError, TypeError):
+        return ""
+    root = re.search(r"<svg\b[^>]*>", data)
+    body = re.search(r"<svg\b[^>]*>(.*)</svg>", data, re.S)
+    if not root or not body:
+        return ""
+    vb = re.search(r'viewBox="([^"]+)"', root.group(0))
+    vb = vb.group(1) if vb else "0 0 16 16"
+    # Papirus: ".ColorScheme-Text { color:#dfdfdf; }" (+ fill:currentColor); Adwaita: plain dark grey
+    inner = re.sub(r"(\.ColorScheme-Text\s*\{\s*color:\s*)#[0-9a-f]{3,6}", r"\g<1>" + color, body.group(1), flags=re.I)
+    inner = re.sub(r"#(444444|444|2e3436|bebebe|dfdfdf)\b", color, inner, flags=re.I)
+    return f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="{vb}" color="{color}" fill="{color}">{inner}</svg>'
+
+
+def text_width(text, px, bold=False):
+    ctx = PangoCairo.FontMap.get_default().create_context()
+    lay = Pango.Layout.new(ctx)
+    d = Pango.FontDescription.from_string("Inter")
+    d.set_absolute_size(px * Pango.SCALE)
+    if bold:
+        d.set_weight(Pango.Weight.BOLD)
+    lay.set_font_description(d)
+    lay.set_text(text, -1)
+    return lay.get_pixel_size()[0]
+
+
+def tray_colors():
+    mode, accent, _ = S.look()
+    dark = mode != "light"
+    return {"icon": "#c9d3ce" if dark else "#2f3d37", "time": "#f2f4f3" if dark else "#14201b",
+            "date": "#c9d3ce" if dark else "#2f3d37", "ring": "#0b1215" if dark else "#f3f5f4"}
+
+
+def network_icon(net):
+    if net["airplane"]:
+        return find_icon("airplane-mode-symbolic", "network-offline-symbolic")
+    if net["type"] == "ethernet":
+        return find_icon("network-wired-symbolic")
+    if net["type"] == "wifi":
+        s = net["signal"]
+        level = "excellent" if s >= 75 else "good" if s >= 50 else "ok" if s >= 25 else "weak"
+        return find_icon(f"network-wireless-signal-{level}-symbolic", "network-wireless-symbolic")
+    if net["wifi_dev"] and net["wifi_on"]:
+        return find_icon("network-wireless-offline-symbolic", "network-wireless-disconnected-symbolic",
+                         "network-offline-symbolic")
+    return find_icon("network-offline-symbolic", "network-wired-disconnected-symbolic")
+
+
+def volume_icon(vol, muted):
+    if muted or vol == 0:
+        return find_icon("audio-volume-muted-symbolic")
+    return find_icon("audio-volume-low-symbolic" if vol < 34 else "audio-volume-medium-symbolic" if vol < 67
+                     else "audio-volume-high-symbolic")
+
+
+def battery_icon(bat):
+    pct, state = bat
+    lvl = min(100, int(round(pct / 10.0)) * 10)
+    if state == "full":
+        return find_icon("battery-full-charged-symbolic", "battery-level-100-charged-symbolic", "battery-full-symbolic")
+    if state == "charging":
+        return find_icon(f"battery-level-{lvl}-charging-symbolic", "battery-good-charging-symbolic")
+    return find_icon(f"battery-level-{lvl}-symbolic", "battery-good-symbolic" if pct > 30 else "battery-low-symbolic")
+
+
+def write_tray(name, svg, xml):
+    os.makedirs(RUNDIR, exist_ok=True)
+    for fname, text in ((name + ".svg", svg), (name + ".xml", xml)):
+        tmp = os.path.join(RUNDIR, fname + ".tmp")
+        with open(tmp, "w") as f:
+            f.write(text)
+        os.replace(tmp, os.path.join(RUNDIR, fname))
+
+
+def render_status():
+    """Network, volume and battery icons in one picture (one button on the taskbar)."""
+    col = tray_colors()["icon"]
+    net = S.network()
+    vol, muted = S.volume()
+    bat = S.battery()
+    icons = [network_icon(net), volume_icon(vol, muted)] + ([battery_icon(bat)] if bat else [])
+    icons = [i for i in icons if i]
+    w = len(icons) * 16 + (len(icons) - 1) * 10
+    parts = [icon_svg(p, col, i * 26, 0) for i, p in enumerate(icons)]
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="16" viewBox="0 0 {w} 16">{"".join(parts)}</svg>'
+    tip = [("Airplane mode" if net["airplane"] else f"Wi-Fi: {net['name']}" if net["type"] == "wifi"
+            else "Ethernet" if net["type"] == "ethernet" else "Not connected"),
+           f"Volume: {'muted' if muted else str(vol) + '%'}"]
+    if bat:
+        tip.append(f"Battery: {S.battery_text()}")
+    xml = (f"<img>{os.path.join(RUNDIR, 'status.svg')}</img><click>pine-quick qs</click>"
+           f"<tool>{html.escape(chr(10).join(tip))}</tool>")
+    write_tray("status", svg, xml)
+
+
+def render_clock():
+    """Time over date; the date is centered, the time ends where the date ends; a small green
+    dot with the number of unread notifications in the top right corner."""
+    c = tray_colors()
+    now = datetime.datetime.now()
+    t, d = now.strftime("%H:%M"), now.strftime("%Y. %m. %d.")
+    pad = 18
+    inner = max(text_width(d, 12), text_width(t, 13))
+    w, h = inner + 2 * pad, 40
+    right = w - pad
+    parts = [f'<text x="{right}" y="17" text-anchor="end" font-family="Inter" font-size="13" fill="{c["time"]}">{t}</text>',
+             f'<text x="{right}" y="33" text-anchor="end" font-family="Inter" font-size="12" fill="{c["date"]}">{d}</text>']
+    n = 0 if S.dnd() else S.unread_count()
+    if n:
+        label = "9+" if n > 9 else str(n)
+        bw = 16 if len(label) == 1 else 22
+        x = w - bw - 1
+        parts.append(f'<rect x="{x}" y="1" width="{bw}" height="16" rx="8" fill="{BADGE_GREEN}" stroke="{c["ring"]}" stroke-width="2"/>'
+                     f'<text x="{x + bw / 2}" y="12.5" text-anchor="middle" font-family="Inter" font-weight="700" '
+                     f'font-size="10" fill="#ffffff">{label}</text>')
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{"".join(parts)}</svg>'
+    tip = now.strftime("%A, %d %B %Y") + (f"\n{n} new notification{'s' if n > 1 else ''}" if n else "")
+    xml = f"<img>{os.path.join(RUNDIR, 'clock.svg')}</img><click>pine-quick nc</click><tool>{html.escape(tip)}</tool>"
+    write_tray("clock", svg, xml)
+
+
+def panel_plugins():
+    """{"status": "genmon-6", "clock": "genmon-9"}: the taskbar plugins that show our pictures
+    (their settings: ~/.config/xfce4/panel/genmon-N.rc, defaults in /etc/xdg/xfce4/panel)."""
+    found = {}
+    cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    for d in ("/etc/xdg/xfce4/panel", os.path.join(cfg, "xfce4", "panel")):   # the user's own wins
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for fn in names:
+            m = re.match(r"(genmon-\d+)\.rc$", fn)
+            if not m:
+                continue
+            try:
+                text = open(os.path.join(d, fn)).read()
+            except OSError:
+                continue
+            c = re.search(r"^Command=\S*pine-tray (\w+)", text, re.M)
+            if c:
+                found[c.group(1)] = m.group(1)
+    return found
+
+
+# ================================================================ pop-up look
+def css():
+    mode, accent, _ = S.look()
+    p = S.theme.colors(mode, accent)
+    dark = mode != "light"
+    tile = "rgba(255,255,255,0.07)" if dark else "rgba(0,0,0,0.05)"
+    tile_h = "rgba(255,255,255,0.11)" if dark else "rgba(0,0,0,0.09)"
+    return f"""
+#pine-quick {{ background-color: {p['raised']}; color: {p['fg']}; border: 1px solid {p['line']}; }}
+#pine-quick label {{ color: {p['fg']}; }}
+#pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
+#pine-quick .tile-title {{ color: {p['fg2']}; font-size: 0.92em; }}
+#pine-quick .tilebtn {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 8px; }}
+#pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 44px; padding: 0;
+  color: {p['fg']}; border-radius: 8px; }}
+#pine-quick .tilebtn button.left {{ border-radius: 8px 0 0 8px; }}
+#pine-quick .tilebtn button.more {{ border-radius: 0 8px 8px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
+#pine-quick .tilebtn button:hover {{ background-color: {tile_h}; }}
+#pine-quick .tile.on .tilebtn {{ background-color: {accent}; border-color: transparent; }}
+#pine-quick .tile.on .tilebtn button {{ color: {p['on_accent']}; }}
+#pine-quick .tile.on .tilebtn button.more {{ border-left-color: rgba(0,0,0,0.15); }}
+#pine-quick .tile.on .tilebtn button:hover {{ background-color: rgba(255,255,255,0.14); }}
+#pine-quick button.flat, #pine-quick button.icon {{ background: none; border: none; box-shadow: none; border-radius: 8px;
+  color: {p['fg']}; min-height: 34px; min-width: 34px; padding: 0 6px; }}
+#pine-quick button.flat:hover, #pine-quick button.icon:hover {{ background-color: {tile}; }}
+#pine-quick button.link {{ color: {p['link']}; }}
+#pine-quick .foot {{ background-color: {p['bg']}; border-top: 1px solid {p['line']}; }}
+#pine-quick .heading {{ font-weight: bold; font-size: 1.05em; }}
+#pine-quick list, #pine-quick list row {{ background: none; }}
+#pine-quick list row {{ border-radius: 8px; padding: 8px 10px; }}
+#pine-quick list row:hover {{ background-color: {tile}; }}
+#pine-quick list row.sel {{ background-color: {p['accent_soft']}; }}
+#pine-quick .act {{ color: {p['link']}; font-weight: 600; font-size: 0.88em; }}
+#pine-quick .note {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 10px; padding: 10px 12px; }}
+#pine-quick .note-summary {{ font-weight: bold; }}
+#pine-quick .note-body {{ color: {p['fg2']}; font-size: 0.92em; }}
+#pine-quick .sep {{ border-top: 1px solid {p['line']}; }}
+#pine-quick calendar {{ background: none; border: none; color: {p['fg']}; padding: 2px; }}
+#pine-quick calendar:selected {{ background-color: {accent}; color: {p['on_accent']}; border-radius: 99px; }}
+#pine-quick calendar.header {{ background: none; border: none; }}
+#pine-quick calendar.button {{ color: {p['muted']}; }}
+#pine-quick calendar:indeterminate {{ color: alpha({p['fg']}, 0.35); }}
+#pine-quick scale highlight {{ background-color: {accent}; }}
+#pine-quick entry {{ min-height: 36px; border-radius: 8px; }}
+#pine-quick .menu-item {{ padding: 6px 10px; }}
+"""
+
+
+def icon(name, size=18):
+    img = Gtk.Image.new_from_icon_name(name, Gtk.IconSize.BUTTON)
+    img.set_pixel_size(size)
+    return img
+
+
+def label(text, cls=None, xalign=0, wrap=False, ellipsize=False):
+    lb = Gtk.Label(label=text, xalign=xalign)
+    if cls:
+        lb.get_style_context().add_class(cls)
+    if wrap:
+        lb.set_line_wrap(True)
+        lb.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+    if ellipsize:
+        lb.set_ellipsize(Pango.EllipsizeMode.END)
+    return lb
+
+
+def styled(widget, *classes):
+    for cl in classes:
+        widget.get_style_context().add_class(cl)
+    return widget
+
+
+def flat_button(child, on_click, *classes):
+    b = Gtk.Button()
+    b.add(child if not isinstance(child, str) else Gtk.Label(label=child))
+    styled(b, "flat", *classes)
+    b.connect("clicked", lambda *_: on_click())
+    return b
+
+
+class Popup(Gtk.Window):
+    """A borderless window above the right end of the taskbar; closes when it loses focus."""
+
+    def __init__(self, app, width):
+        super().__init__(application=app)
+        self.app = app
+        self.set_name("pine-quick")      # window class "Pine-quick" comes from the program name
+        self.set_title("Pine Quick Settings")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_keep_above(True)
+        self.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+        self.set_default_size(width, -1)
+        self.set_size_request(width, -1)
+        self.hidden_at = 0.0
+        self.connect("focus-out-event", self.on_focus_out)
+        self.connect("key-press-event", self.on_key)
+        self.connect("delete-event", lambda *_: (self.close_popup(), True)[1])
+
+    def place(self):
+        disp = Gdk.Display.get_default()
+        mon = disp.get_primary_monitor() or disp.get_monitor(0)
+        wa = mon.get_workarea()
+        _, nat = self.get_preferred_size()
+        w = max(nat.width, self.get_size_request()[0])
+        self.move(wa.x + wa.width - w - 10, wa.y + wa.height - nat.height - 10)
+
+    def open_popup(self):
+        self.refresh()
+        self.place()
+        self.show()
+        self.present_with_time(Gtk.get_current_event_time() or GLib.get_monotonic_time() // 1000)
+        GLib.idle_add(lambda: (self.place(), False)[1])
+
+    def close_popup(self):
+        if self.get_visible():
+            self.hide()
+            self.hidden_at = time.monotonic()
+
+    def toggle(self):
+        if self.get_visible():
+            self.close_popup()
+        elif time.monotonic() - self.hidden_at > 0.4:   # the click that took the focus away closed it
+            self.open_popup()
+
+    def on_focus_out(self, *_):
+        GLib.timeout_add(120, lambda: (not self.is_active() and self.close_popup(), False)[1])
+        return False
+
+    def on_key(self, _w, ev):
+        if ev.keyval == Gdk.KEY_Escape:
+            self.on_escape()
+            return True
+        return False
+
+    def on_escape(self):
+        self.close_popup()
+
+    def refresh(self):
+        pass
+
+
+# ================================================================ Quick Settings
+class Tile(Gtk.Box):
+    def __init__(self, icon_name, title, on_toggle, on_more=None):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        styled(self, "tile")
+        self.btns = styled(Gtk.Box(), "tilebtn")
+        self.main = Gtk.Button()
+        self.main.add(icon(icon_name, 20))
+        self.main.set_hexpand(True)
+        self.main.connect("clicked", lambda *_: on_toggle())
+        self.btns.pack_start(self.main, True, True, 0)
+        if on_more:
+            styled(self.main, "left")
+            self.more = Gtk.Button()
+            self.more.add(icon("pan-end-symbolic", 14))
+            styled(self.more, "more")
+            self.more.connect("clicked", lambda *_: on_more())
+            self.btns.pack_start(self.more, False, False, 0)
+        self.title = label(title, "tile-title", xalign=0.5, ellipsize=True)
+        self.sub = label("", "tile-sub", xalign=0.5, ellipsize=True)
+        for wdg in (self.btns, self.title, self.sub):
+            self.pack_start(wdg, False, False, 0)
+
+    def set(self, on, sub="", sensitive=True):
+        ctx = self.get_style_context()
+        (ctx.add_class if on else ctx.remove_class)("on")
+        self.sub.set_text(sub)
+        self.sub.set_visible(bool(sub))
+        self.set_sensitive(sensitive)
+
+
+class QuickSettings(Popup):
+    def __init__(self, app):
+        super().__init__(app, 372)
+        self.state = {}
+        self.busy = False
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(outer)
+        self.stack = Gtk.Stack(homogeneous=True, transition_duration=220)
+        outer.pack_start(self.stack, True, True, 0)
+
+        # ---- main page: tiles and sliders
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin=18)
+        grid = Gtk.Grid(column_spacing=10, row_spacing=14, column_homogeneous=True)
+        self.t_wifi = Tile("network-wireless-symbolic", "Wi-Fi", self.toggle_wifi, lambda: self.go("wifi"))
+        self.t_bt = Tile("bluetooth-active-symbolic", "Bluetooth", self.toggle_bt, lambda: self.go("bt"))
+        self.t_air = Tile("airplane-mode-symbolic", "Airplane mode", self.toggle_airplane)
+        self.t_dark = Tile("weather-clear-night-symbolic", "Dark mode", self.toggle_dark)
+        self.t_night = Tile("night-light-symbolic", "Night light", self.toggle_night)
+        self.t_dnd = Tile("notifications-disabled-symbolic", "Do not disturb", self.toggle_dnd)
+        for i, t in enumerate((self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd)):
+            grid.attach(t, i % 3, i // 3, 1, 1)
+        main.pack_start(grid, False, False, 0)
+
+        sliders = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.bright_row, self.bright = self.slider_row("display-brightness-symbolic", self.on_bright)
+        self.vol_row, self.vol = self.slider_row("audio-volume-high-symbolic", self.on_vol, mute=True,
+                                                 more=lambda: self.go("sound"))
+        sliders.pack_start(self.bright_row, False, False, 0)
+        sliders.pack_start(self.vol_row, False, False, 0)
+        main.pack_start(sliders, False, False, 0)
+        self.stack.add_named(main, "main")
+
+        # ---- sub pages
+        self.wifi_page, self.wifi_list, self.wifi_switch, self.wifi_msg = self.sub_page(
+            "Wi-Fi", lambda on: bg(lambda: S.set_wifi(on), lambda _r: self.after_change(lambda: self.go("wifi"))),
+            "Network settings", "network")
+        self.bt_page, self.bt_list, self.bt_switch, self.bt_msg = self.sub_page(
+            "Bluetooth", lambda on: bg(lambda: S.set_bt(on), lambda _r: self.after_change(lambda: self.go("bt"))),
+            "Bluetooth settings", "devices")
+        self.sound_page, self.sound_list, _, self.sound_msg = self.sub_page("Sound output", None, "Sound settings", "sound")
+        self.stack.add_named(self.wifi_page, "wifi")
+        self.stack.add_named(self.bt_page, "bt")
+        self.stack.add_named(self.sound_page, "sound")
+        self.stack.add_named(self.password_page(), "password")
+
+        # ---- footer: battery, settings, power
+        foot = Gtk.Box(spacing=4, margin_start=12, margin_end=10, margin_top=8, margin_bottom=8)
+        footwrap = styled(Gtk.Box(), "foot")
+        footwrap.pack_start(foot, True, True, 0)
+        self.bat_box = Gtk.Box(spacing=8)
+        self.bat_icon = icon("battery-good-symbolic", 20)
+        self.bat_label = label("")
+        self.bat_box.pack_start(self.bat_icon, False, False, 0)
+        self.bat_box.pack_start(self.bat_label, False, False, 0)
+        foot.pack_start(self.bat_box, False, False, 4)
+        foot.pack_end(self.power_button(), False, False, 0)
+        settings = flat_button(icon("emblem-system-symbolic", 18), self.open_settings, "icon")
+        settings.set_tooltip_text("All settings")
+        foot.pack_end(settings, False, False, 0)
+        outer.pack_start(footwrap, False, False, 0)
+        outer.show_all()
+
+    # ---- building blocks
+    def slider_row(self, icon_name, on_change, mute=False, more=None):
+        row = Gtk.Box(spacing=8)
+        ib = flat_button(icon(icon_name, 18), self.on_mute if mute else (lambda: None), "icon")
+        if mute:
+            self.vol_icon = ib.get_child()
+            ib.set_tooltip_text("Mute")
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        scale.set_draw_value(False)
+        scale.set_hexpand(True)
+        scale.connect("value-changed", lambda s: None if self.busy else debounce(self, icon_name, 120, lambda: on_change(s.get_value())))
+        row.pack_start(ib, False, False, 0)
+        row.pack_start(scale, True, True, 0)
+        if more:
+            mb = flat_button(icon("pan-end-symbolic", 14), more, "icon")
+            mb.set_tooltip_text("Choose where sound plays")
+            row.pack_start(mb, False, False, 0)
+        return row, scale
+
+    def sub_page(self, title, on_switch, settings_label, settings_page):
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=14)
+        head = Gtk.Box(spacing=6)
+        head.pack_start(flat_button(icon("go-previous-symbolic", 16), lambda: self.go("main"), "icon"), False, False, 0)
+        head.pack_start(label(title, "heading"), False, False, 4)
+        switch = None
+        if on_switch:
+            switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+            switch.connect("notify::active", lambda s, _p: None if self.busy else on_switch(s.get_active()))
+            head.pack_end(switch, False, False, 4)
+        page.pack_start(head, False, False, 0)
+        msg = label("", "muted", wrap=True)
+        msg.set_no_show_all(True)
+        page.pack_start(msg, False, False, 0)
+        sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        lst = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        lst.connect("row-activated", lambda _l, r: getattr(r, "action", lambda: None)())
+        sc.add(lst)
+        page.pack_start(sc, True, True, 0)
+        link = flat_button(settings_label + "…", lambda: self.open_settings(settings_page), "link")
+        link.set_halign(Gtk.Align.START)
+        page.pack_start(link, False, False, 0)
+        return page, lst, switch, msg
+
+    def password_page(self):
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=18)
+        head = Gtk.Box(spacing=6)
+        head.pack_start(flat_button(icon("go-previous-symbolic", 16), lambda: self.go("wifi"), "icon"), False, False, 0)
+        self.pw_title = label("", "heading", ellipsize=True)
+        head.pack_start(self.pw_title, True, True, 4)
+        page.pack_start(head, False, False, 0)
+        page.pack_start(label("Enter the network password (security key).", "muted", wrap=True), False, False, 0)
+        self.pw_entry = Gtk.Entry(visibility=False, placeholder_text="Password", input_purpose=Gtk.InputPurpose.PASSWORD)
+        self.pw_entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, "view-reveal-symbolic")
+        self.pw_entry.connect("icon-press", lambda e, *_: e.set_visibility(not e.get_visibility()))
+        self.pw_entry.connect("activate", lambda *_: self.pw_connect())
+        page.pack_start(self.pw_entry, False, False, 0)
+        btn = Gtk.Button(label="Connect")
+        styled(btn, "suggested-action")
+        btn.connect("clicked", lambda *_: self.pw_connect())
+        btn.set_halign(Gtk.Align.END)
+        page.pack_start(btn, False, False, 0)
+        return page
+
+    def power_button(self):
+        btn = flat_button(icon("system-shutdown-symbolic", 18), lambda: self.power_pop.popup(), "icon")
+        btn.set_tooltip_text("Power")
+        self.power_pop = Gtk.Popover(relative_to=btn, position=Gtk.PositionType.TOP)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin=6)
+        for ic, text, act in (("system-lock-screen-symbolic", "Lock", "lock"), ("weather-clear-night-symbolic", "Sleep", "sleep"),
+                              ("system-reboot-symbolic", "Restart", "restart"), ("system-shutdown-symbolic", "Shut down", "shutdown")):
+            row = Gtk.Box(spacing=10)
+            row.pack_start(icon(ic, 16), False, False, 0)
+            row.pack_start(Gtk.Label(label=text, xalign=0), True, True, 0)
+            b = flat_button(row, lambda a=act: (self.power_pop.popdown(), self.close_popup(), S.power(a)), "menu-item")
+            box.pack_start(b, False, False, 0)
+        box.show_all()
+        self.power_pop.add(box)
+        return btn
+
+    # ---- state
+    def refresh(self):
+        self.go("main", animate=False)
+
+        def gather():
+            net = S.network()
+            bt_av = S.bt_available()
+            return {"net": net, "bt_av": bt_av, "bt_on": bt_av and S.bt_powered(),
+                    "bt_name": S.bt_connected_name() if bt_av else None, "vol": S.volume(),
+                    "bright": S.brightness(), "bat": S.battery(), "bat_text": S.battery_text(),
+                    "dark": S.look()[0] != "light", "night": S.night_light(), "dnd": S.dnd()}
+        bg(gather, self.apply_state)
+
+    def apply_state(self, st):
+        if not st:
+            return
+        self.state = st
+        net = st["net"]
+        self.busy = True
+        wifi_on = net["wifi_on"] and not net["airplane"]
+        self.t_wifi.set(wifi_on, (net["name"] if net["type"] == "wifi" else "Not connected") if wifi_on
+                        else ("Airplane mode" if net["airplane"] else "Off"), bool(net["wifi_dev"]))
+        if not net["wifi_dev"]:
+            self.t_wifi.set(False, "No Wi-Fi", False)
+        bt_on = st["bt_on"] and not net["airplane"]
+        self.t_bt.set(bt_on, (st["bt_name"] or "On") if bt_on else ("Off" if st["bt_av"] else "Not available"), st["bt_av"])
+        self.t_air.set(net["airplane"])
+        self.t_dark.set(st["dark"])
+        self.t_night.set(st["night"], "On" if st["night"] else "")
+        self.t_dnd.set(st["dnd"])
+        vol, muted = st["vol"]
+        self.vol.set_value(vol)
+        self.vol_icon.set_from_icon_name("audio-volume-muted-symbolic" if muted or vol == 0 else
+                                         "audio-volume-low-symbolic" if vol < 34 else "audio-volume-medium-symbolic"
+                                         if vol < 67 else "audio-volume-high-symbolic", Gtk.IconSize.BUTTON)
+        self.bright_row.set_visible(st["bright"] is not None)
+        if st["bright"] is not None:
+            self.bright.set_value(st["bright"])
+        self.bat_box.set_visible(bool(st["bat"]))
+        if st["bat"]:
+            self.bat_label.set_text(st["bat_text"])
+            self.bat_icon.set_from_icon_name(os.path.basename(battery_icon(st["bat"]) or "battery-good-symbolic.svg")[:-4],
+                                             Gtk.IconSize.BUTTON)
+        if self.wifi_switch:
+            self.wifi_switch.set_active(wifi_on)
+        if self.bt_switch:
+            self.bt_switch.set_active(bt_on)
+        self.busy = False
+
+    def after_change(self, then=None):
+        """Something was switched: update the pop-up and the taskbar icons."""
+        self.refresh() if not then else (self.refresh(), then())
+        self.app.update_status()
+
+    # ---- actions
+    def toggle_wifi(self):
+        on = not self.t_wifi.get_style_context().has_class("on")
+        bg(lambda: S.set_wifi(on), lambda _r: self.after_change())
+
+    def toggle_bt(self):
+        on = not self.t_bt.get_style_context().has_class("on")
+        bg(lambda: S.set_bt(on), lambda _r: self.after_change())
+
+    def toggle_airplane(self):
+        on = not self.t_air.get_style_context().has_class("on")
+        bg(lambda: S.set_airplane(on), lambda _r: self.after_change())
+
+    def toggle_dark(self):
+        on = not self.t_dark.get_style_context().has_class("on")
+        self.t_dark.set(on)
+        bg(lambda: S.set_dark(on), lambda _r: (self.app.restyle(), self.app.update_all()))
+
+    def toggle_night(self):
+        on = not self.t_night.get_style_context().has_class("on")
+        self.t_night.set(on, "On" if on else "")
+        bg(lambda: S.set_night_light(on))
+
+    def toggle_dnd(self):
+        on = not self.t_dnd.get_style_context().has_class("on")
+        self.t_dnd.set(on)
+        bg(lambda: S.set_dnd(on), lambda _r: self.app.update_clock())
+
+    def on_bright(self, v):
+        bg(lambda: S.set_brightness(v))
+
+    def on_vol(self, v):
+        bg(lambda: S.set_volume(v), lambda _r: (self.refresh_vol_icon(), self.app.update_status()))
+
+    def on_mute(self):
+        bg(S.toggle_mute, lambda _r: (self.refresh_vol_icon(), self.app.update_status()))
+
+    def refresh_vol_icon(self):
+        bg(S.volume, lambda r: r and self.vol_icon.set_from_icon_name(
+            "audio-volume-muted-symbolic" if r[1] or r[0] == 0 else "audio-volume-low-symbolic" if r[0] < 34
+            else "audio-volume-medium-symbolic" if r[0] < 67 else "audio-volume-high-symbolic", Gtk.IconSize.BUTTON))
+
+    def open_settings(self, page=None):
+        self.close_popup()
+        S.spawn(["pine-settings"] + ([page] if page else []))
+
+    # ---- sub pages
+    def go(self, name, animate=True):
+        anim = animate and S.look()[2]
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT if anim else Gtk.StackTransitionType.NONE)
+        self.stack.set_visible_child_name(name)
+        if name == "wifi":
+            self.fill_wifi()
+        elif name == "bt":
+            self.fill_bt()
+        elif name == "sound":
+            self.fill_sound()
+
+    def on_escape(self):
+        if self.stack.get_visible_child_name() != "main":
+            self.go("main")
+        else:
+            self.close_popup()
+
+    @staticmethod
+    def clear(lst):
+        for ch in lst.get_children():
+            lst.remove(ch)
+
+    def list_row(self, lst, icon_name, title, sub="", action_text="", action=None, selected=False):
+        row = Gtk.ListBoxRow()
+        box = Gtk.Box(spacing=12)
+        if icon_name:
+            box.pack_start(icon(icon_name, 18), False, False, 0)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        texts.pack_start(label(title, ellipsize=True), False, False, 0)
+        if sub:
+            texts.pack_start(label(sub, "muted", ellipsize=True), False, False, 0)
+        box.pack_start(texts, True, True, 0)
+        if action_text:
+            box.pack_end(label(action_text, "act"), False, False, 0)
+        row.add(box)
+        row.action = action or (lambda: None)
+        if selected:
+            styled(row, "sel")
+        lst.add(row)
+        row.show_all()
+        return row
+
+    def show_msg(self, msg_label, text):
+        msg_label.set_text(text)
+        msg_label.set_visible(bool(text))
+
+    def fill_wifi(self):
+        self.clear(self.wifi_list)
+        net = self.state.get("net") or {}
+        if net.get("airplane") or not net.get("wifi_on"):
+            self.list_row(self.wifi_list, None, "Airplane mode is on" if net.get("airplane") else "Wi-Fi is off")
+            return
+        self.list_row(self.wifi_list, None, "Looking for networks…")
+
+        def got(nets):
+            self.clear(self.wifi_list)
+            if not nets:
+                self.list_row(self.wifi_list, "network-wireless-offline-symbolic", "No networks found")
+            for ssid, sig, secured, connected, saved in nets or []:
+                level = "excellent" if sig >= 75 else "good" if sig >= 50 else "ok" if sig >= 25 else "weak"
+                sub = ("Connected, " if connected else "Saved, " if saved else "") + ("secured" if secured else "open")
+                self.list_row(self.wifi_list, f"network-wireless-signal-{level}-symbolic", ssid, sub.capitalize(),
+                              "Disconnect" if connected else "Connect",
+                              lambda s=ssid, sc=secured, c=connected, sv=saved: self.wifi_click(s, sc, c, sv), connected)
+        bg(S.wifi_networks, got)
+
+    def wifi_click(self, ssid, secured, connected, saved):
+        dev = (self.state.get("net") or {}).get("wifi_dev")
+        if connected:
+            bg(lambda: S.wifi_disconnect(dev), lambda _r: self.after_change(lambda: self.go("wifi")))
+        elif saved or not secured:
+            self.wifi_connect(ssid, None, saved)
+        else:
+            self.pw_ssid = ssid
+            self.pw_title.set_text(ssid)
+            self.pw_entry.set_text("")
+            self.go("password")
+            self.pw_entry.grab_focus()
+
+    def pw_connect(self):
+        if self.pw_entry.get_text():
+            self.go("wifi", animate=True)
+            self.wifi_connect(self.pw_ssid, self.pw_entry.get_text(), False)
+
+    def wifi_connect(self, ssid, password, saved):
+        self.show_msg(self.wifi_msg, f"Connecting to {ssid}…")
+
+        def done(res):
+            ok, err = res or (False, "")
+            self.show_msg(self.wifi_msg, f"Connected to {ssid}" if ok else "Could not connect." +
+                          (" Is the password right?" if password else ""))
+            GLib.timeout_add_seconds(4, lambda: (self.show_msg(self.wifi_msg, ""), False)[1])
+            self.after_change(lambda: self.fill_wifi())
+        bg(lambda: S.wifi_connect(ssid, password, saved), done)
+
+    def fill_bt(self):
+        self.clear(self.bt_list)
+        if not self.state.get("bt_on"):
+            self.list_row(self.bt_list, None, "Bluetooth is off" if self.state.get("bt_av") else "No Bluetooth on this computer")
+            return
+        self.list_row(self.bt_list, None, "Looking for your devices…")
+
+        def got(devs):
+            self.clear(self.bt_list)
+            if not devs:
+                self.list_row(self.bt_list, None, "No paired devices yet", "Pair one in Bluetooth settings")
+            for mac, name, con, ic, batt in devs or []:
+                sub = ("Connected" if con else "Paired") + (f" · Battery {batt}%" if batt else "")
+                self.list_row(self.bt_list, ic, name, sub, "Disconnect" if con else "Connect",
+                              lambda m=mac, c=con, n=name: self.bt_click(m, c, n), con)
+        bg(S.bt_devices, got)
+
+    def bt_click(self, mac, connected, name):
+        self.show_msg(self.bt_msg, ("Disconnecting " if connected else "Connecting to ") + name + "…")
+
+        def done(ok):
+            self.show_msg(self.bt_msg, "" if ok else f"Could not {'disconnect' if connected else 'connect to'} {name}")
+            self.after_change(lambda: self.fill_bt())
+        bg(lambda: S.bt_toggle_device(mac, connected), done)
+
+    def fill_sound(self):
+        self.clear(self.sound_list)
+
+        def got(outs):
+            self.clear(self.sound_list)
+            for name, desc, default in outs or []:
+                ic = "audio-headphones-symbolic" if re.search(r"head|bluez", name + desc, re.I) else \
+                    "video-display-symbolic" if re.search(r"hdmi|displayport", name + desc, re.I) else "audio-speakers-symbolic"
+                self.list_row(self.sound_list, ic, desc, "", "✓" if default else "",
+                              lambda n=name: bg(lambda: S.set_output(n), lambda _r: (self.fill_sound(), self.app.update_status())),
+                              default)
+            if not outs:
+                self.list_row(self.sound_list, None, "No sound outputs found")
+        bg(S.outputs, got)
+
+
+# ================================================================ notification center
+def ago(ts):
+    s = max(0, int(time.time() - ts))
+    if s < 60:
+        return "now"
+    if s < 3600:
+        return f"{s // 60} min ago"
+    if s < 86400:
+        return f"{s // 3600} h ago"
+    return datetime.datetime.fromtimestamp(ts).strftime("%b %d")
+
+
+class NotificationCenter(Popup):
+    def __init__(self, app):
+        super().__init__(app, 372)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(outer)
+        head = Gtk.Box(margin_start=16, margin_end=10, margin_top=12, margin_bottom=4)
+        head.pack_start(label("Notifications", "heading"), False, False, 0)
+        self.clear_btn = flat_button("Clear all", self.clear_all, "link")
+        head.pack_end(self.clear_btn, False, False, 0)
+        outer.pack_start(head, False, False, 0)
+
+        self.scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
+                                         max_content_height=280)
+        self.notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
+                             margin_top=4, margin_bottom=10)
+        self.scroll.add(self.notes)
+        outer.pack_start(self.scroll, False, False, 0)
+        self.empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=24, margin_bottom=22)
+        bell = icon("notifications-symbolic", 30)
+        bell.set_opacity(0.6)
+        self.empty.pack_start(bell, False, False, 0)
+        self.empty.pack_start(label("No new notifications", "muted", xalign=0.5), False, False, 0)
+        outer.pack_start(self.empty, False, False, 0)
+
+        dnd = Gtk.Box(spacing=10, margin_start=16, margin_end=14, margin_top=8, margin_bottom=8)
+        dndwrap = styled(Gtk.Box(), "sep")
+        dndwrap.pack_start(dnd, True, True, 0)
+        dnd.pack_start(icon("notifications-disabled-symbolic", 17), False, False, 0)
+        dnd.pack_start(label("Do not disturb"), False, False, 0)
+        self.dnd = Gtk.Switch(valign=Gtk.Align.CENTER)
+        self.dnd.connect("notify::active", lambda s, _p: None if self.busy else
+                         bg(lambda: S.set_dnd(s.get_active()), lambda _r: self.app.update_clock()))
+        dnd.pack_end(self.dnd, False, False, 0)
+        outer.pack_start(dndwrap, False, False, 0)
+
+        cal = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), "foot")
+        top = Gtk.Box(margin_start=16, margin_end=16, margin_top=10)
+        self.today = label("", "heading")
+        top.pack_start(self.today, False, False, 0)
+        cal.pack_start(top, False, False, 0)
+        self.calendar = Gtk.Calendar(margin_start=10, margin_end=10, margin_bottom=8)
+        self.calendar.set_display_options(Gtk.CalendarDisplayOptions.SHOW_HEADING | Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES)
+        cal.pack_start(self.calendar, False, False, 0)
+        outer.pack_start(cal, False, False, 0)
+        self.busy = False
+        outer.show_all()
+
+    def refresh(self):
+        now = datetime.datetime.now()
+        self.today.set_text(now.strftime("%A, %B ") + str(now.day))
+        self.calendar.select_month(now.month - 1, now.year)
+        self.calendar.select_day(now.day)
+        self.busy = True
+        self.dnd.set_active(S.dnd())
+        self.busy = False
+        self.fill()
+
+    def fill(self):
+        for ch in self.notes.get_children():
+            self.notes.remove(ch)
+        items = S.notifications()
+        for n in items:
+            self.notes.pack_start(self.card(n), False, False, 0)
+        self.scroll.set_visible(bool(items))
+        self.empty.set_visible(not items)
+        self.clear_btn.set_visible(bool(items))
+        self.notes.show_all()
+        if any(not n["read"] for n in items):
+            bg(S.mark_all_read, lambda _r: self.app.update_clock())
+
+    def card(self, n):
+        box = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3), "note")
+        top = Gtk.Box(spacing=8)
+        ic = n["icon"]
+        img = Gtk.Image()
+        if ic.startswith("/") and os.path.exists(ic):
+            try:
+                from gi.repository import GdkPixbuf
+                img.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ic, 16, 16))
+            except GLib.Error:
+                img.set_from_icon_name("dialog-information-symbolic", Gtk.IconSize.MENU)
+        else:
+            img.set_from_icon_name(ic or "dialog-information-symbolic", Gtk.IconSize.MENU)
+        img.set_pixel_size(16)
+        top.pack_start(img, False, False, 0)
+        top.pack_start(label(f"{n['app'] or 'Notification'} · {ago(n['time'])}", "note-src", ellipsize=True), True, True, 0)
+        x = flat_button(icon("window-close-symbolic", 12), lambda: self.dismiss(n["id"], box), "icon")
+        x.set_tooltip_text("Dismiss")
+        top.pack_end(x, False, False, 0)
+        box.pack_start(top, False, False, 0)
+        if n["summary"]:
+            box.pack_start(label(n["summary"], "note-summary", wrap=True), False, False, 0)
+        body = re.sub(r"<[^>]+>", "", n["body"]).strip()
+        if body:
+            box.pack_start(label(html.unescape(body), "note-body", wrap=True), False, False, 0)
+        return box
+
+    def dismiss(self, nid, box):
+        self.notes.remove(box)
+        bg(lambda: S.delete_notification(nid), lambda _r: (self.fill(), self.app.update_clock()))
+
+    def clear_all(self):
+        bg(S.clear_notifications, lambda _r: (self.fill(), self.app.update_clock()))
+
+
+# ================================================================ the application
+class QuickApp(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.qs = self.nc = None
+        self.provider = None
+        self.plugins = {}
+        self.started = False
+
+    # ---- start-up (first instance only)
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        self.provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), self.provider,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+        self.restyle()
+        self.qs = QuickSettings(self)
+        self.nc = NotificationCenter(self)
+        self.hold()   # stays running for the taskbar buttons and the keyboard shortcuts
+        self.start_watching()
+
+    def restyle(self):
+        try:
+            self.provider.load_from_data(css().encode())
+        except GLib.Error as ex:
+            print("pine-quick: css:", ex, file=sys.stderr)
+
+    def do_command_line(self, cmdline):
+        args = cmdline.get_arguments()[1:]
+        cmd = args[0] if args else "--daemon"
+        if cmd == "qs":
+            self.nc.close_popup()
+            self.qs.toggle()
+        elif cmd == "nc":
+            self.qs.close_popup()
+            self.nc.toggle()
+        elif cmd == "volume" and len(args) > 1:
+            self.volume_key(args[1])
+        elif cmd == "refresh":
+            self.update_all()
+        return 0
+
+    # ---- taskbar buttons
+    def refresh_panel(self, which):
+        if not self.plugins.get(which):
+            self.plugins = panel_plugins()
+        name = self.plugins.get(which)
+        if name:
+            S.spawn(["xfce4-panel", f"--plugin-event={name}:refresh:bool:true"])
+
+    def update_status(self):
+        debounce(self, "status", 250, lambda: bg(render_status, lambda _r: self.refresh_panel("status")))
+
+    def update_clock(self):
+        debounce(self, "clock", 250, lambda: bg(render_clock, lambda _r: self.refresh_panel("clock")))
+
+    def update_all(self):
+        self.update_status()
+        self.update_clock()
+
+    def minute_tick(self):
+        self.update_clock()
+        self.update_status()          # battery level
+        now = datetime.datetime.now()
+        GLib.timeout_add((60 - now.second) * 1000 - now.microsecond // 1000 + 50, self.minute_tick)
+        return False
+
+    def start_watching(self):
+        if self.started:
+            return
+        self.started = True
+        if S.night_light():
+            bg(lambda: S.set_night_light(True, save=False))
+        self.update_all()
+        self.minute_tick()
+        # new notifications, read / cleared
+        d = Gio.File.new_for_path(os.path.dirname(S.NOTIFY_DB))
+        try:
+            os.makedirs(d.get_path(), exist_ok=True)
+            self.db_mon = d.monitor_directory(Gio.FileMonitorFlags.NONE, None)
+            self.db_mon.connect("changed", lambda *_: self.update_clock())
+        except GLib.Error:
+            pass
+        # dark / light mode or accent changed in Pine Settings
+        try:
+            self.cfg_mon = Gio.File.new_for_path(S.CONFIG_FILE).monitor_file(Gio.FileMonitorFlags.NONE, None)
+            self.cfg_mon.connect("changed", lambda *_: debounce(self, "cfg", 400, lambda: (self.restyle(), self.update_all())))
+        except GLib.Error:
+            pass
+        # network and sound changes
+        self.watch_process(["nmcli", "monitor"])
+        self.watch_process(["pactl", "subscribe"], lambda line: "sink" in line or "server" in line)
+        self.watch_process(["xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb", "-m"], clock=True)
+
+    def watch_process(self, cmd, interesting=lambda line: True, clock=False):
+        try:
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        except OSError:
+            return
+
+        def on_data(src, cond):
+            if cond & GLib.IO_IN:
+                line = p.stdout.readline()
+                if line:
+                    if interesting(line):
+                        self.update_clock() if clock else self.update_status()
+                    return True
+            p.wait()
+            GLib.timeout_add_seconds(10, lambda: (self.watch_process(cmd, interesting, clock), False)[1])
+            return False
+        GLib.io_add_watch(p.stdout, GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR, on_data)
+
+    # ---- volume keys
+    def volume_key(self, what):
+        def work():
+            vol, muted = S.volume()
+            if what == "up":
+                S.set_volume(min(100, vol + 5))
+            elif what == "down":
+                S.set_volume(max(0, vol - 5))
+            else:
+                S.toggle_mute()
+            vol, muted = S.volume()
+            name = "audio-volume-muted-symbolic" if muted or vol == 0 else "audio-volume-low-symbolic" if vol < 34 \
+                else "audio-volume-medium-symbolic" if vol < 67 else "audio-volume-high-symbolic"
+            S.run(["notify-send", "-e", "-a", "Volume", "-i", name, "-h", f"int:value:{0 if muted else vol}",
+                   "-h", "string:x-canonical-private-synchronous:pine-volume", "Volume", "Muted" if muted else f"{vol}%"])
+        bg(work, lambda _r: self.update_status())
+
+
+def main():
+    Gdk.set_program_class("Pine-quick")
+    app = QuickApp()
+    sys.exit(app.run(sys.argv))
+
+
+if __name__ == "__main__":
+    main()

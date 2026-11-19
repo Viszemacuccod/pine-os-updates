@@ -6,6 +6,11 @@ color-scheme='prefer-dark'
 gtk-theme='Pine-Dark'
 icon-theme='Pine'
 
+# Bluetooth: Quick Settings shows it, so blueman keeps no tray icon of its own
+# (blueman still runs in the background: it answers pairing requests)
+[org.blueman.general]
+plugin-list=['!StatusIcon']
+
 # Files (Nemo): "Open in Terminal" opens Pine's terminal
 [org.cinnamon.desktop.default-applications.terminal]
 exec='xfce4-terminal'

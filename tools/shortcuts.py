@@ -16,7 +16,7 @@ def setkey(sec, key, value):
         if p.get("name") == key:
             sec.remove(p)
     el = ET.SubElement(sec, "property", {"name": key, "type": "string", "value": value})
-    if sec is commands and not value.startswith("xfce4-popup"):
+    if sec is commands and not value.startswith(("xfce4-popup", "pine-quick")):
         ET.SubElement(el, "property", {"name": "startup-notify", "type": "bool", "value": "true"})
 
 commands = section("commands")
@@ -33,6 +33,11 @@ for key, cmd in [
     ("<Super><Shift>s", "xfce4-screenshooter -r"),       # Screenshot of an area
     ("Print", "xfce4-screenshooter -f"),                 # Full screenshot
     ("<Primary><Alt>t", "xfce4-terminal"),               # Terminal
+    ("<Super>a", "pine-quick qs"),                       # Quick Settings
+    ("<Super>n", "pine-quick nc"),                       # Notifications and calendar
+    ("XF86AudioRaiseVolume", "pine-quick volume up"),    # Volume keys (with an on-screen level)
+    ("XF86AudioLowerVolume", "pine-quick volume down"),
+    ("XF86AudioMute", "pine-quick volume mute"),
 ]:
     setkey(commands, key, cmd)
 
