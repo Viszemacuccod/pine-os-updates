@@ -11,12 +11,17 @@ def section(name):
     top = root.find(f"./property[@name='{name}']")
     return top.find("./property[@name='default']")
 
+def delkey(sec, key):
+    for p in sec.findall("./property"):
+        if p.get("name") == key:
+            sec.remove(p)
+
 def setkey(sec, key, value):
     for p in sec.findall("./property"):
         if p.get("name") == key:
             sec.remove(p)
     el = ET.SubElement(sec, "property", {"name": key, "type": "string", "value": value})
-    if sec is commands and not value.startswith(("xfce4-popup", "pine-quick")):
+    if sec is commands and not value.startswith(("xfce4-popup", "pine-quick", "pine-switcher", "pine-screenshot", "pine-snap")):
         ET.SubElement(el, "property", {"name": "startup-notify", "type": "bool", "value": "true"})
 
 commands = section("commands")
@@ -30,8 +35,12 @@ for key, cmd in [
     ("<Super>i", "pine-settings"),                       # Settings
     ("<Super>r", "xfce4-appfinder --collapsed"),         # Run
     ("<Primary><Shift>Escape", "xfce4-taskmanager"),     # Task Manager
-    ("<Super><Shift>s", "xfce4-screenshooter -r"),       # Screenshot of an area
-    ("Print", "xfce4-screenshooter -f"),                 # Full screenshot
+    ("<Super><Shift>s", "pine-screenshot region"),       # Screenshot of an area (or a window)
+    ("<Shift>Print", "pine-screenshot region"),
+    ("Print", "pine-screenshot full"),                   # Full screenshot
+    ("<Alt>Print", "pine-screenshot window"),            # The active window
+    ("<Alt>Tab", "pine-switcher next"),                  # Alt+Tab with window pictures
+    ("<Alt><Shift>Tab", "pine-switcher prev"),
     ("<Primary><Alt>t", "xfce4-terminal"),               # Terminal
     ("<Super>a", "pine-quick qs"),                       # Quick Settings
     ("<Super>n", "pine-quick nc"),                       # Notifications and calendar
@@ -50,9 +59,12 @@ for key, action in [
     ("<Super>Left", "tile_left_key"),
     ("<Super>Right", "tile_right_key"),
     ("<Alt>F4", "close_window_key"),
-    ("<Alt>Tab", "cycle_windows_key"),
+    ("<Super>Tab", "switch_window_key"),
 ]:
     setkey(xfwm, key, action)
+# Alt+Tab is Pine's switcher (pine-switcher, in the commands above), not xfwm4's
+delkey(xfwm, "<Alt>Tab")
+delkey(xfwm, "<Alt><Shift>Tab")
 
 ET.indent(tree, space="  ")
 tree.write(dst, encoding="UTF-8", xml_declaration=True)

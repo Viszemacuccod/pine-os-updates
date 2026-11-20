@@ -20,20 +20,20 @@ def theme_css(accent, mode="dark"):
 {theme.adw_vars(accent, mode)}}}
 .pine-hero {{ padding: 18px 20px; }}
 .pine-badge {{ background-color: color-mix(in srgb, {accent} 16%, transparent);
-              color: color-mix(in srgb, {accent} {100 if mode == 'dark' else 70}%, {mix}); border-radius: 3px; padding: 12px; }}
+              color: color-mix(in srgb, {accent} {100 if mode == 'dark' else 70}%, {mix}); border-radius: 5px; padding: 12px; }}
 .pine-row-icon {{ color: color-mix(in srgb, {accent} 75%, {mix}); }}
 .pine-pill {{ background-color: color-mix(in srgb, {accent} 18%, transparent);
-             color: color-mix(in srgb, {accent} {80 if mode == 'dark' else 60}%, {mix}); border-radius: 3px;
+             color: color-mix(in srgb, {accent} {80 if mode == 'dark' else 60}%, {mix}); border-radius: 5px;
              padding: 2px 10px; font-size: 0.85em; font-weight: 600; }}
-.pine-usercard {{ padding: 10px 8px; border-radius: 3px; }}
-.pine-swatch {{ min-width: 30px; min-height: 30px; padding: 0; border-radius: 3px; }}
+.pine-usercard {{ padding: 10px 8px; border-radius: 5px; }}
+.pine-swatch {{ min-width: 30px; min-height: 30px; padding: 0; border-radius: 5px; }}
 .pine-swatch.selected {{ box-shadow: 0 0 0 2px {v['window']}, 0 0 0 4px {v['fg']}; }}
-.pine-mode {{ padding: 6px; border-radius: 3px; }}
+.pine-mode {{ padding: 6px; border-radius: 5px; }}
 .pine-mode.selected {{ box-shadow: inset 0 0 0 3px {accent}; }}
 .pine-mode label {{ margin-top: 6px; }}
-.pine-wall {{ padding: 3px; border-radius: 3px; }}
+.pine-wall {{ padding: 3px; border-radius: 5px; }}
 .pine-wall.selected {{ box-shadow: inset 0 0 0 3px {accent}; }}
-.pine-wall picture {{ border-radius: 3px; }}
+.pine-wall picture {{ border-radius: 5px; }}
 levelbar.pine-storage block.filled {{ background-color: {accent}; }}
 .navigation-sidebar > row {{ min-height: 40px; }}
 .navigation-sidebar > row:selected {{ background-color: color-mix(in srgb, {accent} 16%, transparent); }}

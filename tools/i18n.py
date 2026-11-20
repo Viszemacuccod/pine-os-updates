@@ -21,7 +21,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "distro/config/includes.chroot")
 PO_DIR = os.path.join(ROOT, "po")
 FILES = (glob.glob(f"{SRC}/usr/lib/pine-settings/*.py") + glob.glob(f"{SRC}/usr/lib/pine-quick/*.py")
-         + glob.glob(f"{SRC}/usr/lib/pine-welcome/*.py") + [f"{SRC}/usr/bin/pine-snap"])
+         + glob.glob(f"{SRC}/usr/lib/pine-welcome/*.py") + glob.glob(f"{SRC}/usr/lib/pine-tools/*.py")
+         + [f"{SRC}/usr/bin/pine-snap", f"{SRC}/usr/libexec/pine-disk-check"])
 # shell scripts translate with tr 'Text' (a small gettext wrapper in the script)
 SHELL_FILES = [f"{SRC}/usr/libexec/pine-update-notify"]
 

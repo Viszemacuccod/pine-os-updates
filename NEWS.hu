@@ -1,12 +1,25 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.7
+- Görgőkattintás a tálcán egy alkalmazásra: új ablakot nyit belőle, mint a Windowsban (eddig bezárta)
+- Az Alt+Tab minden ablakról képet mutat; az Altot nyomva tartva a Tabbal választhatsz, egy gyors Alt+Tab azonnal vált
+- Képernyőkép, mint a Windowsban: Super+Shift+S, majd húzd át egy területen, vagy kattints egy ablakra. A Print az egész képernyőt, az Alt+Print az aktív ablakot fényképezi. Mindegyik a vágólapra kerül (Ctrl+V), és a Képek mappába mentődik
+- Figyelmeztetés, ha majdnem megtelt a lemez, egy Takarítás gombbal
+
+## 0.8.6
+- A Pine Update telepítéskor ismét kéri a rendszergazdai jelszót (eddig hibával leállt)
+- A tálcán a hálózat és hang gombbal ismét megnyílnak a Gyorsbeállítások
+- A tálca gombjai finoman kiemelődnek az egér alatt, így látod, mire mutatsz
+- Lágyabb sarkok: mindenhol 5px (ablakok, gombok, menük, értesítések)
+- A Pine OS 0.8.4-ről frissítve a 0.8.5 összes új programja is felkerül
+
 ## 0.8.5
 - A Fájlok mindenhol a Nemo: az asztali ikonok, a mappák megnyitása és a Kuka is
 - Windows-programok: az .exe és .msi fájlok Wine-nal nyílnak, jobb klikkes Telepítés opcióval
 - Jobb klikkes Kicsomagolás minden archívumtípusra (.rar, .7z, .zip, .tar és még sok más)
 - Új értesítési központ: simább, és nem ugrik el, ha törlöd az értesítéseket
-- Nyugodtabb asztal: Inter betűtípus mindenhol, finom 3px-es sarkok, maximalizált ablakon szögletes
+- Nyugodtabb asztal: Inter betűtípus mindenhol, finom 5px-es sarkok, maximalizált ablakon szögletes
 - Ablakelőnézet a tálcán, ablakelrendezés Super+Z-vel, Játék mód a Gyorsbeállításokban
 - Visszaállítási pontok frissítés előtt (Timeshift), telefon párosítás (Valent)
 - Rejtett rendszerbetöltő menü: a Pine OS rögtön indul, Windowsba a Beállításokból lehet újraindítani

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pine Alt+Tab (/usr/lib/pine-tools/switcher.py): pine-switcher next | prev | --daemon
+# The switcher runs in the background; a key press only tells it what to do, over D-Bus
+# (gdbus answers in milliseconds, much quicker than starting Python each time).
+case "$1" in
+    next|prev)
+        gdbus call --session --dest org.pineos.Switcher --object-path /org/pineos/Switcher \
+            --method org.gtk.Actions.Activate "$1" '[]' '{}' >/dev/null 2>&1 && exit 0 ;;
+esac
+# not running yet: start it (with this request)
+exec python3 /usr/lib/pine-tools/switcher.py "$@"

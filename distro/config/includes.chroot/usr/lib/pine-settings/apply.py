@@ -74,9 +74,82 @@ def refresh_gtk4_colors():
         print("pine-settings --apply: gtk4 colors:", e)
 
 
+def migrate_once(name, fn):
+    """Run fn once per user (a marker in ~/.config/pine/migrated/), for changes of Pine's
+    defaults that users who set up an older version should get too."""
+    mark = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "pine", "migrated", name)
+    if os.path.exists(mark):
+        return
+    try:
+        fn()
+        os.makedirs(os.path.dirname(mark), exist_ok=True)
+        open(mark, "w").close()
+    except Exception as e:  # never stop the sign-in for this
+        print(f"pine-settings --apply: {name}:", e)
+
+
+def middle_click_new_window():
+    """0.8.7: middle-clicking an app on the taskbar opens a new window of it (like Windows),
+    instead of closing all its windows (docklike's middleButtonBehavior: 0 close all,
+    1 launch new instance, 2 nothing)."""
+    import glob
+    import re
+    import subprocess
+    changed = False
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    for rc in glob.glob(os.path.join(base, "xfce4", "panel", "docklike-*.rc")):
+        with open(rc) as f:
+            text = f.read()
+        new, n = re.subn(r"(?m)^middleButtonBehavior=0$", "middleButtonBehavior=1", text)
+        if not n and "middleButtonBehavior=" not in text:
+            new = text.rstrip("\n") + "\nmiddleButtonBehavior=1\n"
+        if new != text:
+            with open(rc, "w") as f:
+                f.write(new)
+            changed = True
+    if changed:   # docklike reads its settings only when it starts
+        subprocess.Popen(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def new_keys_087():
+    """0.8.7: Alt+Tab is Pine's switcher with window pictures (pine-switcher) and the screenshot
+    keys use pine-screenshot. Users who changed any shortcut have their own copy of the list
+    ("custom"), which the new defaults don't reach: the keys are set there too. A key the user
+    set to something of their own is left alone."""
+    import subprocess
+
+    def q(*args):
+        r = subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", *args],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout.strip()
+
+    def has_custom(section):
+        return q("-p", f"/{section}/custom/override")[0] == 0
+
+    if has_custom("xfwm4"):
+        for key in ("<Alt>Tab", "<Alt><Shift>Tab"):
+            rc, val = q("-p", f"/xfwm4/custom/{key}")
+            if rc == 0 and val in ("cycle_windows_key", "cycle_reverse_windows_key"):
+                q("-p", f"/xfwm4/custom/{key}", "-r", "-R")
+    if has_custom("commands"):
+        for key, cmd, old in (
+                ("<Alt>Tab", "pine-switcher next", ("",)),
+                ("<Alt><Shift>Tab", "pine-switcher prev", ("",)),
+                ("<Super><Shift>s", "pine-screenshot region", ("", "xfce4-screenshooter -r")),
+                ("<Shift>Print", "pine-screenshot region", ("", "xfce4-screenshooter -r")),
+                ("Print", "pine-screenshot full", ("", "xfce4-screenshooter -f")),
+                ("<Alt>Print", "pine-screenshot window", ("", "xfce4-screenshooter -w"))):
+            rc, val = q("-p", f"/commands/custom/{key}")
+            if (val if rc == 0 else "") in old:
+                q("-p", f"/commands/custom/{key}", "-r", "-R")     # (drops startup-notify too)
+                q("-p", f"/commands/custom/{key}", "-n", "-t", "string", "-s", cmd)
+
+
 def main():
     cfg = c.load_config()
     apply_displays(cfg)
     apply_input(cfg)
     refresh_gtk4_colors()
+    migrate_once("middle-click-new-window", middle_click_new_window)
+    migrate_once("new-keys-0.8.7", new_keys_087)
     return 0

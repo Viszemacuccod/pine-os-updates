@@ -219,7 +219,7 @@ def render_clock():
         label = "9+" if n > 9 else str(n)
         bw = 16 if len(label) == 1 else 22
         x = w - bw - 1
-        parts.append(f'<rect x="{x}" y="1" width="{bw}" height="16" rx="3" fill="{BADGE_GREEN}" stroke="{c["ring"]}" stroke-width="2"/>'
+        parts.append(f'<rect x="{x}" y="1" width="{bw}" height="16" rx="5" fill="{BADGE_GREEN}" stroke="{c["ring"]}" stroke-width="2"/>'
                      f'<text x="{x + bw / 2}" y="12.5" text-anchor="middle" font-family="Inter" font-weight="700" '
                      f'font-size="10" fill="#ffffff">{label}</text>')
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{"".join(parts)}</svg>'
@@ -264,45 +264,45 @@ def css():
 #pine-quick label {{ color: {p['fg']}; }}
 #pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
 #pine-quick .tile-title {{ color: {p['fg2']}; font-size: 0.92em; }}
-#pine-quick .tilebtn {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 3px; }}
+#pine-quick .tilebtn {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 5px; }}
 #pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 44px; padding: 0;
-  color: {p['fg']}; border-radius: 3px; }}
-#pine-quick .tilebtn button.left {{ border-radius: 3px 0 0 3px; }}
-#pine-quick .tilebtn button.more {{ border-radius: 0 3px 3px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
+  color: {p['fg']}; border-radius: 5px; }}
+#pine-quick .tilebtn button.left {{ border-radius: 5px 0 0 5px; }}
+#pine-quick .tilebtn button.more {{ border-radius: 0 5px 5px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
 #pine-quick .tilebtn button:hover {{ background-color: {tile_h}; }}
 #pine-quick .tile.on .tilebtn {{ background-color: {accent}; border-color: transparent; }}
 #pine-quick .tile.on .tilebtn button {{ color: {p['on_accent']}; }}
 #pine-quick .tile.on .tilebtn button.more {{ border-left-color: rgba(0,0,0,0.15); }}
 #pine-quick .tile.on .tilebtn button:hover {{ background-color: rgba(255,255,255,0.14); }}
-#pine-quick button.flat, #pine-quick button.icon {{ background: none; border: none; box-shadow: none; border-radius: 3px;
+#pine-quick button.flat, #pine-quick button.icon {{ background: none; border: none; box-shadow: none; border-radius: 5px;
   color: {p['fg']}; min-height: 34px; min-width: 34px; padding: 0 6px; }}
 #pine-quick button.flat:hover, #pine-quick button.icon:hover {{ background-color: {tile}; }}
 #pine-quick button.link {{ color: {p['link']}; }}
 #pine-quick .foot {{ background-color: {p['bg']}; border-top: 1px solid {p['line']}; }}
 #pine-quick .heading {{ font-weight: bold; font-size: 1.05em; }}
 #pine-quick list, #pine-quick list row {{ background: none; }}
-#pine-quick list row {{ border-radius: 3px; padding: 8px 10px; }}
+#pine-quick list row {{ border-radius: 5px; padding: 8px 10px; }}
 #pine-quick list row:hover {{ background-color: {tile}; }}
 #pine-quick list row.sel {{ background-color: {p['accent_soft']}; }}
 #pine-quick .act {{ color: {p['link']}; font-weight: 600; font-size: 0.88em; }}
-#pine-quick .note {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 3px; padding: 9px 10px 10px 12px; }}
+#pine-quick .note {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 5px; padding: 9px 10px 10px 12px; }}
 #pine-quick .note:hover {{ background-color: {tile_h}; }}
 #pine-quick button.note-x {{ min-height: 22px; min-width: 22px; padding: 0; opacity: 0.55; }}
 #pine-quick button.note-x:hover {{ opacity: 1; }}
 #pine-quick .grp-name {{ font-weight: 600; font-size: 0.86em; color: {p['fg2']}; }}
-#pine-quick .grp-count {{ background-color: {tile}; border-radius: 3px; padding: 0 6px; font-size: 0.78em; font-weight: 700; color: {p['fg2']}; }}
+#pine-quick .grp-count {{ background-color: {tile}; border-radius: 5px; padding: 0 6px; font-size: 0.78em; font-weight: 700; color: {p['fg2']}; }}
 #pine-quick button.grp-btn {{ min-height: 22px; min-width: 22px; padding: 0 6px; font-size: 0.82em; color: {p['muted']}; }}
 #pine-quick button.grp-btn:hover {{ color: {p['fg']}; }}
 #pine-quick .note-summary {{ font-weight: bold; }}
 #pine-quick .note-body {{ color: {p['fg2']}; font-size: 0.92em; }}
 #pine-quick .sep {{ border-top: 1px solid {p['line']}; }}
 #pine-quick calendar {{ background: none; border: none; color: {p['fg']}; padding: 2px; }}
-#pine-quick calendar:selected {{ background-color: {accent}; color: {p['on_accent']}; border-radius: 3px; }}
+#pine-quick calendar:selected {{ background-color: {accent}; color: {p['on_accent']}; border-radius: 5px; }}
 #pine-quick calendar.header {{ background: none; border: none; }}
 #pine-quick calendar.button {{ color: {p['muted']}; }}
 #pine-quick calendar:indeterminate {{ color: alpha({p['fg']}, 0.35); }}
 #pine-quick scale highlight {{ background-color: {accent}; }}
-#pine-quick entry {{ min-height: 36px; border-radius: 3px; }}
+#pine-quick entry {{ min-height: 36px; border-radius: 5px; }}
 #pine-quick .menu-item {{ padding: 6px 10px; }}
 """
 
@@ -485,7 +485,7 @@ class QuickSettings(Popup):
         self.bt_page, self.bt_list, self.bt_switch, self.bt_msg = self.sub_page(
             "Bluetooth", lambda on: bg(lambda: S.set_bt(on), lambda _r: self.after_change(lambda: self.go("bt"))),
             "Bluetooth settings", "devices")
-        self.sound_page, self.sound_list, _, self.sound_msg = self.sub_page("Sound output", None, "Sound settings", "sound")
+        self.sound_page, self.sound_list, _btn, self.sound_msg = self.sub_page("Sound output", None, "Sound settings", "sound")
         self.stack.add_named(self.wifi_page, "wifi")
         self.stack.add_named(self.bt_page, "bt")
         self.stack.add_named(self.sound_page, "sound")

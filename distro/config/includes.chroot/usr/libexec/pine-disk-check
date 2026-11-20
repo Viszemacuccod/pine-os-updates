@@ -1,0 +1,87 @@
+#!/usr/bin/python3
+"""Pine OS: a note when a disk is almost full (the system disk, and the home folder's disk
+if it is a separate one), with a button to Settings > Storage to clean up.
+
+Runs from sign-in and checks every 30 minutes. It speaks up when less than 5 % or 3 GB is
+free, at most once a day; when less than 1 GB is left, every 3 hours.
+"""
+import gettext
+import os
+import subprocess
+import time
+
+_ = gettext.translation("pine", fallback=True).gettext
+
+GB = 1024 ** 3
+LOW, VERY_LOW = 3 * GB, 1 * GB
+EVERY = 30 * 60
+STAMPS = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "pine")
+
+
+def human(n):
+    return f"{n / GB:.1f} GB" if n >= GB else f"{n / 1024 ** 2:.0f} MB"
+
+
+def disks():
+    """[(path, label)] of the disks to watch, each only once."""
+    seen, out = set(), []
+    for path, label in (("/", _("the system disk")), (os.path.expanduser("~"), _("the disk of your files"))):
+        try:
+            dev = os.stat(path).st_dev
+        except OSError:
+            continue
+        if dev not in seen:
+            seen.add(dev)
+            out.append((path, label))
+    return out
+
+
+def warned_recently(path, hours):
+    stamp = os.path.join(STAMPS, "disk-warned-" + (path.strip("/").replace("/", "-") or "root"))
+    try:
+        if time.time() - os.path.getmtime(stamp) < hours * 3600:
+            return True
+    except OSError:
+        pass
+    os.makedirs(STAMPS, exist_ok=True)
+    open(stamp, "w").close()
+    return False
+
+
+def check():
+    for path, label in disks():
+        try:
+            st = os.statvfs(path)
+        except OSError:
+            continue
+        free, total = st.f_bavail * st.f_frsize, st.f_blocks * st.f_frsize
+        if total == 0 or (free >= LOW and free >= total * 0.05):
+            continue
+        very = free < VERY_LOW
+        if warned_recently(path, 3 if very else 24):
+            continue
+        title = _("Your disk is almost full") if not very else _("Your disk is full")
+        body = _("Only {free} is left on {disk}. Clean up to free some space, so updates and apps keep working.") \
+            .format(free=human(free), disk=label)
+        try:
+            answer = subprocess.run(
+                ["notify-send", "-a", _("Storage"), "-i", "drive-harddisk", "-u", "critical" if very else "normal",
+                 "-w", "-A", "clean=" + _("Clean up"), title, body],
+                capture_output=True, text=True, timeout=12 * 3600).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if answer == "clean":
+            subprocess.Popen(["pine-settings", "storage"])
+
+
+def main():
+    if os.path.isdir("/run/live/medium"):        # the installer USB stick: nothing to keep
+        return
+    time.sleep(120)                               # let the computer settle after signing in
+    while True:
+        check()
+        time.sleep(EVERY)
+
+
+if __name__ == "__main__":
+    main()

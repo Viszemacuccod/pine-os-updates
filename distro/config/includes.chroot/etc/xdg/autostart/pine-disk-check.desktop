@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Pine disk space check
+Exec=/usr/libexec/pine-disk-check
+OnlyShowIn=XFCE;
+NoDisplay=true

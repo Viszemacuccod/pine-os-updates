@@ -5,12 +5,12 @@ The frames look like the header bar of Pine Settings (GTK 4 / libadwaita), so ev
 app's title bar matches it:
   - title bar in the window color, title centered (title_alignment in xfwm4.xml)
   - minimise / maximise / close on the right as grey buttons with thin glyphs, minimally
-    rounded (3 px, like every corner in Pine OS); a bit lighter on hover, darker when
+    rounded (5 px, like every corner in Pine OS); a bit lighter on hover, darker when
     pressed, faded when the window is inactive
   - a faint 1 px outline
 Every pixel is opaque: xfwm4 draws see-through frame pixels as a dotted pattern when
 its own compositor is off (Pine uses picom). The corners are square in the images;
-picom rounds the whole window (3 px).
+picom rounds the whole window (5 px).
 
 Usage:  python3 tools/gen-xfwm4-theme.py          (needs python3-cairo, which Pine OS has)
 Writes: distro/config/includes.chroot/usr/share/themes/Pine-{Dark,Light}{,-hdpi}/xfwm4/
@@ -29,7 +29,7 @@ BORDER = 4            # left / right / bottom border
 CORNER_W = 14         # width of the top-left / top-right pieces
 BTN_W = 34            # width of one button image (24 px button + gap)
 BTN = 24              # button size
-BTN_RADIUS = 3        # button corner radius (Pine OS: every corner 3 px)
+BTN_RADIUS = 5        # button corner radius (Pine OS: every corner 5 px)
 GLYPH = 8             # glyph size
 STROKE = 1.35         # glyph line width
 BOTTOM_CORNER = 16    # bottom corner pieces (also the resize grip size)

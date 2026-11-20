@@ -3,6 +3,8 @@
 # Prints what Pine Quick Settings has drawn ($XDG_RUNTIME_DIR/pine-quick/<name>.xml). Until it
 # runs, shows a plain clock and starts it.
 f="${XDG_RUNTIME_DIR:-/tmp}/pine-quick/$1.xml"
+# (also when it stopped: what it drew last is still there, but clicks need it running)
+pgrep -u "$(id -u)" -f 'pine-quick/quick.py' >/dev/null 2>&1 || (setsid pine-quick --daemon >/dev/null 2>&1 &)
 if [ -s "$f" ]; then
     cat "$f"
     exit 0
@@ -11,5 +13,4 @@ case "$1" in
     clock) printf '<txt>%s</txt><click>pine-quick nc</click>' "$(date +%H:%M)" ;;
     *)     printf '<txt> </txt><click>pine-quick qs</click>' ;;
 esac
-pgrep -u "$(id -u)" -f 'pine-quick/quick.py' >/dev/null 2>&1 || (setsid pine-quick --daemon >/dev/null 2>&1 &)
 exit 0

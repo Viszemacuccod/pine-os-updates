@@ -37,7 +37,7 @@ PALETTES = {
         "line": "rgba(255, 255, 255, 0.08)", "hover": "rgba(255, 255, 255, 0.07)",
         "hover_soft": "rgba(255, 255, 255, 0.05)", "press": "rgba(255, 255, 255, 0.04)",
         "panel": "rgba(11, 18, 21, 0.94)", "panel_line": "rgba(255, 255, 255, 0.07)",
-        "panel_hover": "rgba(255, 255, 255, 0.06)", "divider": "rgba(255, 255, 255, 0.12)",
+        "panel_hover": "rgba(255, 255, 255, 0.09)", "divider": "rgba(255, 255, 255, 0.12)",
         "slider": "rgba(255, 255, 255, 0.18)",
         "gtk_theme": "Pine-Dark", "base_theme": "Adwaita-dark", "base_css": "gtk-contained-dark.css",
         "icon_theme": "Pine", "scheme": "prefer-dark", "panel_dark": "true",
@@ -50,7 +50,7 @@ PALETTES = {
         "line": "rgba(0, 0, 0, 0.10)", "hover": "rgba(0, 0, 0, 0.06)",
         "hover_soft": "rgba(0, 0, 0, 0.04)", "press": "rgba(0, 0, 0, 0.08)",
         "panel": "rgba(243, 245, 244, 0.95)", "panel_line": "rgba(0, 0, 0, 0.08)",
-        "panel_hover": "rgba(0, 0, 0, 0.06)", "divider": "rgba(0, 0, 0, 0.14)",
+        "panel_hover": "rgba(0, 0, 0, 0.07)", "divider": "rgba(0, 0, 0, 0.14)",
         "slider": "rgba(0, 0, 0, 0.25)",
         "gtk_theme": "Pine-Light", "base_theme": "Adwaita", "base_css": "gtk-contained.css",
         "icon_theme": "Pine-Light", "scheme": "prefer-light", "panel_dark": "false",
@@ -90,23 +90,23 @@ entry:focus, spinbutton:focus { border-color: @pine_accent; box-shadow: inset 0 
 *:link { color: $link; }
 
 /* Title bar buttons of apps that draw their own title bar: like the Pine window frames
-   (grey squares, 3 px corners) */
+   (grey squares, 5 px corners) */
 headerbar button.titlebutton, .titlebar button.titlebutton {
   min-width: 24px; min-height: 24px; padding: 0; margin: 0 3px;
-  border: none; border-radius: 3px; box-shadow: none; background-image: none;
+  border: none; border-radius: 5px; box-shadow: none; background-image: none;
   background-color: $titlebtn;
 }
 headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: $titlebtn_hover; }
 headerbar button.titlebutton:active, .titlebar button.titlebutton:active { background-color: $titlebtn_press; }
 headerbar .title { font-weight: bold; }
 
-/* Taskbar: calm, nothing lights up when the mouse moves over it (no hover highlight on
-   the Start button, the apps, the tray or the clock) */
+/* Taskbar: calm. Hovering only tints the button a little (no frame, glow or animation),
+   so it shows what the mouse is on */
 .xfce4-panel.background { background-color: $panel; border-top: 1px solid $panel_line; }
-.xfce4-panel button { border-radius: 3px; transition: none; }
+.xfce4-panel button { border-radius: 5px; transition: none; }
 .xfce4-panel button:hover, .xfce4-panel button:hover:not(:checked):not(:active),
 .xfce4-panel .tasklist button:hover, .xfce4-panel #docklike-plugin button:hover, .xfce4-panel #whiskermenu-button:hover {
-  background-color: transparent; background-image: none; border-color: transparent; box-shadow: none;
+  background-color: $panel_hover; background-image: none; border-color: transparent; box-shadow: none;
   outline: none; -gtk-icon-effect: none; -gtk-icon-shadow: none; text-shadow: none;
 }
 /* Pine Quick Settings buttons (genmon): status icons, and the clock that fills its button
@@ -117,7 +117,7 @@ headerbar .title { font-weight: bold; }
    over a bigger picture (docklike reserves 26 characters for the title) */
 .menu:not(menu) { padding: 6px; }
 .menu:not(menu) label { font-size: 0.82em; }
-.menu:not(menu) .hover_menu_item { border-radius: 3px; }
+.menu:not(menu) .hover_menu_item { border-radius: 5px; }
 
 /* ---------- Start menu (Whisker Menu) ---------- */
 #whiskermenu-window {
@@ -135,7 +135,7 @@ headerbar .title { font-weight: bold; }
 #whiskermenu-window entry {
   min-height: 38px;
   padding: 0 14px;
-  border-radius: 3px;
+  border-radius: 5px;
   border: 1px solid $line;
   background-color: @pine_raised;
   box-shadow: none;
@@ -153,7 +153,7 @@ headerbar .title { font-weight: bold; }
 #whiskermenu-window treeview.view:selected {
   background-color: $accent_soft;
   color: $fg;
-  border-radius: 3px;
+  border-radius: 5px;
 }
 #whiskermenu-window treeview.view { padding: 4px 6px; color: $fg; }
 #whiskermenu-window treeview.view:hover { background-color: $hover_soft; }
@@ -164,7 +164,7 @@ headerbar .title { font-weight: bold; }
   min-width: 34px;
   padding: 4px 8px;
   border: none;
-  border-radius: 3px;
+  border-radius: 5px;
   background-image: none;
   background-color: transparent;
   box-shadow: none;
@@ -185,29 +185,29 @@ headerbar .title { font-weight: bold; }
 #whiskermenu-window scrollbar { background-color: transparent; border: none; }
 #whiskermenu-window scrollbar slider {
   min-width: 4px;
-  border-radius: 3px;
+  border-radius: 5px;
   background-color: $slider;
 }
 
-/* ---------- Shape: every corner minimally rounded (3 px), modern and calm ---------- */
+/* ---------- Shape: every corner minimally rounded (5 px), modern and calm ---------- */
 button, entry, spinbutton, combobox button, menubutton button, modelbutton, menuitem,
 menu, .menu, .context-menu, popover, popover.background, popover > contents, tooltip, tooltip.background,
 notebook > header > tabs > tab, switch, switch slider, scale trough, scale slider, scale highlight,
 progressbar trough, progressbar progress, levelbar trough, levelbar block, infobar, .app-notification,
 list row, placessidebar row, .sidebar row, check, toolbar button, frame > border, calendar,
 iconview:selected, treeview.view:selected, scrollbar slider, .osd, .linked > button:only-child {
-  border-radius: 3px;
+  border-radius: 5px;
 }
 radio { border-radius: 100%; }
 /* linked buttons (e.g. path bars): only the outer corners */
-.linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 3px 0 0 3px; }
-.linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 3px 3px 0; }
+.linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 5px 0 0 5px; }
+.linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 5px 5px 0; }
 .linked:not(.vertical) > button:not(:first-child):not(:last-child) { border-radius: 0; }
-/* windows that draw their own frame: 3 px top corners */
-decoration, .csd decoration { border-radius: 3px 3px 0 0; }
-.csd.popup decoration, .csd.menu decoration, tooltip.csd decoration { border-radius: 3px; }
+/* windows that draw their own frame: 5 px top corners */
+decoration, .csd decoration { border-radius: 5px 5px 0 0; }
+.csd.popup decoration, .csd.menu decoration, tooltip.csd decoration { border-radius: 5px; }
 .maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; }
-.csd headerbar:first-child, .csd .titlebar { border-top-left-radius: 3px; border-top-right-radius: 3px; }
+.csd headerbar:first-child, .csd .titlebar { border-top-left-radius: 5px; border-top-right-radius: 5px; }
 .maximized headerbar, .maximized .titlebar { border-radius: 0; }
 """)
 
@@ -232,7 +232,7 @@ shadow-radius = 18;
 shadow-opacity = 0.32;
 shadow-offset-x = -16;
 shadow-offset-y = -12;
-corner-radius = 3;
+corner-radius = 5;
 fading = false;
 
 rules = (
@@ -243,10 +243,10 @@ rules = (
   { match = "_NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_VERT' && _NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_HORZ'";
     corner-radius = 0; },
   { match = "window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'tooltip' || window_type = 'combo'";
-    corner-radius = 3;$menu_anim },
-  { match = "window_type = 'notification'"; corner-radius = 3;$notify_anim },
+    corner-radius = 5;$menu_anim },
+  { match = "window_type = 'notification'"; corner-radius = 5;$notify_anim },
   # Start menu, Quick Settings and the notification center: they rise from the taskbar
-  { match = "class_g = 'Wrapper-2.0' || class_g = 'Pine-quick'"; corner-radius = 3;$start_anim },
+  { match = "class_g = 'Wrapper-2.0' || class_g = 'Pine-quick'"; corner-radius = 5;$start_anim },
 );
 $animations
 """)
@@ -357,7 +357,7 @@ def adw_vars(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
 """
 
 
-# Shape for GTK 4 / libadwaita apps: every corner minimally rounded (3 px), like the rest of
+# Shape for GTK 4 / libadwaita apps: every corner minimally rounded (5 px), like the rest of
 # Pine OS (libadwaita's own corners are 6-15 px). Used in ~/.config/gtk-4.0/gtk.css and by
 # Pine's own apps (look.py).
 GTK4_SHAPE = """\
@@ -368,22 +368,22 @@ switch, switch > slider, scale > trough, scale > trough > slider, scale > trough
 progressbar > trough > progress, levelbar > trough, levelbar block, check, toast, banner, .osd, entry.search,
 searchbar entry, tabbox > tab, notebook > header > tabs > tab, calendar, colorswatch, avatar, picture.card,
 flowboxchild, gridview > child, listview > row, columnview > listview > row, textview, .view.frame, frame {
-  border-radius: 3px;
+  border-radius: 5px;
 }
 radio { border-radius: 100%; }
-list.boxed-list > row:first-child { border-radius: 3px 3px 0 0; }
-list.boxed-list > row:last-child { border-radius: 0 0 3px 3px; }
-list.boxed-list > row:only-child { border-radius: 3px; }
+list.boxed-list > row:first-child { border-radius: 5px 5px 0 0; }
+list.boxed-list > row:last-child { border-radius: 0 0 5px 5px; }
+list.boxed-list > row:only-child { border-radius: 5px; }
 list.boxed-list > row:not(:first-child):not(:last-child) { border-radius: 0; }
-.linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 3px 0 0 3px; }
-.linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 3px 3px 0; }
+.linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 5px 0 0 5px; }
+.linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 5px 5px 0; }
 .linked:not(.vertical) > button:not(:first-child):not(:last-child) { border-radius: 0; }
-window.csd, window.csd.dialog.message, dialog.floating sheet, window.dialog, .dialog-sheet { border-radius: 3px; }
-window.csd > .titlebar, window.csd headerbar.titlebar { border-top-left-radius: 3px; border-top-right-radius: 3px; }
+window.csd, window.csd.dialog.message, dialog.floating sheet, window.dialog, .dialog-sheet { border-radius: 5px; }
+window.csd > .titlebar, window.csd headerbar.titlebar { border-top-left-radius: 5px; border-top-right-radius: 5px; }
 window.maximized, window.fullscreen, window.tiled, window.tiled-top, window.tiled-left, window.tiled-right,
 window.tiled-bottom { border-radius: 0; }
-headerbar button.titlebutton, windowcontrols > button { border-radius: 3px; }
-windowcontrols > button > image { border-radius: 3px; }
+headerbar button.titlebutton, windowcontrols > button { border-radius: 5px; }
+windowcontrols > button > image { border-radius: 5px; }
 """
 
 
@@ -452,13 +452,13 @@ def _docklike(accent):
 
 # ---------------------------------------------------------------- pop-up notifications
 # xfce4-notifyd's theme (THEME/xfce-notify-4.0/gtk.css): the same cards as the notification
-# center: Pine colors, 3 px corners, app icon, bold title, accent action buttons and progress.
+# center: Pine colors, 5 px corners, app icon, bold title, accent action buttons and progress.
 NOTIFY_TEMPLATE = Template("""\
 /* Pine OS pop-up notifications, $mode mode (generated by theme.py) */
 #XfceNotifyWindow {
   background-color: $raised;
   border: 1px solid $line;
-  border-radius: 3px;
+  border-radius: 5px;
   padding: 12px 14px;
   box-shadow: none;
 }
@@ -467,13 +467,13 @@ NOTIFY_TEMPLATE = Template("""\
 #XfceNotifyWindow label#summary { font-weight: 600; font-size: 1.02em; }
 #XfceNotifyWindow label#body { color: $fg2; }
 #XfceNotifyWindow button {
-  border: none; border-radius: 3px; box-shadow: none; background-image: none;
+  border: none; border-radius: 5px; box-shadow: none; background-image: none;
   background-color: $hover; color: $fg; padding: 4px 12px; font-weight: 600;
 }
 #XfceNotifyWindow button:hover { background-color: $titlebtn_hover; }
 #XfceNotifyWindow button:first-child { background-color: $accent; color: $on_accent; }
-#XfceNotifyWindow progressbar trough { background-color: $hover; border: none; border-radius: 3px; min-height: 5px; }
-#XfceNotifyWindow progressbar progress { background-color: $accent; border: none; border-radius: 3px; min-height: 5px; }
+#XfceNotifyWindow progressbar trough { background-color: $hover; border: none; border-radius: 5px; min-height: 5px; }
+#XfceNotifyWindow progressbar progress { background-color: $accent; border: none; border-radius: 5px; min-height: 5px; }
 """)
 
 

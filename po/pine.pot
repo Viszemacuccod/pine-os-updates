@@ -193,7 +193,7 @@ msgstr ""
 msgid "Accessibility"
 msgstr ""
 
-#: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_update.py:494
+#: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_update.py:499
 msgid "Pine Update"
 msgstr ""
 
@@ -553,7 +553,7 @@ msgstr ""
 msgid "Key repeat, Num Lock, layouts"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_devices.py:167 usr/lib/pine-settings/pg_system.py:556 usr/lib/pine-settings/pg_update.py:371
+#: usr/lib/pine-settings/pg_devices.py:167 usr/lib/pine-settings/pg_system.py:556 usr/lib/pine-settings/pg_update.py:376
 msgid "Open"
 msgstr ""
 
@@ -1573,148 +1573,180 @@ msgstr ""
 msgid "The language was not changed"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:278
+#: usr/lib/pine-settings/pg_update.py:238
+msgid "The administrator password was not given."
+msgstr ""
+
+#: usr/lib/pine-settings/pg_update.py:283
 msgid "Pine OS is updated"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:278
+#: usr/lib/pine-settings/pg_update.py:283
 msgid "Pine OS was not updated"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:301
+#: usr/lib/pine-settings/pg_update.py:306
 msgid "Security updates install by themselves"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:301
+#: usr/lib/pine-settings/pg_update.py:306
 msgid "Security updates are manual too"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:330
+#: usr/lib/pine-settings/pg_update.py:335
 msgid "Installing updates…"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:340
+#: usr/lib/pine-settings/pg_update.py:345
 msgid "Please don't turn off your computer. Shutting down is paused until this finishes. You can close this window: installing continues."
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:374
+#: usr/lib/pine-settings/pg_update.py:379
 msgid "Set up"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:376 usr/lib/pine-settings/pg_update.py:376
+#: usr/lib/pine-settings/pg_update.py:381 usr/lib/pine-settings/pg_update.py:381
 msgid "Restore points"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:380
+#: usr/lib/pine-settings/pg_update.py:385
 msgid "Your files and apps stay as they are. Restart afterwards to see every change."
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:380 usr/lib/pine-settings/pg_update.py:389 usr/lib/pine-settings/pg_update.py:417
+#: usr/lib/pine-settings/pg_update.py:385 usr/lib/pine-settings/pg_update.py:394 usr/lib/pine-settings/pg_update.py:422
 msgid "Update now"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:380
+#: usr/lib/pine-settings/pg_update.py:385
 msgid "Update to Pine OS {new}?"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:387
+#: usr/lib/pine-settings/pg_update.py:392
 msgid "System update"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:388
+#: usr/lib/pine-settings/pg_update.py:393
 msgid "Pine OS {old} is installed. Your files and apps stay as they are."
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:392
+#: usr/lib/pine-settings/pg_update.py:397
 msgid "What's new"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:393
+#: usr/lib/pine-settings/pg_update.py:398
 msgid "{n} changes"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:414
+#: usr/lib/pine-settings/pg_update.py:419
 msgid "Checking for updates…"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:416 usr/libexec/pine-update-notify:26
+#: usr/lib/pine-settings/pg_update.py:421 usr/libexec/pine-update-notify:26
 msgid "Pine OS {new} is available"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:427 usr/lib/pine-welcome/welcome.py:148
+#: usr/lib/pine-settings/pg_update.py:432 usr/lib/pine-welcome/welcome.py:148
 msgid "Check for updates"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:434
+#: usr/lib/pine-settings/pg_update.py:439
 msgid "Check again"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:435
+#: usr/lib/pine-settings/pg_update.py:440
 msgid "Updates"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:452
+#: usr/lib/pine-settings/pg_update.py:457
 msgid "Drivers"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:452
+#: usr/lib/pine-settings/pg_update.py:457
 msgid "Drivers and firmware packages for the parts of this computer"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:454
+#: usr/lib/pine-settings/pg_update.py:459
 msgid "No extra drivers needed"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:457 usr/lib/pine-settings/pg_update.py:468 usr/lib/pine-settings/pg_update.py:423
+#: usr/lib/pine-settings/pg_update.py:462 usr/lib/pine-settings/pg_update.py:473 usr/lib/pine-settings/pg_update.py:428
 msgid "Install"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:460
+#: usr/lib/pine-settings/pg_update.py:465
 msgid "Firmware"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:460
+#: usr/lib/pine-settings/pg_update.py:465
 msgid "Updates from the maker of this computer and its devices (via LVFS)"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:462
+#: usr/lib/pine-settings/pg_update.py:467
 msgid "Firmware updates are not available"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:464
+#: usr/lib/pine-settings/pg_update.py:469
 msgid "Firmware is up to date"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:468
+#: usr/lib/pine-settings/pg_update.py:473
 msgid "Keep the computer plugged in. It may restart to finish, and must not be turned off meanwhile."
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:468
+#: usr/lib/pine-settings/pg_update.py:473
 msgid "Update"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:475
+#: usr/lib/pine-settings/pg_update.py:480
 msgid "Restart to finish updating"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:475
+#: usr/lib/pine-settings/pg_update.py:480
 msgid "Some updates take effect after a restart"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:477
+#: usr/lib/pine-settings/pg_update.py:482
 msgid "Restart now"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:488
+#: usr/lib/pine-settings/pg_update.py:493
 msgid "More options"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:489
+#: usr/lib/pine-settings/pg_update.py:494
 msgid "Install security updates automatically"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_update.py:489
+#: usr/lib/pine-settings/pg_update.py:494
 msgid "Only security fixes, quietly in the background. Everything else waits for you."
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:128
+msgid "Screenshot copied"
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:129
+msgid "Paste it with Ctrl+V. Saved in Pictures, Screenshots."
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:130
+msgid "Paste it with Ctrl+V. It could not be saved."
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:135
+msgid "Show in Files"
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:245
+msgid "Drag over an area, or click a window. Esc cancels."
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:68
+msgid "Screenshots"
+msgstr ""
+
+#: usr/lib/pine-tools/screenshot.py:70 usr/lib/pine-tools/screenshot.py:131
+msgid "Screenshot"
 msgstr ""
 
 #: usr/lib/pine-welcome/welcome.py:131
@@ -1795,6 +1827,26 @@ msgstr ""
 
 #: usr/lib/pine-welcome/welcome.py:86
 msgid "Skip"
+msgstr ""
+
+#: usr/libexec/pine-disk-check:28
+msgid "the system disk"
+msgstr ""
+
+#: usr/libexec/pine-disk-check:28
+msgid "the disk of your files"
+msgstr ""
+
+#: usr/libexec/pine-disk-check:63
+msgid "Your disk is almost full"
+msgstr ""
+
+#: usr/libexec/pine-disk-check:63
+msgid "Your disk is full"
+msgstr ""
+
+#: usr/libexec/pine-disk-check:64
+msgid "Only {free} is left on {disk}. Clean up to free some space, so updates and apps keep working."
 msgstr ""
 
 #: usr/libexec/pine-update-notify:25

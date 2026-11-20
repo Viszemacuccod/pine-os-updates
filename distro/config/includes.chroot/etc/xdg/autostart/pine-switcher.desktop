@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pine Alt+Tab
+Comment=Switch windows with Alt+Tab, with a picture of each window
+Exec=pine-switcher --daemon
+OnlyShowIn=XFCE;
+NoDisplay=true

@@ -24,11 +24,11 @@ def install_swatch_css():
         # Mode preview cards: a tiny desktop with a window and a taskbar
         for mode, bg, win, bar, line in (("dark", "#06090c", "#111a1e", "#0b1215", "#26323a"),
                                          ("light", "#dfe6e2", "#ffffff", "#f3f5f4", "#c9d3ce")):
-            css += (f".pine-prev-{mode} {{ background: {bg}; border-radius: 3px; }}\n"
+            css += (f".pine-prev-{mode} {{ background: {bg}; border-radius: 5px; }}\n"
                     f".pine-prev-{mode} .win {{ background: {win}; border-radius: 2px; border: 1px solid {line}; }}\n"
-                    f".pine-prev-{mode} .bar {{ background: {bar}; border-radius: 0 0 3px 3px; }}\n"
+                    f".pine-prev-{mode} .bar {{ background: {bar}; border-radius: 0 0 5px 5px; }}\n"
                     f".pine-prev-{mode} .ln {{ background: {line}; border-radius: 2px; }}\n")
-        css += ".pine-prev-dot { background: var(--accent-bg-color); border-radius: 3px; }\n"
+        css += ".pine-prev-dot { background: var(--accent-bg-color); border-radius: 5px; }\n"
         _css.load_from_string(css)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), _css,
                                                   Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)

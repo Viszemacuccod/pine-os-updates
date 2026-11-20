@@ -21,7 +21,7 @@ QPushButton {
     background-color: #111A1E;
     color: #F2F4F3;
     border: 1px solid #22312F;
-    border-radius: 3px;
+    border-radius: 5px;
     padding: 8px 20px;
     min-height: 22px;
 }
@@ -44,7 +44,7 @@ QLineEdit, QComboBox, QSpinBox, QListView, QTreeView, QTableView, QPlainTextEdit
     background-color: #111A1E;
     color: #F2F4F3;
     border: 1px solid #22312F;
-    border-radius: 3px;
+    border-radius: 5px;
     padding: 5px 8px;
 }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #3CCF7D; }
@@ -55,7 +55,7 @@ QComboBox QAbstractItemView {
     selection-background-color: #3CCF7D;
     selection-color: #06090C;
 }
-QListView::item, QTreeView::item { padding: 4px; border-radius: 3px; }
+QListView::item, QTreeView::item { padding: 5px; border-radius: 5px; }
 QListView::item:hover, QTreeView::item:hover { background-color: #16232A; }
 QListView::item:selected, QTreeView::item:selected { background-color: #3CCF7D; color: #06090C; }
 QHeaderView::section { background-color: #0F171B; color: #8A9A93; border: none; padding: 6px; }
@@ -68,7 +68,7 @@ QRadioButton::indicator, QCheckBox::indicator {
     background-color: #0B1215;
 }
 QRadioButton::indicator { border-radius: 10px; }
-QCheckBox::indicator    { border-radius: 3px; }
+QCheckBox::indicator    { border-radius: 5px; }
 QRadioButton::indicator:checked, QCheckBox::indicator:checked {
     background-color: #3CCF7D;
     border-color: #3CCF7D;
@@ -79,19 +79,19 @@ QRadioButton::indicator:hover, QCheckBox::indicator:hover { border-color: #3CCF7
 QProgressBar {
     background-color: #111A1E;
     border: none;
-    border-radius: 3px;
+    border-radius: 5px;
     min-height: 10px;
     max-height: 10px;
     text-align: center;
     color: transparent;
 }
-QProgressBar::chunk { background-color: #3CCF7D; border-radius: 3px; }
+QProgressBar::chunk { background-color: #3CCF7D; border-radius: 5px; }
 
 /* Scroll bars */
 QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
-QScrollBar::handle:vertical { background: #22312F; border-radius: 3px; min-height: 30px; }
+QScrollBar::handle:vertical { background: #22312F; border-radius: 5px; min-height: 30px; }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 0; }
-QScrollBar::handle:horizontal { background: #22312F; border-radius: 3px; min-width: 30px; }
+QScrollBar::handle:horizontal { background: #22312F; border-radius: 5px; min-width: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 

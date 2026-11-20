@@ -76,7 +76,11 @@ Version: $V
 Architecture: all
 Maintainer: Pine OS project <pine-os@localhost>
 Installed-Size: $SIZE
-Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom,
+ file-roller, nemo-fileroller, 7zip, unar, zip, unzip, wmctrl, xdotool, fonts-inter, gettext-base, libglib2.0-bin,
+ 7zip-rar, unrar, bzip2, xz-utils, zstd, lzip, lz4, lzop, lrzip, brotli, ncompress, cabextract,
+ arj, lhasa, unace, unalz, rpm2cpio, binutils, wine, wine64, fonts-wine, wine-binfmt, binfmt-support,
+ winetricks, zenity, icoextract-thumbnailer, gamemode, timeshift
 Section: x11
 Priority: optional
 Description: Pine OS desktop: settings, Quick Settings, themes and setup
@@ -95,6 +99,10 @@ set -e
 
 # Version number (os-release is diverted from base-files by the build)
 if [ -f /usr/share/pine/os-release ]; then
+    # (Debian's base-files updates would bring Debian's os-release back otherwise)
+    if ! dpkg-divert --list /usr/lib/os-release | grep -q .; then
+        dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+    fi
     cp /usr/share/pine/os-release /usr/lib/os-release
     . /usr/lib/os-release
     printf '%s \\n \\l\n\n' "$PRETTY_NAME" > /etc/issue

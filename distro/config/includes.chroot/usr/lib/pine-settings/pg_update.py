@@ -216,8 +216,10 @@ def run_step(cmd, task, share=(0.0, 1.0)):
     """Run one install command, turning its output into progress. Returns the exit code."""
     set_progress(task, share[0])
     try:
-        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                             env=dict(os.environ, LC_ALL="C.UTF-8"))
+        # (no --noninteractive for pkcon: it would also stop the password dialog, and installing
+        # needs the administrator password; -y answers pkcon's own questions)
+        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, env=dict(os.environ, LC_ALL="C.UTF-8"))
     except OSError:
         return 127
     lo, hi = share
@@ -231,7 +233,10 @@ def run_step(cmd, task, share=(0.0, 1.0)):
         if s:
             set_progress(f"{task} ({s.group(1).strip().lower()})", STATE["fraction"])
     rc = p.wait()
-    return rc if pk_ok(rc, "".join(output)) else 1
+    text = "".join(output)
+    if "authentication" in text.lower() and FAILED.search(text):
+        STATE["why"] = c._("The administrator password was not given.")
+    return rc if pk_ok(rc, text) else 1
 
 
 def install(what):
@@ -239,7 +244,7 @@ def install(what):
     ("firmware", device)."""
     app = Gio.Application.get_default()
     app.hold()                                   # keep going if the window is closed
-    STATE.update(phase="installing", error=None, task="Getting ready…", fraction=0.0)
+    STATE.update(phase="installing", error=None, task="Getting ready…", fraction=0.0, why=None)
     c.WINDOW.refresh()
 
     def work():
@@ -248,7 +253,7 @@ def install(what):
             if what == "all":
                 steps = []
                 if STATE["system"]:
-                    cmd = ["pkcon", "update", "-y", "--noninteractive", "--plain"]
+                    cmd = ["pkcon", "update", "-y", "--plain"]
                     if STATE["pine"]:
                         # by name, so the new Pine OS version waits for its own button
                         cmd += [p["name"] for p in STATE["system"]]
@@ -259,10 +264,10 @@ def install(what):
                     share = (i / len(steps), (i + 1) / len(steps))
                     ok = run_step(cmd, task, share) in (0, 5) and ok   # 5 = nothing to do
             elif what == "pine":
-                ok = run_step(["pkcon", "update", "-y", "--noninteractive", "--plain", PINE_PKG],
+                ok = run_step(["pkcon", "update", "-y", "--plain", PINE_PKG],
                               "Updating Pine OS") in (0, 5)
             elif what[0] == "driver":
-                ok = run_step(["pkcon", "install", "-y", "--noninteractive", "--plain"] + what[1]["pkgs"],
+                ok = run_step(["pkcon", "install", "-y", "--plain"] + what[1]["pkgs"],
                               f"Installing {what[1]['title']}") == 0
             elif what[0] == "firmware":
                 ok = run_step(["fwupdmgr", "update", what[1]["id"], "-y", "--no-reboot-check"],
@@ -273,7 +278,7 @@ def install(what):
         ok = ok is True
         app.release()
         STATE.update(phase="idle", ui=None, fraction=None,
-                     error=None if ok else "Some updates were not installed. Try again later.")
+                     error=None if ok else STATE.get("why") or "Some updates were not installed. Try again later.")
         if what == "pine":
             msg = c._("Pine OS is updated") if ok else c._("Pine OS was not updated")
         else:
