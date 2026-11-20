@@ -88,6 +88,23 @@ check:checked, radio:checked { background-image: none; background-color: @pine_a
 scale highlight, progressbar progress, levelbar block.filled { background-image: none; background-color: @pine_accent; border-color: @pine_accent_dark; }
 entry:focus, spinbutton:focus { border-color: @pine_accent; box-shadow: inset 0 0 0 1px @pine_accent; }
 *:link { color: $link; }
+/* Programs that ask the theme for its colors by name (Alt+Tab, Files) get the Pine accent
+   too, not Adwaita's blue */
+@define-color theme_selected_bg_color $accent;
+@define-color theme_selected_fg_color $on_accent;
+@define-color selected_bg_color $accent;
+@define-color selected_fg_color $on_accent;
+
+/* Selection box (holding the left mouse button and dragging, on the desktop and in Files):
+   a faint accent tint with a thin accent line, so what is underneath stays visible.
+   Nemo draws the box with its view's style plus the "rubberband" class, so this must beat
+   the ".view" background above (it made the box a solid dark rectangle). */
+.view.rubberband, .rubberband, rubberband, iconview rubberband, treeview.view rubberband,
+flowbox rubberband, .nemo-desktop.rubberband, .nemo-desktop .rubberband {
+  background-color: alpha($accent, 0.16);
+  border: 1px solid alpha($accent, 0.85);
+  border-radius: 0;
+}
 
 /* Title bar buttons of apps that draw their own title bar: like the Pine window frames
    (grey squares, 5 px corners) */

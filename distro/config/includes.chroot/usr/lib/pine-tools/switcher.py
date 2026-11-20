@@ -8,7 +8,8 @@ the keyboard shortcut only sends it "next" or "prev" over D-Bus (/usr/bin/pine-s
   Alt+Shift+Tab       backwards
   arrows, mouse       choose; releasing Alt, Enter or a click switches; Esc cancels
 A quick Alt+Tab switches straight away, without showing the switcher.
-Minimized windows show their app icon (X has no picture of them).
+Minimized windows show their app icon (X has no picture of them). In Game mode every window
+shows only its app icon: no pictures are taken, the memory and the CPU stay with the game.
 """
 import os
 import subprocess
@@ -24,12 +25,15 @@ GLib.set_prgname("pine-switcher")
 from gi.repository import Gdk, GdkPixbuf, GdkX11, Gio, Gtk, Pango  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, "/usr/lib/pine-settings")
 import x11  # noqa: E402
+import game  # noqa: E402  (Game mode: icons only)
 
 import gettext  # noqa: E402
 _ = gettext.translation("pine", fallback=True).gettext
 
 THUMB_W, THUMB_H = 216, 136
+ICON_W, ICON_H = 132, 84  # Game mode: app icons only, smaller cards
 SHOW_DELAY = 130          # ms: a quicker Alt+Tab switches without showing anything
 
 CSS = b"""
@@ -101,7 +105,8 @@ def app_icon(xid, size):
 
 
 class Card(Gtk.EventBox):
-    def __init__(self, sw, index, xid):
+    def __init__(self, sw, index, xid, pictures=True):
+        w, h = (THUMB_W, THUMB_H) if pictures else (ICON_W, ICON_H)
         super().__init__()
         self.xid = xid
         self.get_style_context().add_class("card")
@@ -119,14 +124,14 @@ class Card(Gtk.EventBox):
         box.pack_start(head, False, False, 0)
         area = Gtk.Box()
         area.get_style_context().add_class("thumb")
-        area.set_size_request(THUMB_W, THUMB_H)
-        pic = thumbnail(xid, x11.minimized(xid))
-        img = Gtk.Image.new_from_pixbuf(pic if pic else app_icon(xid, 64))
+        area.set_size_request(w, h)
+        pic = thumbnail(xid, x11.minimized(xid)) if pictures else None
+        img = Gtk.Image.new_from_pixbuf(pic if pic else app_icon(xid, 64 if pictures else 48))
         img.set_hexpand(True)
         img.set_vexpand(True)
         area.pack_start(img, True, True, 0)
         box.pack_start(area, False, False, 0)
-        box.set_size_request(THUMB_W, -1)
+        box.set_size_request(w, -1)
         self.add(box)
         self.add_events(Gdk.EventMask.POINTER_MOTION_MASK)
         # only a real mouse move selects (not the card that happens to be under the pointer)
@@ -224,7 +229,9 @@ class Switcher(Gtk.Application):
         mon = Gdk.Display.get_default().get_monitor_at_point(*self.pointer()) \
             or Gdk.Display.get_default().get_primary_monitor()
         wa = mon.get_workarea()
-        per_row = max(1, min(len(self.windows), (wa.width - 80) // (THUMB_W + 28)))
+        pictures = not game.active()
+        card_w = THUMB_W if pictures else ICON_W
+        per_row = max(1, min(len(self.windows), (wa.width - 80) // (card_w + 28)))
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
                            max_children_per_line=per_row, min_children_per_line=min(per_row, len(self.windows)),
                            column_spacing=6, row_spacing=6, margin=10)
@@ -232,7 +239,7 @@ class Switcher(Gtk.Application):
         self.cards = []
         self.start_pointer = None
         for i, xid in enumerate(self.windows):
-            card = Card(self, i, xid)
+            card = Card(self, i, xid, pictures)
             self.cards.append(card)
             flow.add(card)
         for child in flow.get_children():

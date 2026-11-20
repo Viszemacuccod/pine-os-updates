@@ -6,6 +6,8 @@
 - Az Alt+Tab minden ablakról képet mutat; az Altot nyomva tartva a Tabbal választhatsz, egy gyors Alt+Tab azonnal vált
 - Képernyőkép, mint a Windowsban: Super+Shift+S, majd húzd át egy területen, vagy kattints egy ablakra. A Print az egész képernyőt, az Alt+Print az aktív ablakot fényképezi. Mindegyik a vágólapra kerül (Ctrl+V), és a Képek mappába mentődik
 - Figyelmeztetés, ha majdnem megtelt a lemez, egy Takarítás gombbal
+- A Játék mód szünetelteti, ami nem kell: nincs ablakelőnézet (tálca, Alt+Tab), nincsenek felugró értesítések, az asztali ikonok és a háttérfolyamatok pihennek, amíg ki nem kapcsolod
+- A kijelölő téglalap (bal egérgombbal húzva az asztalon vagy a Fájlokban) ismét átlátszó, vékony kiemelőszínű kerettel
 
 ## 0.8.6
 - A Pine Update telepítéskor ismét kéri a rendszergazdai jelszót (eddig hibával leállt)

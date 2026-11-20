@@ -355,45 +355,20 @@ def set_night_light(on, save=True):
 
 # ---------------------------------------------------------------- notifications (xfce4-notifyd's log)
 # ---------------------------------------------------------------- game mode
-# On: gamemode's performance settings (CPU at full speed, game first) for as long as it is on,
-# and no compositor (picom: shadows and animations cost frames). Off: everything back.
-GAME_PID = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "pine-game-mode.pid")
+# Everything that is only nice to have pauses for the game (pine-settings/game.py):
+# gamemode, no compositor, no window pictures, no pop-ups, paused helpers.
+import game  # noqa: E402
 
 
 def game_mode():
-    try:
-        with open(GAME_PID) as f:
-            os.kill(int(f.read().strip()), 0)
-        return True
-    except (OSError, ValueError):
-        return False
+    return game.active()
 
 
 def set_game_mode(on):
-    if on and not game_mode():
-        if shutil.which("gamemoderun"):
-            p = subprocess.Popen(["gamemoderun", "sleep", "infinity"], stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            with open(GAME_PID, "w") as f:
-                f.write(str(p.pid))
-        else:   # without gamemode: still a marker, so the tile and picom follow
-            p = subprocess.Popen(["sleep", "infinity"], start_new_session=True)
-            with open(GAME_PID, "w") as f:
-                f.write(str(p.pid))
-        run(["pkill", "-x", "picom"])
-    elif not on:
-        try:
-            with open(GAME_PID) as f:
-                os.killpg(int(f.read().strip()), 15)
-        except (OSError, ValueError):
-            pass
-        try:
-            os.remove(GAME_PID)
-        except OSError:
-            pass
-        if not run(["pgrep", "-x", "picom"])[0] == 0:
-            subprocess.Popen(["picom"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, start_new_session=True)
+    if on:
+        game.turn_on()
+    else:
+        game.turn_off()
 
 
 def dnd():

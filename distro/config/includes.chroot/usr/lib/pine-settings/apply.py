@@ -145,11 +145,33 @@ def new_keys_087():
                 q("-p", f"/commands/custom/{key}", "-n", "-t", "string", "-s", cmd)
 
 
+def refresh_user_themes():
+    """0.8.7: a user's own accent color lives in their own copy of the Pine themes
+    (~/.local/share/themes), which an update doesn't reach: write it again with the new
+    theme (see-through selection box, Pine accent for apps that use the theme's colors)."""
+    import theme
+    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    themes = os.path.join(data, "themes")
+    if os.path.isdir(os.path.join(themes, "Pine-Dark")) or os.path.isdir(os.path.join(themes, "Pine-Light")):
+        theme.write_themes(themes, theme.saved()[1])
+
+
+def game_mode_leftovers():
+    """Signed out with Game mode on: put back what it paused (taskbar previews, pop-ups...)."""
+    try:
+        import game
+        game.after_signin()
+    except Exception as e:  # never stop the sign-in for this
+        print("pine-settings --apply: game mode:", e)
+
+
 def main():
     cfg = c.load_config()
     apply_displays(cfg)
     apply_input(cfg)
     refresh_gtk4_colors()
+    game_mode_leftovers()
     migrate_once("middle-click-new-window", middle_click_new_window)
     migrate_once("new-keys-0.8.7", new_keys_087)
+    migrate_once("themes-selection-box", refresh_user_themes)
     return 0
