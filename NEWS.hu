@@ -1,0 +1,13 @@
+# Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
+# Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
+
+## 0.8.5
+- A Fájlok mindenhol a Nemo: az asztali ikonok, a mappák megnyitása és a Kuka is
+- Windows-programok: az .exe és .msi fájlok Wine-nal nyílnak, jobb klikkes Telepítés opcióval
+- Jobb klikkes Kicsomagolás minden archívumtípusra (.rar, .7z, .zip, .tar és még sok más)
+- Új értesítési központ: simább, és nem ugrik el, ha törlöd az értesítéseket
+- Nyugodtabb asztal: Inter betűtípus mindenhol, finom 3px-es sarkok, maximalizált ablakon szögletes
+- Ablakelőnézet a tálcán, ablakelrendezés Super+Z-vel, Játék mód a Gyorsbeállításokban
+- Visszaállítási pontok frissítés előtt (Timeshift), telefon párosítás (Valent)
+- Rejtett rendszerbetöltő menü: a Pine OS rögtön indul, Windowsba a Beállításokból lehet újraindítani
+- A Pine OS frissítései mostantól a Pine Update-ben érkeznek

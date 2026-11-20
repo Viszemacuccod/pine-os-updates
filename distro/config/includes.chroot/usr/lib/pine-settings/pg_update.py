@@ -7,6 +7,11 @@
 While installing, the computer can't be shut down, restarted or put to sleep (a logind
 inhibitor), and closing the window doesn't stop it. Only security updates may install by
 themselves (the switch at the bottom); nothing else happens without the user.
+
+A new Pine OS version (the pine-desktop package from the Pine repository) is shown apart
+from the other updates, as a system update with its news (the Pine-News fields of the
+package, written by tools/build-pine-debs.sh from NEWS). "Install" for the other updates
+leaves it alone: it is only installed with its own "Update now" button.
 """
 import datetime
 import json
@@ -22,8 +27,9 @@ PAGES, SEARCH = {}, []
 AUTO_FILE = "/etc/apt/apt.conf.d/20auto-upgrades"
 WHY = "Updates are being installed. Please wait until they finish."
 
+PINE_PKG = "pine-desktop"
 STATE = {"phase": "idle", "checked": None, "error": None,
-         "system": [], "apps": [], "drivers": [], "firmware": [],
+         "system": [], "apps": [], "drivers": [], "firmware": [], "pine": None,
          "task": "", "fraction": None, "ui": None}
 
 
@@ -46,6 +52,45 @@ def installed(pkg):
 def available(pkg):
     _, out, _ = c.run(["apt-cache", "policy", pkg])
     return re.search(r"Candidate: (?!\(none\))\S+", out) is not None
+
+
+def pine_version():
+    """The Pine OS version this computer runs (os-release)."""
+    try:
+        with open("/etc/os-release") as f:
+            m = re.search(r'^VERSION_ID="?([^"\n]+)', f.read(), re.M)
+            return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
+def pine_news(version):
+    """What's new in that version, in the user's language if there is a text for it:
+    the "- " lines of the package's Pine-News(-<lang>) field."""
+    _, out, _ = c.run(["apt-cache", "show", f"{PINE_PKG}={version}"])
+    fields, cur = {}, None
+    for line in out.split("\n\n")[0].splitlines():
+        if line[:1] in (" ", "\t") and cur:
+            fields[cur].append(line.strip())
+        elif ":" in line:
+            cur, _, val = line.partition(":")
+            fields[cur] = [val.strip()] if val.strip() else []
+        else:
+            cur = None
+    for lang in [l.split(".")[0] for l in GLib.get_language_names()] + [""]:
+        key = f"Pine-News-{lang}" if lang else "Pine-News"
+        if key in fields:
+            return [l[1:].strip() if l.startswith("-") else l for l in fields[key] if l and l != "."]
+    return []
+
+
+def find_pine(system):
+    """Takes pine-desktop out of the system updates: {"old", "new", "news"} or None."""
+    for p in system:
+        if p["name"] == PINE_PKG:
+            system.remove(p)
+            return {"old": pine_version() or p["old"], "new": p["new"], "news": pine_news(p["new"])}
+    return None
 
 
 def find_drivers():
@@ -111,14 +156,16 @@ def check():
         _, out, _ = c.run(["apt", "list", "--upgradable"], timeout=120)
         _, fp, _ = c.run(["flatpak", "remote-ls", "--updates", "--columns=name,application"], timeout=180)
         apps = [{"name": l.split("\t")[0], "id": (l.split("\t") + [""])[1]} for l in fp.splitlines() if l.strip()]
-        return ok, parse_debs(out), apps, find_drivers(), find_firmware()
+        system = parse_debs(out)
+        pine = find_pine(system)
+        return ok, system, pine, apps, find_drivers(), find_firmware()
 
     def done(res):
         if isinstance(res, Exception):
             STATE.update(phase="idle", error=str(res))
         else:
-            ok, system, apps, drivers, firmware = res
-            STATE.update(phase="idle", system=system, apps=apps, drivers=drivers, firmware=firmware,
+            ok, system, pine, apps, drivers, firmware = res
+            STATE.update(phase="idle", system=system, pine=pine, apps=apps, drivers=drivers, firmware=firmware,
                          checked=datetime.datetime.now() if ok else STATE["checked"],
                          error=None if ok else "Could not check for updates. Are you connected to the internet?")
         if c.WINDOW:
@@ -188,7 +235,8 @@ def run_step(cmd, task, share=(0.0, 1.0)):
 
 
 def install(what):
-    """what: "all" (system + apps), ("driver", item) or ("firmware", device)."""
+    """what: "all" (system + apps), "pine" (the new Pine OS version), ("driver", item) or
+    ("firmware", device)."""
     app = Gio.Application.get_default()
     app.hold()                                   # keep going if the window is closed
     STATE.update(phase="installing", error=None, task="Getting ready…", fraction=0.0)
@@ -200,13 +248,19 @@ def install(what):
             if what == "all":
                 steps = []
                 if STATE["system"]:
-                    steps.append((["pkcon", "update", "-y", "--noninteractive", "--plain"],
-                                  "Downloading and installing system updates"))
+                    cmd = ["pkcon", "update", "-y", "--noninteractive", "--plain"]
+                    if STATE["pine"]:
+                        # by name, so the new Pine OS version waits for its own button
+                        cmd += [p["name"] for p in STATE["system"]]
+                    steps.append((cmd, "Downloading and installing system updates"))
                 if STATE["apps"]:
                     steps.append((["flatpak", "update", "-y", "--noninteractive"], "Updating apps"))
                 for i, (cmd, task) in enumerate(steps):
                     share = (i / len(steps), (i + 1) / len(steps))
                     ok = run_step(cmd, task, share) in (0, 5) and ok   # 5 = nothing to do
+            elif what == "pine":
+                ok = run_step(["pkcon", "update", "-y", "--noninteractive", "--plain", PINE_PKG],
+                              "Updating Pine OS") in (0, 5)
             elif what[0] == "driver":
                 ok = run_step(["pkcon", "install", "-y", "--noninteractive", "--plain"] + what[1]["pkgs"],
                               f"Installing {what[1]['title']}") == 0
@@ -220,7 +274,10 @@ def install(what):
         app.release()
         STATE.update(phase="idle", ui=None, fraction=None,
                      error=None if ok else "Some updates were not installed. Try again later.")
-        msg = "Updates installed" if ok else "Some updates were not installed"
+        if what == "pine":
+            msg = c._("Pine OS is updated") if ok else c._("Pine OS was not updated")
+        else:
+            msg = "Updates installed" if ok else "Some updates were not installed"
         if c.WINDOW and c.WINDOW.get_visible():
             c.toast(msg)
             check()                                 # show what is left (normally nothing)
@@ -319,6 +376,32 @@ def restore_group():
     return c.group("Restore points", None, [c.row("Restore points", sub, "document-revert-symbolic", btn)])
 
 
+def confirm_pine(p):
+    c.confirm(c._("Update to Pine OS {new}?").format(new=p["new"]),
+              "Your files and apps stay as they are. Restart afterwards to see every change.",
+              "Update now", lambda: install("pine"))
+
+
+def pine_group(p):
+    """The new Pine OS version: its own card, with what's new."""
+    g = c.group("System update")
+    sub = c._("Pine OS {old} is installed. Your files and apps stay as they are.").format(old=p["old"])
+    btn = c.button("Update now", lambda: confirm_pine(p), "suggested-action", "software-update-available-symbolic")
+    g.add(c.row(f"Pine OS {p['new']}", sub, "pine-logo", btn))
+    if p["news"]:
+        ex = Adw.ExpanderRow(title=GLib.markup_escape_text(c._("What's new")),
+                             subtitle=GLib.markup_escape_text(c._("{n} changes").format(n=len(p["news"]))))
+        ex.add_prefix(Gtk.Image.new_from_icon_name("starred-symbolic"))
+        ex.set_expanded(True)
+        for line in p["news"]:
+            r = Adw.ActionRow(title=GLib.markup_escape_text(line))
+            r.set_title_lines(0)
+            r.add_prefix(Gtk.Image.new_from_icon_name("object-select-symbolic"))
+            ex.add_row(r)
+        g.add(ex)
+    return g
+
+
 def build_update():
     s = STATE
     busy = s["phase"] in ("checking", "installing")
@@ -329,6 +412,10 @@ def build_update():
         hero = progress_hero()
     elif s["phase"] == "checking":
         hero = c.hero(widget=c.spinner(), title="Checking for updates…", subtitle=s["task"])
+    elif s["pine"] and not n_updates:
+        hero = c.hero("software-update-available-symbolic", c._("Pine OS {new} is available").format(new=s["pine"]["new"]),
+                      checked, c.button("Update now", lambda: confirm_pine(s["pine"]), "suggested-action",
+                                        "software-update-available-symbolic"))
     elif n_updates:
         sec = sum(1 for p in s["system"] if p["security"])
         hero = c.hero("software-update-available-symbolic", f"{n_updates} update{'s' if n_updates != 1 else ''} available",
@@ -339,6 +426,8 @@ def build_update():
         hero = c.hero("security-high-symbolic", title, s["error"] or checked,
                       c.button("Check for updates", check, "suggested-action", "view-refresh-symbolic"))
     groups = [hero]
+    if s["pine"] and not busy:
+        groups.append(pine_group(s["pine"]))
 
     if n_updates and not busy:
         again =c.button(None, check, "flat", "view-refresh-symbolic")

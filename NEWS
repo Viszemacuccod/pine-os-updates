@@ -1,0 +1,14 @@
+# What's new in Pine OS (shown in Settings > Pine Update before updating).
+# One section per version, "## <version>", then one "- " line per change.
+# The Hungarian text is in NEWS.hu (same format).
+
+## 0.8.5
+- Files is Nemo everywhere: the desktop icons, opening folders and the trash too
+- Windows programs: .exe and .msi files open with Wine, with a right-click Install option
+- Right-click Extract for every archive type (.rar, .7z, .zip, .tar and more)
+- New notification center: smoother, and it stays in place when you clear notifications
+- Calmer desktop: Inter font everywhere, small 3px corners, square corners on maximized windows
+- Window previews on the taskbar, Snap layouts with Super+Z, Game mode in Quick Settings
+- Restore points before updates (Timeshift), phone pairing (Valent)
+- The boot menu is hidden: Pine OS starts straight away, restart into Windows from Settings
+- Pine OS updates now come through Pine Update

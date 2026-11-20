@@ -50,6 +50,25 @@ chmod 755 "$PKG"/usr/bin/pine-* "$PKG"/usr/libexec/pine-* "$PKG"/etc/grub.d/05_p
 # when the file is unchanged)
 ( cd "$PKG" && find etc -type f | sed 's|^|/|' | sort ) > "$PKG/DEBIAN/conffiles"
 
+# What's new in this version (NEWS, NEWS.hu): shipped in the package and in its control fields
+# Pine-News / Pine-News-<lang>, so Pine Update can show it before anything is downloaded
+news_of() {   # news_of FILE -> the "- " lines of this version's section
+    awk -v v="## $V" '$0 == v {on=1; next} /^## / {on=0} on && /^- / {print}' "$1"
+}
+news_field() {  # news_field NAME FILE -> a multi-line control field (or nothing)
+    [ -f "$2" ] || return 0
+    n=$(news_of "$2")
+    [ -n "$n" ] || return 0
+    printf '%s:\n' "$1"
+    printf '%s\n' "$n" | sed 's/^/ /'
+}
+NEWS_FIELDS=$( news_field Pine-News "$ROOT/NEWS"
+               for f in "$ROOT"/NEWS.*; do [ -f "$f" ] && news_field "Pine-News-${f##*.}" "$f"; done )
+[ -n "$(news_of "$ROOT/NEWS" 2>/dev/null)" ] || echo "note: NEWS has no '## $V' section (Pine Update will show no news)"
+for f in "$ROOT"/NEWS "$ROOT"/NEWS.*; do
+    [ -f "$f" ] && install -m 644 "$f" "$PKG/usr/share/pine/$(basename "$f")"
+done
+
 SIZE=$(du -sk --exclude=DEBIAN "$PKG" | cut -f1)
 cat > "$PKG/DEBIAN/control" <<EOF
 Package: pine-desktop
@@ -65,6 +84,7 @@ Description: Pine OS desktop: settings, Quick Settings, themes and setup
  window frames and boot screens, and how the Pine desktop is set up (taskbar, Files,
  Windows programs, archives, updates). Updating this package brings the changes of a
  new Pine OS version to an installed system.
+$NEWS_FIELDS
 EOF
 
 cat > "$PKG/DEBIAN/postinst" <<'EOF'
@@ -148,7 +168,7 @@ if [ "$1" = "--repo" ]; then
 Origin: Pine OS
 Label: Pine OS
 Codename: pine
-Architectures: all amd64
+Architectures: amd64
 Components: main
 Description: Pine OS updates
 SignWith: $PINE_REPO_KEY

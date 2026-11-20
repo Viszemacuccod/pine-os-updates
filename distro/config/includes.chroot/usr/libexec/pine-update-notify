@@ -10,10 +10,24 @@ sleep 180                                    # let the computer settle after sig
 
 # Refresh the package lists (allowed without a password) and count what is waiting
 pkcon refresh --noninteractive >/dev/null 2>&1 || exit 0
-n=$(apt list --upgradable 2>/dev/null | grep -c 'upgradable from')
+list=$(apt list --upgradable 2>/dev/null)
+n=$(printf '%s\n' "$list" | grep 'upgradable from' | grep -vc '^pine-desktop/')
 apps=$(flatpak remote-ls --updates --columns=application 2>/dev/null | grep -c .)
 total=$((n + apps))
 mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+
+# Pine's translations (po/, tools/i18n.py), or the English text
+tr() { gettext pine "$1" 2>/dev/null || printf '%s' "$1"; }
+
+# A new Pine OS version: its own note (it is a system update, not one of the many packages)
+pine=$(printf '%s\n' "$list" | sed -n 's|^pine-desktop/[^ ]* \([^ ]*\) .*upgradable from.*|\1|p')
+if [ -n "$pine" ]; then
+    answer=$(notify-send -a "Pine Update" -i pine-logo -w -A open="$(tr 'Open Pine Update')" \
+        "$(tr 'Pine OS {new} is available' | sed "s/{new}/$pine/")" \
+        "$(tr 'A new version of Pine OS is ready. See what is new and update whenever it suits you.')")
+    [ "$answer" = "open" ] && exec pine-settings update
+    exit 0
+fi
 [ "$total" -gt 0 ] || exit 0
 
 if [ "$total" = 1 ]; then text="1 update is ready to install."; else text="$total updates are ready to install."; fi

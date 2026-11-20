@@ -22,6 +22,8 @@ SRC = os.path.join(ROOT, "distro/config/includes.chroot")
 PO_DIR = os.path.join(ROOT, "po")
 FILES = (glob.glob(f"{SRC}/usr/lib/pine-settings/*.py") + glob.glob(f"{SRC}/usr/lib/pine-quick/*.py")
          + glob.glob(f"{SRC}/usr/lib/pine-welcome/*.py") + [f"{SRC}/usr/bin/pine-snap"])
+# shell scripts translate with tr 'Text' (a small gettext wrapper in the script)
+SHELL_FILES = [f"{SRC}/usr/libexec/pine-update-notify"]
 
 # helper name -> positions of its user-visible text arguments, and keyword names
 HELPERS = {
@@ -79,6 +81,11 @@ def extract():
             for a in args:
                 for s in strings_in(a):
                     found.setdefault(s, []).append(f"{rel}:{node.lineno}")
+    for path in SHELL_FILES:
+        rel = os.path.relpath(path, SRC)
+        for n, line in enumerate(open(path, encoding="utf-8"), 1):
+            for s in re.findall(r"\$\(tr '([^']+)'", line):
+                found.setdefault(s, []).append(f"{rel}:{n}")
     return found
 
 
