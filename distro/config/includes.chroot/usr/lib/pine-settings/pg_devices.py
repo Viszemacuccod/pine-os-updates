@@ -152,12 +152,32 @@ def build_devices():
         c.row("Mouse & touchpad", "Pointer speed, scrolling, primary button, taps", "input-mouse-symbolic", nav="mouse"),
         c.row("Keyboard", "Key repeat, Num Lock, layouts", "input-keyboard-symbolic", nav="keyboard"),
     ])
-    return c.page(DEVICES_TITLE, *[g for g in (bluetooth_group(), others) if g])
+    return c.page(DEVICES_TITLE, *[g for g in (bluetooth_group(), phone_group(), others) if g])
+
+
+# ================================================================ Your phone (Valent)
+PHONE_APP = "ca.andyholmes.Valent"
+
+
+def phone_group():
+    """Phone link: files both ways, the phone's notifications and texts on this computer.
+    Valent (from the App Store) talks to the KDE Connect app on Android."""
+    rc, _o, _e = c.run(["flatpak", "info", PHONE_APP])
+    if rc == 0:
+        btn = c.button("Open", lambda: c.run_async(["flatpak", "run", PHONE_APP]))
+        sub = "Send files, see your phone's notifications and texts here"
+    else:
+        btn = c.button("Get it", lambda: c.run_async(["flatpak", "run", "io.github.kolunmi.Bazaar",
+                                                       f"appstream://{PHONE_APP}"]), "suggested-action")
+        sub = "Install Phone Link from the App Store, then get KDE Connect on your Android phone"
+    btn.set_valign(Gtk.Align.CENTER)
+    return c.group("Your phone", None, [c.row("Phone Link", sub, "phone-symbolic", btn)])
 
 
 register("devices", DEVICES_TITLE, build_devices, search=[
-    ("Bluetooth", "Headphones, wireless mouse, pair device"), ("Add device", "Pair Bluetooth device")]
-    if has_bluetooth() else [("Devices", "Printers, mouse, keyboard")])
+    ("Bluetooth", "Headphones, wireless mouse, pair device"), ("Add device", "Pair Bluetooth device"),
+    ("Phone Link", "Phone, Android, KDE Connect, send files")]
+    if has_bluetooth() else [("Devices", "Printers, mouse, keyboard"), ("Phone Link", "Phone, Android, KDE Connect")])
 
 
 # ================================================================ Mouse & touchpad

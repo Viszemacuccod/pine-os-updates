@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Pine OS: XFCE's default session without "Thunar --daemon" (Pine has no Thunar; Files is Nemo) -->
+<!-- Pine OS: XFCE's default session without the Thunar daemon (Pine has no Thunar; Files is Nemo) -->
 <channel name="xfce4-session" version="1.0">
   <property name="general" type="empty">
     <property name="FailsafeSessionName" type="string" value="Failsafe"/>

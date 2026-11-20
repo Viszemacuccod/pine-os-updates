@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pine OS: restart into the other system on this computer (e.g. Windows) for one start only.
+# Pine Settings > Startup > "Restart into Windows" runs this as administrator.
+# The entries os-prober adds to the boot menu are the ones with "--class os".
+# grub-reboot works because Pine's GRUB uses GRUB_DEFAULT=saved (/etc/default/grub.d/pine.cfg).
+set -e
+CFG=/boot/grub/grub.cfg
+entry=$(grep -E "^menuentry .*--class os" "$CFG" | head -n 1 | cut -d"'" -f2)
+if [ -z "$entry" ]; then
+    echo "pine-restart-other: no other system in the boot menu" >&2
+    exit 1
+fi
+grub-reboot "$entry"
+systemctl reboot

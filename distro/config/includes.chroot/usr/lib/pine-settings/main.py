@@ -45,6 +45,11 @@ SEARCH = []    # (title, subtitle, page id)
 for m in MODULES:
     PAGES.update(m.PAGES)
     SEARCH.extend(m.SEARCH)
+# In the user's language (common._; untranslated text stays English)
+NAV = [(pid, common._(label), icon) for pid, label, icon in NAV]
+for _info in PAGES.values():
+    _info["title"] = common._(_info["title"])
+SEARCH[:] = [(common._(t), common._(s), p) for t, s, p in SEARCH]
 
 # Names that may be given on the command line
 ALIASES = {"bluetooth": "devices", "wifi": "network", "background": "personal",

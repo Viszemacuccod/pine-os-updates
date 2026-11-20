@@ -17,6 +17,16 @@ DEFAULT_ACCENT = "#3ccf7d"
 # The main window registers itself here (navigation and toasts)
 WINDOW = None
 
+# ---------------------------------------------------------------- translations
+# The helpers below translate what they show (po/ in the Pine OS project, tools/i18n.py),
+# so pages keep plain English strings. Untranslated text is shown as it is.
+import gettext  # noqa: E402
+_TR = gettext.translation("pine", fallback=True)
+
+
+def _(text):
+    return _TR.gettext(text) if isinstance(text, str) and text else text
+
 
 # ---------------------------------------------------------------- commands
 def run(cmd, input=None, timeout=20, env=None):
@@ -96,6 +106,14 @@ def xset(channel, prop, value, typ):
     run(["xfconf-query", "-c", channel, "-p", prop, "-n", "-t", typ, "-s", str(value)])
 
 
+
+def set_font(font):
+    """The interface font (e.g. "Inter 10") for every app: XFCE / GTK 3 apps (xsettings),
+    GTK 4 and Flatpak apps (GNOME setting) and the desktop icons (Nemo)."""
+    xset("xsettings", "/Gtk/FontName", font, "string")
+    run(["gsettings", "set", "org.gnome.desktop.interface", "font-name", font])
+    run(["gsettings", "set", "org.nemo.desktop", "font", font])
+
 def xlist(channel):
     rc, out, _ = run(["xfconf-query", "-c", channel, "-l"])
     return out.split() if rc == 0 else []
@@ -124,7 +142,7 @@ def save_config(**changes):
 # ---------------------------------------------------------------- feedback
 def toast(text):
     if WINDOW:
-        WINDOW.toast(text)
+        WINDOW.toast(_(text))
 
 
 def go(page_id):
@@ -133,9 +151,9 @@ def go(page_id):
 
 
 def confirm(heading, body, ok_label, on_ok, destructive=False):
-    d = Adw.AlertDialog(heading=heading, body=body)
-    d.add_response("cancel", "Cancel")
-    d.add_response("ok", ok_label)
+    d = Adw.AlertDialog(heading=_(heading), body=_(body))
+    d.add_response("cancel", _("Cancel"))
+    d.add_response("ok", _(ok_label))
     d.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE if destructive
                               else Adw.ResponseAppearance.SUGGESTED)
     d.set_default_response("ok")
@@ -144,8 +162,8 @@ def confirm(heading, body, ok_label, on_ok, destructive=False):
 
 
 def error(heading, body):
-    d = Adw.AlertDialog(heading=heading, body=body)
-    d.add_response("ok", "OK")
+    d = Adw.AlertDialog(heading=_(heading), body=_(body))
+    d.add_response("ok", _("OK"))
     d.present(WINDOW)
 
 
@@ -153,7 +171,7 @@ def error(heading, body):
 def page(title, *groups):
     """An Adw.PreferencesPage holding the given groups."""
     p = Adw.PreferencesPage()
-    p.set_title(title)
+    p.set_title(_(title))
     for g in groups:
         if g is not None:
             p.add(g)
@@ -163,9 +181,9 @@ def page(title, *groups):
 def group(title=None, description=None, rows=(), suffix=None):
     g = Adw.PreferencesGroup()
     if title:
-        g.set_title(GLib.markup_escape_text(title))
+        g.set_title(GLib.markup_escape_text(_(title)))
     if description:
-        g.set_description(GLib.markup_escape_text(description))
+        g.set_description(GLib.markup_escape_text(_(description)))
     if suffix:
         g.set_header_suffix(suffix)
     for r in rows:
@@ -183,9 +201,9 @@ def _icon(row, icon):
 
 def row(title, subtitle=None, icon=None, suffix=None, on_click=None, nav=None):
     """A plain row. nav="page-id" makes it open that page (with a > arrow)."""
-    r = Adw.ActionRow(title=GLib.markup_escape_text(title))
+    r = Adw.ActionRow(title=GLib.markup_escape_text(_(title)))
     if subtitle:
-        r.set_subtitle(GLib.markup_escape_text(subtitle))
+        r.set_subtitle(GLib.markup_escape_text(_(subtitle)))
     _icon(r, icon)
     if suffix is not None:
         for w in suffix if isinstance(suffix, (list, tuple)) else [suffix]:
@@ -202,9 +220,9 @@ def row(title, subtitle=None, icon=None, suffix=None, on_click=None, nav=None):
 
 
 def switch_row(title, subtitle, active, on_change, icon=None):
-    r = Adw.SwitchRow(title=GLib.markup_escape_text(title))
+    r = Adw.SwitchRow(title=GLib.markup_escape_text(_(title)))
     if subtitle:
-        r.set_subtitle(GLib.markup_escape_text(subtitle))
+        r.set_subtitle(GLib.markup_escape_text(_(subtitle)))
     _icon(r, icon)
     r.set_active(bool(active))
     r.connect("notify::active", lambda w, _p: on_change(w.get_active()))
@@ -213,11 +231,11 @@ def switch_row(title, subtitle, active, on_change, icon=None):
 
 def combo_row(title, subtitle, options, selected, on_change, icon=None, search=False):
     """options: list of labels. selected: index. on_change(index)."""
-    r = Adw.ComboRow(title=GLib.markup_escape_text(title))
+    r = Adw.ComboRow(title=GLib.markup_escape_text(_(title)))
     if subtitle:
-        r.set_subtitle(GLib.markup_escape_text(subtitle))
+        r.set_subtitle(GLib.markup_escape_text(_(subtitle)))
     _icon(r, icon)
-    r.set_model(Gtk.StringList.new([str(o) for o in options]))
+    r.set_model(Gtk.StringList.new([_(str(o)) for o in options]))
     if search:
         r.set_enable_search(True)
         r.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
@@ -229,9 +247,9 @@ def combo_row(title, subtitle, options, selected, on_change, icon=None, search=F
 
 def slider_row(title, subtitle, lo, hi, step, value, on_change, icon=None, delay=200, fmt=None):
     """A row with a slider; on_change(value) runs shortly after the user stops moving it."""
-    r = Adw.ActionRow(title=GLib.markup_escape_text(title))
+    r = Adw.ActionRow(title=GLib.markup_escape_text(_(title)))
     if subtitle:
-        r.set_subtitle(GLib.markup_escape_text(subtitle))
+        r.set_subtitle(GLib.markup_escape_text(_(subtitle)))
     _icon(r, icon)
     scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, lo, hi, step)
     scale.set_value(value)
@@ -262,12 +280,12 @@ def slider_row(title, subtitle, lo, hi, step, value, on_change, icon=None, delay
 def button(label, on_click, style=None, icon=None):
     b = Gtk.Button()
     if icon and label:
-        content = Adw.ButtonContent(icon_name=icon, label=label)
+        content = Adw.ButtonContent(icon_name=icon, label=_(label))
         b.set_child(content)
     elif icon:
         b.set_icon_name(icon)
     else:
-        b.set_label(label)
+        b.set_label(_(label))
     if style:
         b.add_css_class(style)
     b.set_valign(Gtk.Align.CENTER)
@@ -276,7 +294,7 @@ def button(label, on_click, style=None, icon=None):
 
 
 def pill(text, style="pine-pill"):
-    lbl = Gtk.Label(label=text)
+    lbl = Gtk.Label(label=_(text))
     lbl.add_css_class(style)
     lbl.set_valign(Gtk.Align.CENTER)
     return lbl
@@ -301,12 +319,12 @@ def hero(icon=None, title="", subtitle="", suffix=None, widget=None):
         badge.add_css_class("pine-badge")
         box.append(badge)
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-    t = Gtk.Label(label=title, xalign=0, wrap=True)
+    t = Gtk.Label(label=_(title), xalign=0, wrap=True)
     t.add_css_class("title-2")
     texts.append(t)
     s = None
     if subtitle:
-        s = Gtk.Label(label=subtitle, xalign=0, wrap=True)
+        s = Gtk.Label(label=_(subtitle), xalign=0, wrap=True)
         s.add_css_class("dim-label")
         texts.append(s)
     box.append(texts)
@@ -322,7 +340,7 @@ def hero(icon=None, title="", subtitle="", suffix=None, widget=None):
 def dialog(title, content, width=460, height=-1):
     """A simple dialog window with a header bar holding `content`."""
     d = Adw.Dialog()
-    d.set_title(title)
+    d.set_title(_(title))
     d.set_content_width(width)
     if height > 0:
         d.set_content_height(height)

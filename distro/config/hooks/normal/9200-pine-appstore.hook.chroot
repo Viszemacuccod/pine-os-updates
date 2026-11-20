@@ -41,11 +41,16 @@ for l in lines:
         section = l
     if section == "[Desktop Entry]" and re.match(r"(Name|GenericName|Comment)(\[[^\]]+\])?=", l):
         continue
+    if section == "[Desktop Entry]" and l.startswith("StartupWMClass="):
+        continue
     out.append(l)
     if l == "[Desktop Entry]":
         out.append("Name=App Store")
         out += [f"Name[{lang}]={name}" for lang, name in generic]
         out.append("Comment=Find and install apps")
+        # Bazaar's window says "bazaar" (WM_CLASS), not its app id: without this the
+        # taskbar can't tell the open window belongs to this entry and shows a gear icon
+        out.append("StartupWMClass=bazaar")
 open(dst, "w", encoding="utf-8").write("\n".join(out) + "\n")
 print(f"pine-appstore: menu entry {dst}")
 EOF

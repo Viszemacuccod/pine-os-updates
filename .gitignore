@@ -29,3 +29,8 @@ distro/config/package-lists/live.list.chroot
 releases/
 # test virtual machine (VirtualBox files)
 vm/
+
+# Python bytecode, Pine update packages and their apt repository (tools/build-pine-debs.sh)
+__pycache__/
+build/
+repo/

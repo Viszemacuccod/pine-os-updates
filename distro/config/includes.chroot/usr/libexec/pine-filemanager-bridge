@@ -1,0 +1,253 @@
+#!/usr/bin/python3
+"""Pine OS: answers XFCE's calls to "the Thunar file manager" (D-Bus name org.xfce.FileManager).
+
+Pine has no Thunar: Files is Nemo. Some XFCE parts (the desktop, xfdesktop, when it draws
+icons itself) still ask Thunar over D-Bus to open folders, start apps (.desktop shortcuts),
+copy, rename or delete files. Without an answer they show "The name org.xfce.FileManager was
+not provided by any .service files". This small service takes that name and does the work
+with Nemo and GLib instead. D-Bus starts it when needed; it quits after a minute of rest.
+"""
+import os
+import subprocess
+import sys
+
+from gi.repository import Gio, GLib
+
+NAME = "org.xfce.FileManager"
+PATH = "/org/xfce/FileManager"
+IDLE_SECONDS = 60
+
+XML = """
+<node>
+  <interface name="org.xfce.FileManager">
+    <method name="DisplayChooserDialog">
+      <arg type="s" name="uri"/><arg type="b" name="open"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="DisplayFolder">
+      <arg type="s" name="uri"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="DisplayFolderAndSelect">
+      <arg type="s" name="uri"/><arg type="s" name="filename"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="DisplayFileProperties">
+      <arg type="s" name="uri"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="Launch">
+      <arg type="s" name="uri"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="Execute">
+      <arg type="s" name="working_directory"/><arg type="s" name="uri"/><arg type="as" name="files"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="DisplayPreferencesDialog">
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="LaunchFiles">
+      <arg type="s" name="working_directory"/><arg type="as" name="filenames"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="RenameFile">
+      <arg type="s" name="uri"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="CreateFile">
+      <arg type="s" name="parent_directory"/><arg type="s" name="content_type"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="CreateFileFromTemplate">
+      <arg type="s" name="parent_directory"/><arg type="s" name="template_uri"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="CopyTo">
+      <arg type="s" name="working_directory"/><arg type="as" name="source_filenames"/>
+      <arg type="as" name="target_filenames"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="CopyInto">
+      <arg type="s" name="working_directory"/><arg type="as" name="source_filenames"/>
+      <arg type="s" name="target_filename"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="MoveInto">
+      <arg type="s" name="working_directory"/><arg type="as" name="source_filenames"/>
+      <arg type="s" name="target_filename"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="LinkInto">
+      <arg type="s" name="working_directory"/><arg type="as" name="source_filenames"/>
+      <arg type="s" name="target_filename"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="UnlinkFiles">
+      <arg type="s" name="working_directory"/><arg type="as" name="filenames"/>
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+  </interface>
+  <interface name="org.xfce.Trash">
+    <method name="DisplayTrash">
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="EmptyTrash">
+      <arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="MoveToTrash">
+      <arg type="as" name="filenames"/><arg type="s" name="display"/><arg type="s" name="startup_id"/>
+    </method>
+    <method name="QueryTrash">
+      <arg type="b" name="full" direction="out"/>
+    </method>
+    <signal name="TrashChanged">
+      <arg type="b" name="full"/>
+    </signal>
+  </interface>
+</node>
+"""
+
+loop = GLib.MainLoop()
+idle_id = 0
+
+
+def rest_timer():
+    """Quit after a minute without calls (D-Bus starts us again when needed)."""
+    global idle_id
+    if idle_id:
+        GLib.source_remove(idle_id)
+    idle_id = GLib.timeout_add_seconds(IDLE_SECONDS, lambda: (loop.quit(), False)[1])
+
+
+def gfile(name, cwd=None):
+    """A path or a URI (both are used by XFCE) as a Gio.File."""
+    if "://" in name or name.startswith(("file:", "trash:")):
+        return Gio.File.new_for_uri(name)
+    return Gio.File.new_for_commandline_arg_and_cwd(name, cwd or os.path.expanduser("~"))
+
+
+def spawn(*argv):
+    subprocess.Popen(list(argv), stdin=subprocess.DEVNULL, start_new_session=True)
+
+
+def files_open(*names):
+    spawn("nemo", *names)
+
+
+def launch(f, args=()):
+    """Open a file the way a double-click would: .desktop shortcuts start their app,
+    programs run, everything else opens in its default app."""
+    path = f.get_path()
+    if path and path.endswith(".desktop") and os.path.isfile(path):
+        app = Gio.DesktopAppInfo.new_from_filename(path)
+        if app is not None:
+            app.launch([gfile(a) for a in args], None)
+            return
+    if path and os.path.isdir(path):
+        files_open(f.get_uri())
+        return
+    if path and os.path.isfile(path) and os.access(path, os.X_OK) and not args:
+        info = f.query_info("standard::content-type", Gio.FileQueryInfoFlags.NONE, None)
+        ctype = info.get_content_type() or ""
+        if Gio.content_type_can_be_executable(ctype) and not ctype.startswith("text/"):
+            subprocess.Popen([path], cwd=os.path.dirname(path), start_new_session=True)
+            return
+    Gio.AppInfo.launch_default_for_uri(f.get_uri(), None)
+
+
+def unique_child(parent, name):
+    child = parent.get_child(name)
+    base, ext = os.path.splitext(name)
+    n = 2
+    while child.query_exists(None):
+        child = parent.get_child(f"{base} ({n}){ext}")
+        n += 1
+    return child
+
+
+def gio_op(op, sources, target, cwd):
+    """copy / move / link files into a folder (or to new names), in the background."""
+    targets = target if isinstance(target, list) else None
+    for i, s in enumerate(sources):
+        src = gfile(s, cwd)
+        dst = gfile(targets[i], cwd) if targets else gfile(target, cwd).get_child(src.get_basename())
+        if op == "link":
+            dst.make_symbolic_link(src.get_path() or src.get_uri(), None)
+        else:
+            spawn("gio", op, src.get_uri(), dst.get_uri())
+
+
+def trash_full():
+    try:
+        info = Gio.File.new_for_uri("trash:///").query_info("trash::item-count", Gio.FileQueryInfoFlags.NONE, None)
+        return info.get_attribute_uint32("trash::item-count") > 0
+    except GLib.Error:
+        return False
+
+
+def handle(method, a):
+    if method == "DisplayFolder":
+        files_open(a[0])
+    elif method in ("DisplayFolderAndSelect",):
+        files_open(gfile(a[0]).get_child(a[1]).get_uri())
+    elif method in ("DisplayFileProperties", "RenameFile"):
+        # Nemo opens the folder with the file selected (F2 renames, Alt+Enter: properties)
+        files_open(gfile(a[0]).get_uri())
+    elif method == "DisplayChooserDialog":
+        spawn("nemo-open-with", gfile(a[0]).get_uri())
+    elif method == "Launch":
+        launch(gfile(a[0]))
+    elif method == "Execute":
+        launch(gfile(a[1], a[0]), a[2])
+    elif method == "LaunchFiles":
+        for name in a[1]:
+            launch(gfile(name, a[0]))
+    elif method == "DisplayPreferencesDialog":
+        files_open()
+    elif method == "CreateFile":
+        folder = gfile(a[0])
+        if a[1] == "inode/directory":
+            unique_child(folder, "New Folder").make_directory(None)
+        else:
+            unique_child(folder, "New File").create(Gio.FileCreateFlags.NONE, None).close(None)
+    elif method == "CreateFileFromTemplate":
+        tpl = gfile(a[1])
+        tpl.copy(unique_child(gfile(a[0]), tpl.get_basename()), Gio.FileCopyFlags.NONE, None, None, None)
+    elif method == "CopyTo":
+        gio_op("copy", a[1], list(a[2]), a[0])
+    elif method == "CopyInto":
+        gio_op("copy", a[1], a[2], a[0])
+    elif method == "MoveInto":
+        gio_op("move", a[1], a[2], a[0])
+    elif method == "LinkInto":
+        gio_op("link", a[1], a[2], a[0])
+    elif method == "UnlinkFiles":
+        # to the Trash, not gone for good: it can be brought back
+        spawn("gio", "trash", *[gfile(n, a[0]).get_uri() for n in a[1]])
+    elif method == "DisplayTrash":
+        files_open("trash:///")
+    elif method == "EmptyTrash":
+        spawn("gio", "trash", "--empty")
+    elif method == "MoveToTrash":
+        spawn("gio", "trash", *[gfile(n).get_uri() for n in a[0]])
+    elif method == "QueryTrash":
+        return GLib.Variant("(b)", (trash_full(),))
+    return None
+
+
+def on_call(conn, sender, path, iface, method, params, invocation):
+    rest_timer()
+    try:
+        invocation.return_value(handle(method, params.unpack()))
+    except Exception as e:  # report it to the caller instead of crashing
+        print(f"pine-filemanager-bridge: {method}: {e}", file=sys.stderr)
+        invocation.return_dbus_error("org.xfce.FileManager.Error", str(e))
+
+
+def on_bus(conn, _name):
+    for iface in Gio.DBusNodeInfo.new_for_xml(XML).interfaces:
+        conn.register_object(PATH, iface, on_call, None, None)
+
+
+def main():
+    Gio.bus_own_name(Gio.BusType.SESSION, NAME, Gio.BusNameOwnerFlags.NONE,
+                     on_bus, None, lambda *_: loop.quit())
+    rest_timer()
+    loop.run()
+
+
+if __name__ == "__main__":
+    main()

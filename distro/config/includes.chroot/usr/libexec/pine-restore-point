@@ -1,0 +1,22 @@
+#!/bin/sh
+# Pine OS: a restore point (Timeshift) before packages change, at most once a day.
+# apt runs this before installing (Pine Update, App installs, "sudo apt upgrade"):
+# /etc/apt/apt.conf.d/80pine-restore-point. Only when Timeshift has been set up
+# (Settings > Pine Update > Restore points); never stops the update.
+CFG=/etc/timeshift/timeshift.json
+STAMP=/var/lib/pine/last-restore-point
+[ -f "$CFG" ] || exit 0
+command -v timeshift >/dev/null 2>&1 || exit 0
+# Timeshift set up but without a backup disk chosen: nothing to do
+grep -q '"backup_device_uuid" *: *"[^"]' "$CFG" || exit 0
+if [ -f "$STAMP" ] && [ -n "$(find "$STAMP" -mmin -1440 2>/dev/null)" ]; then
+    exit 0
+fi
+mkdir -p /var/lib/pine
+echo "Pine OS: making a restore point before the update (Timeshift)..."
+if timeshift --create --comments "Before updates" --tags D --scripted >/var/log/pine-restore-point.log 2>&1; then
+    touch "$STAMP"
+else
+    echo "Pine OS: no restore point this time (see /var/log/pine-restore-point.log)"
+fi
+exit 0

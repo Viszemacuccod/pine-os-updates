@@ -3,8 +3,10 @@
  - Pine OS USB stick: ask (5 s, Esc = install again) or start the installed Pine OS at once
    (/boot/grub/pine-usb-start-directly, read by the USB stick's boot menu; it still asks after a
    start that failed, see hook 9120-pine-installed-entry)
- - Boot menu: hidden (default) or shown for 3 seconds (/etc/pine/show-boot-menu, read by
-   /etc/default/grub.d/pine.cfg; update-grub)
+ - Boot menu: hidden (default, also next to Windows: Esc while starting shows it) or shown
+   for 3 seconds (/etc/pine/show-boot-menu, read by /etc/default/grub.d/pine.cfg; update-grub)
+ - Restart into Windows (or another system): grub-reboot picks it for the next start only
+   (GRUB_DEFAULT=saved in pine.cfg)
  - Basic graphics: once / until switched back (pine_safe_next in /boot/grub/grubenv, see
    /etc/grub.d/05_pine_safe_graphics)
  - Startup apps (apps that start when you sign in)
@@ -68,10 +70,47 @@ def boot_menu_group():
         c.toast("Saving…")
         as_admin(f"{flag} && update-grub", "The boot menu shows at every start" if on else "The boot menu is hidden again",
                  "The boot menu could not be changed")
-    return c.group("Boot menu", None, [
+    rows = [
         c.switch_row("Show the boot menu", "For 3 seconds at every start: choose another system or advanced options. "
-                     "(With Windows next to Pine OS it always shows.)", shown, set_menu, "view-list-symbolic"),
-    ])
+                     "When it is off, press Esc while the computer starts to see it.",
+                     shown, set_menu, "view-list-symbolic"),
+    ]
+    other = other_system()
+    if other:
+        rows.append(c.row(f"Restart into {other_name(other)}", "Only for the next start; after that Pine OS starts again",
+                          "system-reboot-symbolic", c.button("Restart", lambda: restart_into(other))))
+    return c.group("Boot menu", None, rows)
+
+
+def other_system():
+    """The boot menu entry of another system on this computer (e.g. Windows), or None.
+    os-prober's entries are the ones with "--class os" in grub.cfg."""
+    try:
+        with open("/boot/grub/grub.cfg", errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("menuentry ") and "--class os" in line:
+                    q = line[len("menuentry "):].lstrip()[:1]
+                    if q in "'\"":
+                        return line.split(q)[1]
+    except OSError:
+        # grub.cfg can be readable by root only: then look for a Windows disk instead
+        # (Windows always makes a "Microsoft reserved" partition on GPT disks)
+        rc, out, _ = c.run(["lsblk", "-rno", "PARTTYPE"])
+        if rc == 0 and "e3c9e316-0b5c-4db8-817d-f92df00215ae" in out.lower():
+            return "?Windows"
+    return None
+
+
+def other_name(entry):
+    if entry.startswith("?"):
+        return entry[1:] or "the other system"
+    return "Windows" if "windows" in entry.lower() else entry.split(" (on ")[0]
+
+
+def restart_into(entry):
+    # /usr/libexec/pine-restart-other finds the entry itself (grub.cfg is root's) and restarts
+    as_admin("/usr/libexec/pine-restart-other", "Restarting…", "Could not restart into the other system")
 
 
 def graphics_group():

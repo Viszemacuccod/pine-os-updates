@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Install with Windows support
+Comment=Install this Windows program (Wine)
+Exec=pine-run-windows %F
+Icon-Name=system-software-install
+Selection=s
+Extensions=msi;
+Mimetypes=application/x-msi;

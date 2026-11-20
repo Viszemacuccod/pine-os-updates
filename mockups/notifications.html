@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #0a0e10; --page-fg: #dfe6e2; --page-muted: #8a9a93; --page-card: #10171a; --page-line: rgba(255,255,255,.08);
+  --accent: #3ccf7d; --on-accent: #06210f;
+  --spring: cubic-bezier(.2, .9, .25, 1.15);
+  --smooth: cubic-bezier(.25, .8, .25, 1);
+}
+:root[data-theme="light"] { --page: #eef2f0; --page-fg: #14201b; --page-muted: #5e6e67; --page-card: #ffffff; --page-line: rgba(0,0,0,.08); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --page: #eef2f0; --page-fg: #14201b; --page-muted: #5e6e67; --page-card: #ffffff; --page-line: rgba(0,0,0,.08); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--page-fg); font: 14px/1.5 Inter, "Noto Sans", system-ui, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lead { color: var(--page-muted); margin: 0 0 16px; max-width: 900px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ctl-label { color: var(--page-muted); font-size: 13px; margin-right: 4px; }
+.seg { display: inline-flex; background: var(--page-card); border: 1px solid var(--page-line); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--page-fg); font: inherit; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn { border: 1px solid var(--page-line); background: var(--page-card); color: var(--page-fg); font: inherit; font-size: 13px;
+  padding: 7px 12px; border-radius: 9px; cursor: pointer; transition: border-color .15s, transform .1s; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+.scroller { overflow-x: auto; border-radius: 14px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 22px; }
+.notes div { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 12px; padding: 12px 14px; }
+.notes b { display: block; margin-bottom: 4px; }
+.notes p { margin: 0; color: var(--page-muted); font-size: 13px; }
+.notes .old { opacity: .8; }
+.notes .old b { color: #e5484d; }
+
+/* ================= the desktop (Pine palette) ================= */
+.screen {
+  --bg: #0b1215; --raised: #121b20; --card: rgba(255,255,255,.055); --card-hover: rgba(255,255,255,.085);
+  --tile: rgba(255,255,255,.07); --tile-hover: rgba(255,255,255,.11);
+  --fg: #f2f4f3; --fg2: #c9d3ce; --muted: #8a9a93; --line: rgba(255,255,255,.08);
+  --glass: rgba(18,27,32,.86); --shadow: 0 18px 50px rgba(0,0,0,.55); --shadow-s: 0 8px 26px rgba(0,0,0,.45);
+  --badge-ring: #0e1518; --danger: #e5484d;
+  position: relative; min-width: 900px; aspect-ratio: 16 / 9.4; overflow: hidden; border-radius: 14px;
+  color: var(--fg); user-select: none; font-size: 13.5px;
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 75%, rgba(60,207,125,.18), transparent 70%),
+    radial-gradient(ellipse at 55% 25%, #12291e 0%, #06090c 72%);
+  transition: background .4s;
+}
+.screen.light {
+  --bg: #f3f5f4; --raised: #ffffff; --card: rgba(0,0,0,.035); --card-hover: rgba(0,0,0,.06);
+  --tile: rgba(0,0,0,.05); --tile-hover: rgba(0,0,0,.09);
+  --fg: #14201b; --fg2: #2f3d37; --muted: #5e6e67; --line: rgba(0,0,0,.09);
+  --glass: rgba(255,255,255,.88); --shadow: 0 18px 50px rgba(0,0,0,.18); --shadow-s: 0 8px 26px rgba(0,0,0,.14);
+  --badge-ring: #f3f5f4;
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 75%, rgba(60,207,125,.25), transparent 70%),
+    radial-gradient(ellipse at 55% 25%, #e3f3ea 0%, #b9d8c6 75%);
+}
+.logo-big { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; opacity: .85; pointer-events: none; }
+.logo-big b { display: block; font: 700 34px Inter; letter-spacing: .3px; margin-top: 6px; }
+.logo-big b span { color: var(--accent); }
+.desk-icons { position: absolute; left: 18px; top: 14px; display: grid; gap: 16px; }
+.desk-icon { width: 76px; text-align: center; font-size: 12.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.screen.light .desk-icon { color: #14201b; text-shadow: none; }
+.desk-icon .di { width: 46px; height: 46px; margin: 0 auto 4px; border-radius: 10px; display: grid; place-items: center; }
+.desk-icon .di svg { width: 26px; height: 26px; }
+
+/* ---------- taskbar ---------- */
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; z-index: 30; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 8px; background: rgba(7,11,13,.78); border-top: 1px solid rgba(255,255,255,.06);
+  backdrop-filter: blur(20px) saturate(130%); color: #f2f4f3; }
+.screen.light .bar { background: rgba(243,245,244,.86); border-top-color: rgba(0,0,0,.07); color: #14201b; }
+.bar-l, .bar-r { display: flex; align-items: center; gap: 2px; }
+.bb { position: relative; height: 40px; min-width: 40px; padding: 0 9px; border: 0; border-radius: 10px; background: none;
+  color: inherit; font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+.bb:hover, .bb.on { background: rgba(255,255,255,.08); }
+.screen.light .bb:hover, .screen.light .bb.on { background: rgba(0,0,0,.06); }
+.bb svg { width: 18px; height: 18px; }
+.bb.tree svg { width: 24px; height: 24px; }
+.bb.app .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; }
+.bb.app .ic svg { width: 16px; height: 16px; }
+.clock { flex-direction: column; gap: 0; line-height: 1.15; padding: 0 12px; font-variant-numeric: tabular-nums; }
+.clock .t { font-size: 13px; font-weight: 500; }
+.clock .d { font-size: 11.5px; opacity: .7; }
+.clock-wrap { display: flex; align-items: center; gap: 8px; }
+.moon { width: 15px; height: 15px; opacity: 0; transform: scale(.4) rotate(-40deg); transition: opacity .25s, transform .35s var(--spring); }
+.dnd .moon { opacity: .85; transform: none; }
+.badge { position: absolute; top: 3px; right: 2px; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px;
+  background: var(--accent); color: var(--on-accent); font: 700 10.5px/17px Inter; text-align: center;
+  box-shadow: 0 0 0 2px var(--badge-ring); transform: scale(0); transition: transform .3s var(--spring); }
+.badge.show { transform: scale(1); }
+.badge.pop { animation: pop .45s var(--spring); }
+.dnd .badge { background: var(--muted); color: var(--bg); }
+@keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+
+/* ---------- toasts (pop-up notifications) ---------- */
+.toasts { position: absolute; right: 12px; bottom: 64px; width: 360px; z-index: 40; display: flex; flex-direction: column-reverse;
+  pointer-events: none; }
+.toast-slot { overflow: visible; }
+.toast { pointer-events: auto; position: relative; margin-top: 10px; background: var(--glass); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow-s); backdrop-filter: blur(24px) saturate(140%); overflow: hidden;
+  cursor: pointer; touch-action: pan-y; }
+.toast .prog { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); opacity: .7;
+  transform-origin: left; animation: shrink linear forwards; }
+.toast:hover .prog { animation-play-state: paused; }
+.toast.critical { border-color: rgba(229,72,77,.55); }
+.toast.critical .prog { display: none; }
+@keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---------- a notification (same look in toasts and in the center) ---------- */
+.n { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 3px 12px; padding: 12px 14px 12px 12px; }
+.n .ico { grid-row: span 3; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+.n .ico svg { width: 19px; height: 19px; }
+.n .meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; padding-right: 24px; }
+.n .meta .app { font-weight: 600; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
+.n .title { font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+.n .body { color: var(--fg2); font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.n.expanded .body { -webkit-line-clamp: unset; }
+.n .pbar { height: 5px; border-radius: 3px; background: var(--tile); margin-top: 7px; overflow: hidden; }
+.n .pbar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .3s; }
+.n .acts { grid-column: 2; display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.n .acts button { border: 0; font: 600 12.5px Inter; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  background: var(--tile); color: var(--fg); transition: background .15s; }
+.n .acts button:hover { background: var(--tile-hover); }
+.n .acts button.main { background: var(--accent); color: var(--on-accent); }
+.n .x { position: absolute; top: 9px; right: 9px; width: 24px; height: 24px; border: 0; border-radius: 7px; background: var(--tile);
+  color: var(--fg); display: grid; place-items: center; cursor: pointer; opacity: 0; transform: scale(.7);
+  transition: opacity .15s, transform .2s var(--spring), background .15s; }
+.n .x svg { width: 12px; height: 12px; }
+.n .x:hover { background: var(--tile-hover); }
+.toast:hover .x, .card:hover .x, .n .x:focus-visible { opacity: 1; transform: none; }
+.n .unread { position: absolute; left: 4px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--accent); }
+
+/* ---------- notification center ---------- */
+.nc { position: absolute; right: 12px; bottom: 64px; width: 380px; z-index: 45; background: var(--glass); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow); backdrop-filter: blur(28px) saturate(140%); overflow: hidden;
+  transform-origin: 85% 100%; display: flex; flex-direction: column;
+  transition: opacity .2s, transform .28s var(--spring), visibility 0s .28s; opacity: 0; transform: translateY(14px) scale(.97); visibility: hidden; }
+.nc.open { opacity: 1; transform: none; visibility: visible; transition: opacity .18s, transform .32s var(--spring), visibility 0s; }
+.nc-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 6px 16px; }
+.nc-head h2 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.nc-head .count { font-size: 11.5px; font-weight: 700; background: var(--tile); color: var(--fg2); padding: 1px 8px; border-radius: 9px;
+  transition: opacity .2s; }
+.link { border: 0; background: none; color: var(--accent); font: 600 12.5px Inter; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  transition: opacity .2s, background .15s; }
+.screen.light .link { color: #1f8a51; }
+.link:hover { background: var(--tile); }
+.link[hidden] { display: none; }
+.nc { max-height: calc(100% - 76px); }
+.nc > * { flex-shrink: 0; }
+.nc > .nc-list { flex: 0 1 auto; min-height: 60px; }
+.nc-list { overflow-y: auto; max-height: 380px; padding: 2px 10px 10px; scrollbar-width: thin; }
+.grp { margin-top: 8px; }
+.grp-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px 6px; font-size: 12px; color: var(--muted); }
+.grp-head .gname { font-weight: 600; color: var(--fg2); }
+.grp-head .gcount { background: var(--tile); padding: 0 7px; border-radius: 8px; font-weight: 600; font-size: 11px; }
+.grp-head .sp { flex: 1; }
+.grp-head button { border: 0; background: none; color: var(--muted); font: 600 11.5px Inter; padding: 3px 7px; border-radius: 6px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 3px; }
+.grp-head button:hover { background: var(--tile); color: var(--fg); }
+.grp-head button svg { width: 12px; height: 12px; transition: transform .25s var(--smooth); }
+.grp.collapsed .grp-head .tog svg { transform: rotate(-90deg); }
+.cards { position: relative; }
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px;
+  transition: background .15s; touch-action: pan-y; cursor: grab; overflow: hidden; }
+.card:hover { background: var(--card-hover); }
+.card:active { cursor: grabbing; }
+/* collapsed group: the newest card on top of a small stack */
+.grp.collapsed .card:not(:first-child) { display: none; }
+.grp.collapsed .cards::after, .grp.collapsed .cards::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0px; height: 6px;
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; background: var(--card); }
+.grp.collapsed.has2 .cards { padding-bottom: 6px; }
+.grp.collapsed.has3 .cards { padding-bottom: 11px; }
+.grp.collapsed .cards::before { display: none; }
+.grp.collapsed.has3 .cards::before { display: block; left: 20px; right: 20px; bottom: 0; }
+.grp.collapsed.has3 .cards::after { bottom: 5px; }
+.grp.collapsed:not(.has2):not(.has3) .cards::after { display: none; }
+
+.empty { display: grid; place-items: center; text-align: center; color: var(--muted); padding: 30px 0 26px; }
+.empty svg { width: 34px; height: 34px; opacity: .55; margin-bottom: 8px; }
+.empty.wiggle svg { animation: wiggle .8s var(--smooth); transform-origin: 50% 10%; }
+@keyframes wiggle { 0%,100% { transform: rotate(0); } 20% { transform: rotate(16deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
+
+.nc-dnd { display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 16px; border-top: 1px solid var(--line); }
+.nc-dnd svg { width: 17px; height: 17px; opacity: .8; }
+.nc-dnd .lbl { flex: 1; }
+.nc-dnd .lbl small { display: block; color: var(--muted); font-size: 11.5px; }
+.switch { width: 40px; height: 22px; border-radius: 11px; background: var(--tile-hover); position: relative; cursor: pointer; border: 0; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  transition: transform .25s var(--spring); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(18px); }
+
+.nc-cal { background: rgba(0,0,0,.14); border-top: 1px solid var(--line); }
+.screen.light .nc-cal { background: rgba(0,0,0,.03); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 9px 16px; cursor: pointer; }
+.cal-head b { font-size: 13.5px; }
+.cal-head svg { width: 14px; height: 14px; transition: transform .3s var(--smooth); color: var(--muted); }
+.nc-cal.closed .cal-head svg { transform: rotate(180deg); }
+.cal-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s var(--smooth); }
+.nc-cal.closed .cal-body { grid-template-rows: 0fr; }
+.cal-body > div { overflow: hidden; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 12px 12px; text-align: center; font-size: 12px; }
+.cal-grid span { height: 30px; display: grid; place-items: center; border-radius: 50%; }
+.cal-grid .dn { color: var(--muted); font-size: 11px; height: 22px; }
+.cal-grid .out { opacity: .3; }
+.cal-grid .today { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Értesítések: az új változat (0.8.5)</h1>
+  <p class="lead">Interaktív minta. Küldj értesítéseket a gombokkal, kattints az órára az értesítési központhoz, törölj X-szel vagy
+    <b>húzd jobbra</b> a kártyát. Az ablak alja mindig a tálcán marad: törléskor a kártyák simán összecsúsznak, az ablak felülről lefelé zsugorodik.</p>
+
+  <div class="controls">
+    <div class="group"><span class="ctl-label">Küldj:</span>
+      <button class="btn primary" data-send="msg">Üzenet</button>
+      <button class="btn" data-send="dl">Letöltés</button>
+      <button class="btn" data-send="update">Frissítés</button>
+      <button class="btn" data-send="usb">USB</button>
+      <button class="btn" data-send="battery">Akku lemerül</button>
+      <button class="btn" data-send="burst">5 egyszerre</button>
+    </div>
+    <div class="group"><span class="ctl-label">Mód:</span>
+      <div class="seg" id="mode"><button class="on" data-m="dark">Sötét</button><button data-m="light">Világos</button></div>
+    </div>
+    <div class="group">
+      <button class="btn" id="openNc">Központ (Win+N)</button>
+      <button class="btn" id="dndBtn">Ne zavarjanak</button>
+    </div>
+  </div>
+
+  <div class="scroller">
+    <div class="screen" id="screen">
+      <div class="desk-icons">
+        <div class="desk-icon"><div class="di" style="background:#3a7bd5"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>Home</div>
+        <div class="desk-icon"><div class="di" style="background:#56656b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>Trash</div>
+      </div>
+      <div class="logo-big">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="#3ccf7d"><path d="M12 2 6 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3z"/><rect x="11" y="20" width="2" height="3" rx=".5"/></svg>
+        <b>Pine <span>OS</span></b>
+      </div>
+
+      <div class="toasts" id="toasts"></div>
+
+      <section class="nc" id="nc" aria-label="Notifications">
+        <div class="nc-head">
+          <h2>Notifications <span class="count" id="ncCount">0</span></h2>
+          <button class="link" id="clearAll">Clear all</button>
+        </div>
+        <div class="nc-list" id="ncList"></div>
+        <div class="empty" id="empty">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <div>You're all caught up</div></div>
+        </div>
+        <div class="nc-dnd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <div class="lbl">Do not disturb<small id="dndSub">Pop-ups are shown</small></div>
+          <button class="switch" id="dndSw" aria-label="Do not disturb"></button>
+        </div>
+        <div class="nc-cal" id="cal">
+          <div class="cal-head" id="calHead"><b id="today"></b>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></div>
+          <div class="cal-body"><div><div class="cal-grid" id="calGrid"></div></div></div>
+        </div>
+      </section>
+
+      <div class="bar">
+        <div class="bar-l">
+          <button class="bb tree"><svg viewBox="0 0 24 24" fill="#3ccf7d"><path d="M12 2 6 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3z"/><rect x="11" y="20" width="2" height="3" rx=".5"/></svg></button>
+          <button class="bb app"><span class="ic" style="background:#3a7bd5"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></button>
+          <button class="bb app"><span class="ic" style="background:#e66000"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="7"/></svg></span></button>
+          <button class="bb app"><span class="ic" style="background:#2b3a40"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="m5 8 4 4-4 4M12 17h7"/></svg></span></button>
+        </div>
+        <div class="bar-r">
+          <button class="bb" title="Network"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></button>
+          <button class="bb" title="Volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+          <button class="bb clock" id="clockBtn" title="Notifications and calendar (Win+N)">
+            <span class="clock-wrap"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span style="display:flex;flex-direction:column;align-items:flex-end"><span class="t" id="clkT"></span><span class="d" id="clkD"></span></span></span>
+            <span class="badge" id="badge">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="old"><b>Most (0.8.4)</b><p>Törléskor az egész lista újraépül, nincs animáció. Az ablak teteje marad a helyén, ezért az alja „felcsúszik” a tálcáról. A felugró értesítések az xfce4-notifyd saját, sima dobozai.</p></div>
+    <div><b>Mindig a tálcán</b><p>A központ alja rögzítve van a tálca fölött. Törléskor a kártya kicsúszik jobbra, a többi simán összecsúszik, az ablak felülről zsugorodik.</p></div>
+    <div><b>Csoportok</b><p>Ugyanattól az apptól jövő értesítések egy kupacba kerülnek (pl. „Messages · 3”). Kattintásra kinyílnak, a csoport egyben törölhető.</p></div>
+    <div><b>Élő felugrók</b><p>Jobbról becsúsznak, egymásra rakódnak (legfeljebb 3), alul csík mutatja, meddig maradnak. Rávitt egérnél megállnak, jobbra húzva eltüntethetők.</p></div>
+    <div><b>Ne zavarjanak</b><p>Nincs felugró, de a központ gyűjti őket. Az órán hold ikon jelzi, a számláló szürkére vált. A kritikus értesítés (pl. akku) így is megjelenik.</p></div>
+    <div><b>Megvalósítás GTK 3-ban</b><p>Kártyánként Gtk.Revealer (crossfade + slide) a ki- és becsúszáshoz. Az ablak minden méretváltozáskor a tálcához igazítja az alját (size-allocate → place()). A felugrók saját Pine ablakok az xfce4-notifyd helyett.</p></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const screen = $('#screen'), toastsEl = $('#toasts'), nc = $('#nc'), list = $('#ncList'), empty = $('#empty');
+  const badge = $('#badge'), clockBtn = $('#clockBtn');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = (ms) => reduce ? 1 : ms;
+
+  // ---------- icons ----------
+  const I = {
+    msg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>',
+    dl: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
+    update: '<svg viewBox="0 0 24 24" fill="none" stroke="#06210f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+    usb: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M10.5 5.5h0M13.5 5.5h0"/></svg>',
+    battery: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="3" height="5" rx=".5" fill="#fff" stroke="none"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    shot: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+  };
+  const APPS = {
+    Messages: { icon: I.msg, color: '#4c8dff' },
+    Firefox: { icon: I.dl, color: '#e66000' },
+    'Pine Update': { icon: I.update, color: '#3ccf7d' },
+    Files: { icon: I.usb, color: '#3a7bd5' },
+    Power: { icon: I.battery, color: '#e5484d' },
+    Mail: { icon: I.mail, color: '#9b7bff' },
+    Screenshot: { icon: I.shot, color: '#2ec4b6' },
+  };
+  const SAMPLES = {
+    msg: [
+      { app: 'Messages', title: 'Anna', body: 'Ott leszel ma este? Hozom a társast is 🎲', actions: ['Reply', 'Mark read'] },
+      { app: 'Messages', title: 'Bence', body: 'Átküldtem a fotókat a hétvégéről, nézd meg ha ráérsz.', actions: ['Reply'] },
+      { app: 'Messages', title: 'Család', body: 'Anya: Vasárnap ebéd 1-kor, ne késs!', actions: ['Reply'] },
+    ],
+    dl: [{ app: 'Firefox', title: 'Download complete', body: 'pine-os-0.8.5.iso (2.1 GB) is in Downloads.', actions: ['Open folder'], progress: true }],
+    update: [{ app: 'Pine Update', title: '12 updates are ready', body: 'Security fixes and new versions of Firefox and the kernel. Restart is not needed.', actions: ['Update now', 'Later'], main: 0 }],
+    usb: [{ app: 'Files', title: 'USB drive connected', body: 'SanDisk 32 GB — 18.4 GB free', actions: ['Open', 'Eject'] }],
+    battery: [{ app: 'Power', title: 'Battery low: 7%', body: 'Plug in the charger soon. Pine OS will save power until then.', critical: true, actions: ['Battery settings'] }],
+    extra: [
+      { app: 'Mail', title: 'Weekly report', body: 'Kovács Péter: A heti összesítő a mellékletben.' },
+      { app: 'Screenshot', title: 'Screenshot saved', body: 'Pictures/Screenshot 2026-11-20 10-14.png', actions: ['Open', 'Copy'] },
+    ],
+  };
+  let seq = 0, msgIdx = 0;
+  const items = [];               // newest first: {id, app, title, body, time, read, actions, critical}
+  let dnd = false;
+  const collapsed = new Set();    // apps whose group is collapsed (default: collapsed when >1)
+  const expandedOnce = new Set();
+
+  // ---------- helpers ----------
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function ago(t) {
+    const s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 45) return 'now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    return Math.round(s / 3600) + ' h ago';
+  }
+  function noteHTML(n, inCenter) {
+    const a = APPS[n.app];
+    const acts = (n.actions || []).map((t, i) => `<button class="${i === (n.main ?? 0) ? 'main' : ''}" data-act="${esc(t)}">${esc(t)}</button>`).join('');
+    return `<div class="n">
+      ${inCenter && !n.read ? '<span class="unread"></span>' : ''}
+      <div class="ico" style="background:${a.color}">${a.icon}</div>
+      <div class="meta"><span class="app">${esc(n.app)}</span><span class="dot"></span><span class="when" data-t="${n.time}">${ago(n.time)}</span></div>
+      <div class="title">${esc(n.title)}</div>
+      <div class="body">${esc(n.body)}</div>
+      ${n.progress ? '<div class="pbar"><i style="width:100%"></i></div>' : ''}
+      ${acts ? `<div class="acts">${acts}</div>` : ''}
+      <button class="x" aria-label="Dismiss">${I.x}</button>
+    </div>`;
+  }
+
+  // Collapse an element's height to 0 (the things below / above slide smoothly into the gap)
+  function collapse(el, ms = 240) {
+    const h = el.getBoundingClientRect().height;
+    const cs = getComputedStyle(el);
+    return el.animate([
+      { height: h + 'px', marginTop: cs.marginTop, marginBottom: cs.marginBottom },
+      { height: '0px', marginTop: '0px', marginBottom: '0px' },
+    ], { duration: D(ms), easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'forwards' }).finished;
+  }
+  function expand(el, ms = 280) {
+    const h = el.getBoundingClientRect().height;
+    return el.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }],
+      { duration: D(ms), easing: 'cubic-bezier(.25,.8,.25,1)' }).finished;
+  }
+  function slideOut(el, dir = 1, from = 0) {
+    return el.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${dir * 115}%)`, opacity: 0 }],
+      { duration: D(200), easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished;
+  }
+
+  // Drag right to dismiss (toasts and center cards)
+  function swipeable(el, onDismiss) {
+    let x0 = null, dx = 0, id = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      x0 = e.clientX; dx = 0; id = e.pointerId; el.setPointerCapture(id);
+      el.style.transition = 'none';
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      const d = dx < 0 ? dx * 0.25 : dx;      // a little rubber band to the left
+      el.style.transform = `translateX(${d}px)`;
+      el.style.opacity = String(Math.max(0.25, 1 - Math.max(0, dx) / 320));
+    });
+    const end = () => {
+      if (x0 === null) return;
+      x0 = null;
+      if (dx > el.offsetWidth * 0.33) { el.dataset.swiped = '1'; onDismiss(dx); }
+      else {
+        el.style.transition = 'transform .35s var(--spring), opacity .2s';
+        el.style.transform = ''; el.style.opacity = '';
+        if (Math.abs(dx) < 4) el.dispatchEvent(new CustomEvent('tap'));
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  // ---------- badge and clock ----------
+  function updateBadge(pop) {
+    const unread = items.filter((n) => !n.read).length;
+    badge.textContent = unread > 9 ? '9+' : unread;
+    badge.classList.toggle('show', unread > 0);
+    if (pop && unread) { badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
+    $('#ncCount').textContent = items.length;
+    $('#ncCount').style.opacity = items.length ? 1 : 0;
+    $('#clearAll').hidden = !items.length;
+  }
+  function tickClock() {
+    const d = new Date();
+    $('#clkT').textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('#clkD').textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    $('#today').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric' });
+    document.querySelectorAll('.when').forEach((w) => (w.textContent = ago(+w.dataset.t)));
+  }
+  function buildCal() {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
+    let h = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((x) => `<span class="dn">${x}</span>`).join('');
+    for (let i = first; i > 0; i--) h += `<span class="out">${prev - i + 1}</span>`;
+    for (let i = 1; i <= days; i++) h += `<span class="${i === d.getDate() ? 'today' : ''}">${i}</span>`;
+    const rest = (7 - ((first + days) % 7)) % 7;
+    for (let i = 1; i <= rest; i++) h += `<span class="out">${i}</span>`;
+    $('#calGrid').innerHTML = h;
+  }
+
+  // ---------- toasts ----------
+  const TOAST_MS = 6000, MAX_TOASTS = 3;
+  function showToast(n) {
+    if (dnd && !n.critical) return;
+    if (nc.classList.contains('open')) return;          // the center is open: it shows the new one itself
+    const slot = document.createElement('div');
+    slot.className = 'toast-slot';
+    slot.innerHTML = `<div class="toast ${n.critical ? 'critical' : ''}">${noteHTML(n, false)}<div class="prog" style="animation-duration:${TOAST_MS}ms"></div></div>`;
+    slot.dataset.id = n.id;
+    toastsEl.appendChild(slot);
+    const t = slot.firstElementChild;
+    // too many: the oldest leaves first
+    const slots = [...toastsEl.children].filter((s) => !s.dataset.leaving);
+    if (slots.length > MAX_TOASTS) hideToast(slots[0]);
+    expand(slot, 260);
+    t.animate([{ transform: 'translateX(110%)', opacity: 0 }, { transform: 'translateX(-6px)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }],
+      { duration: D(420), easing: 'cubic-bezier(.2,.9,.3,1)' });
+    let timer = null, left = TOAST_MS, started = Date.now();
+    const arm = () => { if (!n.critical) { started = Date.now(); timer = setTimeout(() => hideToast(slot), left); } };
+    t.addEventListener('mouseenter', () => { clearTimeout(timer); left -= Date.now() - started; });
+    t.addEventListener('mouseleave', () => arm());
+    arm();
+    swipeable(t, (dx) => { clearTimeout(timer); hideToast(slot, dx, true); });
+    t.addEventListener('tap', () => { clearTimeout(timer); hideToast(slot); openNc(true); });
+    t.querySelector('.x').addEventListener('click', (e) => { e.stopPropagation(); clearTimeout(timer); hideToast(slot, 0, true); });
+    t.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); clearTimeout(timer); hideToast(slot, 0, true); }));
+  }
+  // dismissed = removed from the list too (X, swipe, action); timed out = stays in the center
+  async function hideToast(slot, from = 0, dismissed = false) {
+    if (!slot || slot.dataset.leaving) return;
+    slot.dataset.leaving = '1';
+    if (dismissed) removeItem(+slot.dataset.id, true);
+    await slideOut(slot.firstElementChild, 1, from);
+    await collapse(slot, 220);
+    slot.remove();
+  }
+  function hideAllToasts() {
+    [...toastsEl.children].forEach((s) => {
+      s.dataset.leaving = '1';
+      s.firstElementChild.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px) scale(.96)' }],
+        { duration: D(160), fill: 'forwards' }).finished.then(() => s.remove());
+    });
+  }
+
+  // ---------- notification center ----------
+  function groups() {
+    const map = new Map();
+    for (const n of items) { if (!map.has(n.app)) map.set(n.app, []); map.get(n.app).push(n); }
+    return map;
+  }
+  function renderNc() {
+    list.innerHTML = '';
+    for (const [app, ns] of groups()) list.appendChild(groupEl(app, ns));
+    empty.style.display = items.length ? 'none' : '';
+    list.style.display = items.length ? '' : 'none';
+  }
+  function groupEl(app, ns) {
+    const g = document.createElement('div');
+    g.className = 'grp';
+    g.dataset.app = app;
+    const isCol = ns.length > 1 && (collapsed.has(app) || !expandedOnce.has(app));
+    g.classList.toggle('collapsed', isCol);
+    g.classList.toggle('has2', ns.length === 2);
+    g.classList.toggle('has3', ns.length >= 3);
+    g.innerHTML = `<div class="grp-head"><span class="gname">${esc(app)}</span>${ns.length > 1 ? `<span class="gcount">${ns.length}</span>` : ''}
+      <span class="sp"></span>${ns.length > 1 ? `<button class="tog">${isCol ? 'Show all' : 'Show less'} ${I.chev}</button>` : ''}
+      <button class="gclear" title="Clear ${esc(app)}">${I.x}</button></div><div class="cards"></div>`;
+    const cards = g.querySelector('.cards');
+    ns.forEach((n) => cards.appendChild(cardEl(n)));
+    const tog = g.querySelector('.tog');
+    if (tog) tog.addEventListener('click', () => toggleGroup(g, app));
+    g.querySelector('.gclear').addEventListener('click', () => clearGroup(g, app));
+    return g;
+  }
+  function cardEl(n) {
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.dataset.id = n.id;
+    c.innerHTML = noteHTML(n, true);
+    c.querySelector('.x').addEventListener('click', () => dismissCard(c));
+    c.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => dismissCard(c)));
+    swipeable(c, (dx) => dismissCard(c, dx));
+    c.addEventListener('tap', () => {
+      const g = c.closest('.grp');
+      if (g.classList.contains('collapsed')) toggleGroup(g, g.dataset.app);
+      else c.querySelector('.n').classList.toggle('expanded');
+    });
+    return c;
+  }
+  function toggleGroup(g, app) {
+    const cards = g.querySelector('.cards');
+    const h0 = cards.getBoundingClientRect().height;
+    const nowCol = !g.classList.contains('collapsed');
+    g.classList.toggle('collapsed', nowCol);
+    if (nowCol) { collapsed.add(app); expandedOnce.delete(app); } else { collapsed.delete(app); expandedOnce.add(app); }
+    g.querySelector('.tog').innerHTML = `${nowCol ? 'Show all' : 'Show less'} ${I.chev}`;
+    const h1 = cards.getBoundingClientRect().height;
+    cards.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: D(300), easing: 'cubic-bezier(.25,.8,.25,1)' });
+    if (!nowCol) [...cards.children].slice(1).forEach((c, i) =>
+      c.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: D(260), delay: D(40 * i), fill: 'backwards' }));
+  }
+  async function dismissCard(c, from = 0) {
+    if (c.dataset.leaving) return;
+    c.dataset.leaving = '1';
+    const id = +c.dataset.id;
+    const g = c.closest('.grp');
+    const lastInGroup = g.querySelectorAll('.card:not([data-leaving])').length === 0;
+    await slideOut(c, 1, from);
+    if (lastInGroup) await collapse(g, 240);
+    else if (g.classList.contains('collapsed')) {
+      // the next card of the stack moves up into place
+      c.remove();
+    } else await collapse(c, 240);
+    removeItem(id, false);
+    afterChange(lastInGroup ? null : g);
+  }
+  async function clearGroup(g, app) {
+    const cards = [...g.querySelectorAll('.card')];
+    cards.forEach((c) => (c.dataset.leaving = '1'));
+    await Promise.all(cards.map((c, i) => new Promise((r) => setTimeout(r, D(i * 45))).then(() => slideOut(c))));
+    await collapse(g, 240);
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].app === app) items.splice(i, 1);
+    afterChange(null);
+  }
+  async function clearAll() {
+    const cards = [...list.querySelectorAll('.card')].filter((c) => c.offsetParent);
+    cards.forEach((c) => (c.dataset.leaving = '1'));
+    await Promise.all(cards.map((c, i) => new Promise((r) => setTimeout(r, D(i * 40))).then(() => slideOut(c))));
+    await collapse(list, 260);
+    items.length = 0;
+    afterChange(null);
+    empty.classList.remove('wiggle'); void empty.offsetWidth; empty.classList.add('wiggle');
+    empty.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: D(260) });
+  }
+  function removeItem(id, rerenderIfOpen) {
+    const i = items.findIndex((n) => n.id === id);
+    if (i >= 0) items.splice(i, 1);
+    if (rerenderIfOpen && nc.classList.contains('open')) renderNc();
+    updateBadge(false);
+  }
+  // after an animated removal: rebuild the touched group (counts, stack) without a jump
+  function afterChange(g) {
+    if (g) {
+      const app = g.dataset.app, ns = items.filter((n) => n.app === app);
+      if (ns.length) {
+        const fresh = groupEl(app, ns);
+        if (ns.length === 1) fresh.classList.remove('collapsed');
+        g.replaceWith(fresh);
+      } else g.remove();
+    } else {
+      list.getAnimations().forEach((a) => a.cancel());
+      renderNc();
+    }
+    empty.style.display = items.length ? 'none' : '';
+    list.style.display = items.length ? '' : 'none';
+    updateBadge(false);
+  }
+
+  function openNc(focusNewest) {
+    if (nc.classList.contains('open')) return;
+    hideAllToasts();
+    renderNc();
+    nc.classList.add('open');
+    clockBtn.classList.add('on');
+    // the cards drop in one after another
+    [...list.querySelectorAll('.grp')].forEach((g, i) =>
+      g.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: D(260), delay: D(60 + i * 35), fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1)' }));
+    setTimeout(() => { items.forEach((n) => (n.read = true)); updateBadge(false); }, 600);
+  }
+  function closeNc() {
+    nc.classList.remove('open');
+    clockBtn.classList.remove('on');
+    list.querySelectorAll('.unread').forEach((u) => u.remove());
+  }
+
+  // ---------- new notifications ----------
+  function notify(sample) {
+    const n = { ...sample, id: ++seq, time: Date.now(), read: false };
+    items.unshift(n);
+    updateBadge(true);
+    if (nc.classList.contains('open')) {
+      n.read = true;
+      // slide the new one in at the top of its group
+      const g = list.querySelector(`.grp[data-app="${CSS.escape(n.app)}"]`);
+      empty.style.display = 'none'; list.style.display = '';
+      if (g) {
+        const fresh = groupEl(n.app, items.filter((x) => x.app === n.app));
+        g.replaceWith(fresh);
+        const c = fresh.querySelector('.card');
+        c.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: D(320), easing: 'cubic-bezier(.2,.9,.3,1)' });
+      } else {
+        const fresh = groupEl(n.app, [n]);
+        list.prepend(fresh);
+        expand(fresh, 280);
+      }
+      updateBadge(false);
+    } else showToast(n);
+  }
+  function send(kind) {
+    if (kind === 'burst') {
+      const pool = [SAMPLES.msg[msgIdx++ % 3], SAMPLES.extra[0], SAMPLES.msg[msgIdx++ % 3], SAMPLES.extra[1], SAMPLES.usb[0]];
+      pool.forEach((s, i) => setTimeout(() => notify(s), i * 420));
+      return;
+    }
+    if (kind === 'msg') return notify(SAMPLES.msg[msgIdx++ % SAMPLES.msg.length]);
+    if (kind === 'dl') return downloadDemo();
+    notify(SAMPLES[kind][0]);
+  }
+  function downloadDemo() {
+    notify(SAMPLES.dl[0]);
+  }
+
+  // ---------- do not disturb ----------
+  function setDnd(on) {
+    dnd = on;
+    screen.classList.toggle('dnd', on);
+    $('#dndSw').classList.toggle('on', on);
+    $('#dndBtn').classList.toggle('primary', on);
+    $('#dndSub').textContent = on ? 'Only critical pop-ups; the rest wait here' : 'Pop-ups are shown';
+    if (on) [...toastsEl.children].forEach((s) => { if (!s.querySelector('.critical')) hideToast(s); });
+  }
+
+  // ---------- wiring ----------
+  document.querySelectorAll('[data-send]').forEach((b) => b.addEventListener('click', () => send(b.dataset.send)));
+  clockBtn.addEventListener('click', (e) => { e.stopPropagation(); nc.classList.contains('open') ? closeNc() : openNc(); });
+  $('#openNc').addEventListener('click', (e) => { e.stopPropagation(); nc.classList.contains('open') ? closeNc() : openNc(); });
+  $('#dndBtn').addEventListener('click', () => setDnd(!dnd));
+  $('#dndSw').addEventListener('click', () => setDnd(!dnd));
+  $('#clearAll').addEventListener('click', clearAll);
+  $('#calHead').addEventListener('click', () => $('#cal').classList.toggle('closed'));
+  nc.addEventListener('click', (e) => e.stopPropagation());
+  screen.addEventListener('click', (e) => { if (!e.target.closest('.toast')) closeNc(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeNc();
+    if ((e.key === 'n' || e.key === 'N') && (e.metaKey || e.altKey)) { e.preventDefault(); nc.classList.contains('open') ? closeNc() : openNc(); }
+  });
+  $('#mode').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('#mode').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    screen.classList.toggle('light', b.dataset.m === 'light');
+  });
+
+  // start: a few notifications already waiting, one pop-up arriving
+  tickClock(); buildCal(); setInterval(tickClock, 15000);
+  const past = (min) => Date.now() - min * 60000;
+  [[SAMPLES.update[0], 95], [SAMPLES.extra[0], 40], [SAMPLES.msg[1], 12], [SAMPLES.msg[2], 6]].forEach(([s, m]) =>
+    items.unshift({ ...s, id: ++seq, time: past(m), read: false }));
+  msgIdx = 0;
+  updateBadge(false);
+  setTimeout(() => send('msg'), 700);
+})();
+</script>
+</body>
+</html>

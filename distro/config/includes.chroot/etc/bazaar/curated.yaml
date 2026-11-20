@@ -87,6 +87,14 @@ rows:
           - org.darktable.Darktable
 
   - section:
+      title: "Your phone"
+      subtitle:
+        string: "Files, notifications and texts between your phone and Pine OS"
+      appids:
+        list:
+          - ca.andyholmes.Valent
+
+  - section:
       title: "Chat and calls"
       subtitle:
         string: "Stay in touch with friends and colleagues"

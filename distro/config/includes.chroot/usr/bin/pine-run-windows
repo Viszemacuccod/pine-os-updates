@@ -1,0 +1,22 @@
+#!/bin/sh
+# Pine OS: open a Windows program (.exe, .msi, .bat, .lnk) with Wine.
+# Files and the desktop use this when a Windows program is double-clicked.
+f="$1"
+if [ -z "$f" ] || [ ! -e "$f" ]; then
+    echo "usage: pine-run-windows <program.exe>" >&2
+    exit 1
+fi
+if ! command -v wine >/dev/null 2>&1; then
+    notify-send -i dialog-error "Windows support" "Wine is not installed, Windows programs can't run." 2>/dev/null
+    exit 1
+fi
+prefix="${WINEPREFIX:-$HOME/.wine}"
+if [ ! -d "$prefix" ]; then
+    # The first Windows program takes a while: Wine sets up its "C: drive" first
+    notify-send -i winecfg "Windows support" \
+        "Setting up Windows support for the first time. This takes a minute, the program starts afterwards." 2>/dev/null
+fi
+# Windows programs look for their files next to themselves
+cd "$(dirname "$f")" || exit 1
+# "start /unix" opens each kind the way Windows would: .exe runs, .msi installs, .lnk and .bat work too
+exec wine start /wait /unix "$f"

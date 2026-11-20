@@ -44,10 +44,66 @@ zram-tools
 xfce4-screenshooter
 xfce4-taskmanager
 xfce4-terminal
-# Files: Nemo is the only file manager (cleaner look); no Thunar
+# Files: Nemo is the only file manager (cleaner look); no Thunar.
+# Nemo also draws the desktop icons (pine-desktop-icons), so the desktop and Files behave the same.
 nemo
 tumbler
-xarchiver
+
+# --- Archives: open and extract every common format ---
+# Archive Manager (File Roller); nemo-fileroller puts "Extract Here", "Extract To..." and
+# "Compress..." on the right-click menu in Files and on the desktop
+file-roller
+nemo-fileroller
+# the programs File Roller uses for each format
+7zip
+# RAR (also RAR5) through 7-Zip, plus unrar itself (non-free)
+7zip-rar
+unrar
+# The Unarchiver: StuffIt, old Windows/Mac formats and anything the others can't open
+unar
+zip
+unzip
+bzip2
+xz-utils
+zstd
+lzip
+lz4
+lzop
+lrzip
+brotli
+ncompress
+cabextract
+arj
+lhasa
+unace
+unalz
+rpm2cpio
+# .deb (ar) archives (squashfs-tools for .sfs is in the installer list below)
+binutils
+
+# --- Windows support: Windows programs (.exe, .msi) open with Wine ---
+# 64-bit Wine here; the 32-bit half (wine32:i386, for most older programs and installers)
+# is added by the 9005-pine-wine hook, which turns on the i386 architecture first.
+wine
+wine64
+fonts-wine
+# run ./program.exe straight from the terminal too
+wine-binfmt
+binfmt-support
+# winetricks: extra Windows parts some programs need (fonts, Visual C++ runtimes, .NET)
+winetricks
+zenity
+# the real icons of Windows programs (.exe) in Files
+icoextract-thumbnailer
+# Game mode (Quick Settings): full CPU speed for games while it is on (Steam is in the App Store)
+gamemode
+
+# --- Restore points: Timeshift; Pine Update makes one before installing updates ---
+timeshift
+
+# --- Snap layouts (Super+Z): moving and sizing windows into the chosen layout ---
+wmctrl
+xdotool
 
 # --- Login screen ---
 lightdm

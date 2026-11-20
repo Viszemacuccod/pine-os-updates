@@ -89,21 +89,26 @@ scale highlight, progressbar progress, levelbar block.filled { background-image:
 entry:focus, spinbutton:focus { border-color: @pine_accent; box-shadow: inset 0 0 0 1px @pine_accent; }
 *:link { color: $link; }
 
-/* Title bar buttons of apps that draw their own title bar: round, like Pine Settings
-   and the Pine window frames */
+/* Title bar buttons of apps that draw their own title bar: like the Pine window frames
+   (grey squares, 3 px corners) */
 headerbar button.titlebutton, .titlebar button.titlebutton {
   min-width: 24px; min-height: 24px; padding: 0; margin: 0 3px;
-  border: none; border-radius: 99px; box-shadow: none; background-image: none;
+  border: none; border-radius: 3px; box-shadow: none; background-image: none;
   background-color: $titlebtn;
 }
 headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: $titlebtn_hover; }
 headerbar button.titlebutton:active, .titlebar button.titlebutton:active { background-color: $titlebtn_press; }
 headerbar .title { font-weight: bold; }
 
-/* Taskbar */
+/* Taskbar: calm, nothing lights up when the mouse moves over it (no hover highlight on
+   the Start button, the apps, the tray or the clock) */
 .xfce4-panel.background { background-color: $panel; border-top: 1px solid $panel_line; }
-.xfce4-panel button { border-radius: 6px; }
-.xfce4-panel button:hover { background-color: $panel_hover; }
+.xfce4-panel button { border-radius: 3px; transition: none; }
+.xfce4-panel button:hover, .xfce4-panel button:hover:not(:checked):not(:active),
+.xfce4-panel .tasklist button:hover, .xfce4-panel #docklike-plugin button:hover, .xfce4-panel #whiskermenu-button:hover {
+  background-color: transparent; background-image: none; border-color: transparent; box-shadow: none;
+  outline: none; -gtk-icon-effect: none; -gtk-icon-shadow: none; text-shadow: none;
+}
 /* Pine Quick Settings buttons (genmon): status icons, and the clock that fills its button
    (the unread count sits in the button's top right corner) */
 #genmon-6 button { padding: 0 10px; }
@@ -112,7 +117,7 @@ headerbar .title { font-weight: bold; }
    over a bigger picture (docklike reserves 26 characters for the title) */
 .menu:not(menu) { padding: 6px; }
 .menu:not(menu) label { font-size: 0.82em; }
-.menu:not(menu) .hover_menu_item { border-radius: 8px; }
+.menu:not(menu) .hover_menu_item { border-radius: 3px; }
 
 /* ---------- Start menu (Whisker Menu) ---------- */
 #whiskermenu-window {
@@ -126,11 +131,11 @@ headerbar .title { font-weight: bold; }
 #whiskermenu-window scrolledwindow,
 #whiskermenu-window viewport { background-color: transparent; }
 
-/* Search box: wide, rounded, accent line when typing */
+/* Search box: wide, minimally rounded, accent line when typing */
 #whiskermenu-window entry {
   min-height: 38px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 3px;
   border: 1px solid $line;
   background-color: @pine_raised;
   box-shadow: none;
@@ -148,7 +153,7 @@ headerbar .title { font-weight: bold; }
 #whiskermenu-window treeview.view:selected {
   background-color: $accent_soft;
   color: $fg;
-  border-radius: 8px;
+  border-radius: 3px;
 }
 #whiskermenu-window treeview.view { padding: 4px 6px; color: $fg; }
 #whiskermenu-window treeview.view:hover { background-color: $hover_soft; }
@@ -159,7 +164,7 @@ headerbar .title { font-weight: bold; }
   min-width: 34px;
   padding: 4px 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 3px;
   background-image: none;
   background-color: transparent;
   box-shadow: none;
@@ -180,9 +185,30 @@ headerbar .title { font-weight: bold; }
 #whiskermenu-window scrollbar { background-color: transparent; border: none; }
 #whiskermenu-window scrollbar slider {
   min-width: 4px;
-  border-radius: 4px;
+  border-radius: 3px;
   background-color: $slider;
 }
+
+/* ---------- Shape: every corner minimally rounded (3 px), modern and calm ---------- */
+button, entry, spinbutton, combobox button, menubutton button, modelbutton, menuitem,
+menu, .menu, .context-menu, popover, popover.background, popover > contents, tooltip, tooltip.background,
+notebook > header > tabs > tab, switch, switch slider, scale trough, scale slider, scale highlight,
+progressbar trough, progressbar progress, levelbar trough, levelbar block, infobar, .app-notification,
+list row, placessidebar row, .sidebar row, check, toolbar button, frame > border, calendar,
+iconview:selected, treeview.view:selected, scrollbar slider, .osd, .linked > button:only-child {
+  border-radius: 3px;
+}
+radio { border-radius: 100%; }
+/* linked buttons (e.g. path bars): only the outer corners */
+.linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 3px 0 0 3px; }
+.linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 3px 3px 0; }
+.linked:not(.vertical) > button:not(:first-child):not(:last-child) { border-radius: 0; }
+/* windows that draw their own frame: 3 px top corners */
+decoration, .csd decoration { border-radius: 3px 3px 0 0; }
+.csd.popup decoration, .csd.menu decoration, tooltip.csd decoration { border-radius: 3px; }
+.maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; }
+.csd headerbar:first-child, .csd .titlebar { border-top-left-radius: 3px; border-top-right-radius: 3px; }
+.maximized headerbar, .maximized .titlebar { border-radius: 0; }
 """)
 
 
@@ -206,18 +232,21 @@ shadow-radius = 18;
 shadow-opacity = 0.32;
 shadow-offset-x = -16;
 shadow-offset-y = -12;
-corner-radius = 12;
+corner-radius = 3;
 fading = false;
 
 rules = (
   { match = "window_type = 'dock' || window_type = 'desktop'"; shadow = false; corner-radius = 0; },
   { match = "_GTK_FRAME_EXTENTS@"; shadow = false; corner-radius = 0; },
+  # Full screen and maximized windows fill the screen edge to edge: square corners there
   { match = "fullscreen"; corner-radius = 0; },
+  { match = "_NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_VERT' && _NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_HORZ'";
+    corner-radius = 0; },
   { match = "window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'tooltip' || window_type = 'combo'";
-    corner-radius = 8;$menu_anim },
-  { match = "window_type = 'notification'"; corner-radius = 12;$notify_anim },
+    corner-radius = 3;$menu_anim },
+  { match = "window_type = 'notification'"; corner-radius = 3;$notify_anim },
   # Start menu, Quick Settings and the notification center: they rise from the taskbar
-  { match = "class_g = 'Wrapper-2.0' || class_g = 'Pine-quick'"; corner-radius = 12;$start_anim },
+  { match = "class_g = 'Wrapper-2.0' || class_g = 'Pine-quick'"; corner-radius = 3;$start_anim },
 );
 $animations
 """)
@@ -328,17 +357,49 @@ def adw_vars(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
 """
 
 
-def gtk4_css(accent=DEFAULT_ACCENT):
-    """~/.config/gtk-4.0/gtk.css: both modes, so apps follow a mode switch while running
-    (an accent change shows after the app restarts)."""
-    return (f"/* {GTK4_MARK} for GTK 4 apps (accent {accent}).\n"
+# Shape for GTK 4 / libadwaita apps: every corner minimally rounded (3 px), like the rest of
+# Pine OS (libadwaita's own corners are 6-15 px). Used in ~/.config/gtk-4.0/gtk.css and by
+# Pine's own apps (look.py).
+GTK4_SHAPE = """\
+button, entry, spinbutton, dropdown > button, menubutton > button, splitbutton, splitbutton > button,
+splitbutton > menubutton > button, popover > contents, popover > arrow, popover.menu modelbutton,
+tooltip, .card, list.boxed-list, list.boxed-list > row, .navigation-sidebar > row, row.activatable,
+switch, switch > slider, scale > trough, scale > trough > slider, scale > trough > highlight, progressbar > trough,
+progressbar > trough > progress, levelbar > trough, levelbar block, check, toast, banner, .osd, entry.search,
+searchbar entry, tabbox > tab, notebook > header > tabs > tab, calendar, colorswatch, avatar, picture.card,
+flowboxchild, gridview > child, listview > row, columnview > listview > row, textview, .view.frame, frame {
+  border-radius: 3px;
+}
+radio { border-radius: 100%; }
+list.boxed-list > row:first-child { border-radius: 3px 3px 0 0; }
+list.boxed-list > row:last-child { border-radius: 0 0 3px 3px; }
+list.boxed-list > row:only-child { border-radius: 3px; }
+list.boxed-list > row:not(:first-child):not(:last-child) { border-radius: 0; }
+.linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 3px 0 0 3px; }
+.linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 3px 3px 0; }
+.linked:not(.vertical) > button:not(:first-child):not(:last-child) { border-radius: 0; }
+window.csd, window.csd.dialog.message, dialog.floating sheet, window.dialog, .dialog-sheet { border-radius: 3px; }
+window.csd > .titlebar, window.csd headerbar.titlebar { border-top-left-radius: 3px; border-top-right-radius: 3px; }
+window.maximized, window.fullscreen, window.tiled, window.tiled-top, window.tiled-left, window.tiled-right,
+window.tiled-bottom { border-radius: 0; }
+headerbar button.titlebutton, windowcontrols > button { border-radius: 3px; }
+windowcontrols > button > image { border-radius: 3px; }
+"""
+
+
+def gtk4_css(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
+    """~/.config/gtk-4.0/gtk.css: the colors of the current mode (Pine Settings rewrites the
+    file when the mode or accent changes; apps show it after they restart).
+    No "@media (prefers-color-scheme)": GTK 4.18 (Debian 13) doesn't know it and would skip
+    every color in the file."""
+    return (f"/* {GTK4_MARK} for GTK 4 apps ({mode} mode, accent {accent}).\n"
             "   Generated by Pine Settings (theme.py) - changes made here are replaced there.\n"
             "   Delete this file to use the plain GNOME colors. */\n"
-            f"@media (prefers-color-scheme: dark) {{\n:root {{\n{adw_vars(accent, 'dark')}}}\n}}\n"
-            f"@media (prefers-color-scheme: light) {{\n:root {{\n{adw_vars(accent, 'light')}}}\n}}\n")
+            f":root {{\n{adw_vars(accent, mode)}}}\n"
+            + GTK4_SHAPE)
 
 
-def write_gtk4(path, accent=DEFAULT_ACCENT):
+def write_gtk4(path, accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
     """Write the GTK 4 colors, unless the file is the user's own (no Pine mark)."""
     try:
         with open(path) as f:
@@ -348,7 +409,7 @@ def write_gtk4(path, accent=DEFAULT_ACCENT):
         pass
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
-        f.write(gtk4_css(accent))
+        f.write(gtk4_css(accent, mode))
 
 
 # ---------------------------------------------------------------- applying it
@@ -389,6 +450,33 @@ def _docklike(accent):
             f.write(text)
 
 
+# ---------------------------------------------------------------- pop-up notifications
+# xfce4-notifyd's theme (THEME/xfce-notify-4.0/gtk.css): the same cards as the notification
+# center: Pine colors, 3 px corners, app icon, bold title, accent action buttons and progress.
+NOTIFY_TEMPLATE = Template("""\
+/* Pine OS pop-up notifications, $mode mode (generated by theme.py) */
+#XfceNotifyWindow {
+  background-color: $raised;
+  border: 1px solid $line;
+  border-radius: 3px;
+  padding: 12px 14px;
+  box-shadow: none;
+}
+#XfceNotifyWindow:hover { background-color: $raised; border-color: $accent_line; }
+#XfceNotifyWindow label, #XfceNotifyWindow image { color: $fg; }
+#XfceNotifyWindow label#summary { font-weight: 600; font-size: 1.02em; }
+#XfceNotifyWindow label#body { color: $fg2; }
+#XfceNotifyWindow button {
+  border: none; border-radius: 3px; box-shadow: none; background-image: none;
+  background-color: $hover; color: $fg; padding: 4px 12px; font-weight: 600;
+}
+#XfceNotifyWindow button:hover { background-color: $titlebtn_hover; }
+#XfceNotifyWindow button:first-child { background-color: $accent; color: $on_accent; }
+#XfceNotifyWindow progressbar trough { background-color: $hover; border: none; border-radius: 3px; min-height: 5px; }
+#XfceNotifyWindow progressbar progress { background-color: $accent; border: none; border-radius: 3px; min-height: 5px; }
+""")
+
+
 def write_themes(base_dir, accent=DEFAULT_ACCENT):
     """Write the Pine-Dark and Pine-Light GTK themes into base_dir."""
     for mode in PALETTES:
@@ -397,6 +485,9 @@ def write_themes(base_dir, accent=DEFAULT_ACCENT):
         os.makedirs(os.path.join(d, "gtk-3.0"), exist_ok=True)
         with open(os.path.join(d, "gtk-3.0", "gtk.css"), "w") as f:
             f.write(gtk3_css(mode, accent))
+        os.makedirs(os.path.join(d, "xfce-notify-4.0"), exist_ok=True)
+        with open(os.path.join(d, "xfce-notify-4.0", "gtk.css"), "w") as f:
+            f.write(NOTIFY_TEMPLATE.substitute(p))
         with open(os.path.join(d, "index.theme"), "w") as f:
             f.write(f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName={p['gtk_theme']}\n"
                     f"Comment=Pine OS, {mode} mode\nEncoding=UTF-8\n\n"
@@ -427,13 +518,14 @@ def apply(mode=DEFAULT_MODE, accent=DEFAULT_ACCENT, restart_panel=True):
     _xset("xsettings", "/Net/IconThemeName", p["icon_theme"])
     _xset("xfce4-panel", "/panels/dark-mode", p["panel_dark"], "bool")
     _xset("xfwm4", "/general/theme", p["gtk_theme"])   # window frames: Pine-Dark / Pine-Light
+    _xset("xfce4-notifyd", "/theme", p["gtk_theme"])  # pop-up notifications
     # Apps reload their theme only when its name changes, so for a new accent color in
     # the same mode, switch to the plain Adwaita variant for a moment first.
     if _xget("xsettings", "/Net/ThemeName") == p["gtk_theme"]:
         _xset("xsettings", "/Net/ThemeName", p["base_theme"])
         time.sleep(1.2)
     _xset("xsettings", "/Net/ThemeName", p["gtk_theme"])
-    write_gtk4(os.path.join(_config_dir(), "gtk-4.0", "gtk.css"), accent)
+    write_gtk4(os.path.join(_config_dir(), "gtk-4.0", "gtk.css"), accent, mode)
     _run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", p["scheme"])
     _run("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", p["gtk_theme"])
     _run("gsettings", "set", "org.gnome.desktop.interface", "icon-theme", p["icon_theme"])

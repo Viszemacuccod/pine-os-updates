@@ -1,0 +1,159 @@
+#!/bin/bash
+# Pine OS update package: pine-desktop_<VERSION>_all.deb, made from distro/config/includes.chroot
+# (Pine Settings, Quick Settings, themes, the desktop setup...), and the apt repository it is
+# published in. Installed systems get every Pine change with the normal updates
+# (Settings > Pine Update), not only people who install a new ISO.
+#
+#   tools/build-pine-debs.sh            build/debs/pine-desktop_<VERSION>_all.deb
+#   tools/build-pine-debs.sh --repo     ...and add it to the apt repository in repo/
+#                                       (signed with the key in tools/pine-repo.conf)
+# Publish repo/ on the web address set in tools/pine-repo.conf (PINE_REPO_URL); the ISO
+# then lists that repository (tools/build.sh).
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="$ROOT/distro/config/includes.chroot"
+V=$(tr -d ' \r\n' < "$ROOT/VERSION")
+PKG="$ROOT/build/pine-desktop"
+OUT="$ROOT/build/debs"
+# shellcheck source=/dev/null
+[ -f "$ROOT/tools/pine-repo.conf" ] && . "$ROOT/tools/pine-repo.conf"
+
+rm -rf "$PKG"
+mkdir -p "$PKG/DEBIAN" "$OUT"
+
+# Everything Pine puts on the system, except what only the installer USB stick uses and
+# os-release (diverted by the build: postinst updates it instead)
+tar -C "$SRC" --exclude='__pycache__' \
+    --exclude=./etc/calamares --exclude=./etc/live \
+    --exclude=./usr/bin/pine-install --exclude=./usr/bin/pine-live-setup \
+    --exclude=./etc/xdg/autostart/pine-live-setup.desktop \
+    --exclude=./usr/libexec/pine-installer-session --exclude=./usr/libexec/pine-installer-exit \
+    --exclude=./usr/libexec/pine-set-bootorder \
+    --exclude=./usr/share/applications/pine-install.desktop \
+    --exclude=./usr/lib/systemd/system/pine-installer-mode.service \
+    --exclude=./usr/lib/os-release \
+    -cf - . | tar -C "$PKG" -xf -
+mkdir -p "$PKG/usr/share/pine"
+cp "$SRC/usr/lib/os-release" "$PKG/usr/share/pine/os-release"
+sed -i -E \
+    -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Pine OS $V\"/" \
+    -e "s/^VERSION_ID=.*/VERSION_ID=\"$V\"/" \
+    -e "s/^VERSION=.*/VERSION=\"$V (beta)\"/" \
+    "$PKG/usr/share/pine/os-release"
+
+# Permissions: everything readable, Pine's programs runnable
+find "$PKG" -type d -exec chmod 755 {} +
+find "$PKG" -type f -exec chmod 644 {} +
+chmod 755 "$PKG"/usr/bin/pine-* "$PKG"/usr/libexec/pine-* "$PKG"/etc/grub.d/05_pine_safe_graphics 2>/dev/null || true
+
+# Settings files under /etc: a user's own change is kept on updates (dpkg asks nothing
+# when the file is unchanged)
+( cd "$PKG" && find etc -type f | sed 's|^|/|' | sort ) > "$PKG/DEBIAN/conffiles"
+
+SIZE=$(du -sk --exclude=DEBIAN "$PKG" | cut -f1)
+cat > "$PKG/DEBIAN/control" <<EOF
+Package: pine-desktop
+Version: $V
+Architecture: all
+Maintainer: Pine OS project <pine-os@localhost>
+Installed-Size: $SIZE
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom
+Section: x11
+Priority: optional
+Description: Pine OS desktop: settings, Quick Settings, themes and setup
+ Pine Settings, Pine Quick Settings and the notification center, the Pine themes,
+ window frames and boot screens, and how the Pine desktop is set up (taskbar, Files,
+ Windows programs, archives, updates). Updating this package brings the changes of a
+ new Pine OS version to an installed system.
+EOF
+
+cat > "$PKG/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+# pine-desktop: the same steps the ISO build does for these files (hooks 9000-9300)
+set -e
+[ "$1" = configure ] || exit 0
+
+# Version number (os-release is diverted from base-files by the build)
+if [ -f /usr/share/pine/os-release ]; then
+    cp /usr/share/pine/os-release /usr/lib/os-release
+    . /usr/lib/os-release
+    printf '%s \\n \\l\n\n' "$PRETTY_NAME" > /etc/issue
+    printf '%s\n' "$PRETTY_NAME" > /etc/issue.net
+fi
+# Themes made from Pine's colors (GTK, pop-up notifications), window effects
+python3 /usr/lib/pine-settings/theme.py --write-themes /usr/share/themes || true
+python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf || true
+# Settings defaults, menus, fonts
+glib-compile-schemas /usr/share/glib-2.0/schemas || true
+update-desktop-database -q /usr/share/applications 2>/dev/null || true
+fc-cache -f >/dev/null 2>&1 || true
+# Files is Nemo: leftover calls for Thunar go to Pine's bridge
+for f in org.xfce.FileManager org.xfce.Thunar org.xfce.Thunar.FileManager1; do
+    s=/usr/share/dbus-1/services/$f.service
+    if ! dpkg-divert --list "$s" | grep -q .; then
+        dpkg-divert --quiet --local --rename --divert "$s.thunar" --add "$s"
+    fi
+done
+cat > /usr/share/dbus-1/services/org.xfce.FileManager.service <<'SVC'
+[D-BUS Service]
+Name=org.xfce.FileManager
+Exec=/usr/libexec/pine-filemanager-bridge
+SVC
+systemctl --global mask thunar.service 2>/dev/null || true
+# Boot menu settings (hidden menu, restart into Windows)
+if [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
+    update-grub 2>/dev/null || true
+fi
+exit 0
+EOF
+chmod 755 "$PKG/DEBIAN/postinst"
+
+# Five settings files belong to Debian's XFCE packages; Pine replaces them. dpkg-divert puts
+# Debian's versions aside (*.debian), so this package may own the paths (and Debian updates
+# don't bring the old defaults back). Removing the package gives them back.
+TAKEN="/etc/xdg/xfce4/helpers.rc /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+{
+    echo '#!/bin/sh'
+    echo 'set -e'
+    echo 'if [ "$1" = install ] || [ "$1" = upgrade ]; then'
+    echo "    for f in $TAKEN; do"
+    echo '        dpkg-divert --package pine-desktop --rename --divert "$f.debian" --add "$f" >/dev/null'
+    echo '    done'
+    echo 'fi'
+} > "$PKG/DEBIAN/preinst"
+{
+    echo '#!/bin/sh'
+    echo 'set -e'
+    echo 'if [ "$1" = remove ] || [ "$1" = abort-install ]; then'
+    echo "    for f in $TAKEN; do"
+    echo '        dpkg-divert --package pine-desktop --rename --remove "$f" >/dev/null || true'
+    echo '    done'
+    echo 'fi'
+} > "$PKG/DEBIAN/postrm"
+chmod 755 "$PKG/DEBIAN/preinst" "$PKG/DEBIAN/postrm"
+
+DEB="$OUT/pine-desktop_${V}_all.deb"
+dpkg-deb --root-owner-group -Zxz --build "$PKG" "$DEB" >/dev/null
+echo "package: $DEB ($(du -h "$DEB" | cut -f1))"
+
+if [ "$1" = "--repo" ]; then
+    command -v reprepro >/dev/null || { echo "reprepro is missing: run tools/setup-pine.sh"; exit 1; }
+    if [ -z "$PINE_REPO_KEY" ]; then
+        echo "Set PINE_REPO_KEY (a GPG key id) in tools/pine-repo.conf first: an unsigned repository"
+        echo "would let anyone in between change the packages. Create one with: gpg --quick-gen-key 'Pine OS archive'"
+        exit 1
+    fi
+    mkdir -p "$ROOT/repo/conf"
+    cat > "$ROOT/repo/conf/distributions" <<EOF
+Origin: Pine OS
+Label: Pine OS
+Codename: pine
+Architectures: all amd64
+Components: main
+Description: Pine OS updates
+SignWith: $PINE_REPO_KEY
+EOF
+    reprepro -b "$ROOT/repo" includedeb pine "$DEB"
+    gpg --export "$PINE_REPO_KEY" > "$ROOT/repo/pine-archive-keyring.gpg"
+    echo "repository: $ROOT/repo (publish this folder at ${PINE_REPO_URL:-the address in tools/pine-repo.conf})"
+fi

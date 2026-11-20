@@ -35,6 +35,7 @@ for key, cmd in [
     ("<Primary><Alt>t", "xfce4-terminal"),               # Terminal
     ("<Super>a", "pine-quick qs"),                       # Quick Settings
     ("<Super>n", "pine-quick nc"),                       # Notifications and calendar
+    ("<Super>z", "pine-snap"),                           # Snap layouts for the active window
     ("XF86AudioRaiseVolume", "pine-quick volume up"),    # Volume keys (with an on-screen level)
     ("XF86AudioLowerVolume", "pine-quick volume down"),
     ("XF86AudioMute", "pine-quick volume mute"),

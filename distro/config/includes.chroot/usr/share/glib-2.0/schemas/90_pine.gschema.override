@@ -2,6 +2,9 @@
 
 # Dark mode for GTK 4 / libadwaita apps too (Pine Settings switches these with the mode)
 [org.gnome.desktop.interface]
+# Inter everywhere: GTK 4 apps and Flatpak apps (App Store) read the font from here
+font-name='Inter 10'
+document-font-name='Inter 10'
 color-scheme='prefer-dark'
 gtk-theme='Pine-Dark'
 icon-theme='Pine'
@@ -15,3 +18,15 @@ plugin-list=['!StatusIcon']
 [org.cinnamon.desktop.default-applications.terminal]
 exec='xfce4-terminal'
 exec-arg='-x'
+
+# Desktop icons: Nemo draws them over xfdesktop's wallpaper (pine-desktop-icons), so
+# xfdesktop must not count as "another desktop manager". Home and Trash like on Windows.
+[org.nemo.desktop]
+font='Inter 10'
+ignored-desktop-handlers=['conky', 'csd-background', 'xfdesktop']
+show-desktop-icons=true
+home-icon-visible=true
+trash-icon-visible=true
+computer-icon-visible=false
+network-icon-visible=false
+volumes-visible=false

@@ -28,11 +28,13 @@ rename org.xfce.mousepad.desktop      "Text Editor"
 rename org.xfce.ristretto.desktop     "Image Viewer"
 rename atril.desktop                  "Document Viewer"
 rename org.xfce.Parole.desktop        "Media Player"
-rename xarchiver.desktop              "Archive Manager"
+rename org.gnome.FileRoller.desktop    "Archive Manager"
+rename timeshift-gtk.desktop            "Restore Points"
 
 hide vim.desktop xfce4-appfinder.desktop python3.13.desktop \
      xfce4-terminal-emulator.desktop xfce4-file-manager.desktop xfce4-web-browser.desktop \
-     xfce4-mail-reader.desktop xfce4-about.desktop
+     xfce4-mail-reader.desktop xfce4-about.desktop \
+     wine.desktop
 
 # All settings live in one app (Pine Settings). Every separate settings window is hidden
 # from the menu: XFCE's settings dialogs (category "Settings") and the tools for sound,
@@ -52,13 +54,27 @@ echo "pine-menu: hidden: $(grep -l '^NoDisplay=true' "$DST"/*.desktop | xargs -n
 update-desktop-database -q "$DST" 2>/dev/null || true
 
 # ---------- Files: Nemo only, no Thunar ----------
-# thunar-data stays installed (the desktop's library needs it), but its D-Bus services would
-# try to start the missing Thunar. Without them the desktop opens folders with the default
-# file manager, Nemo (/etc/xdg/mimeapps.list).
+# thunar-data stays installed (xfdesktop, which draws the wallpaper, needs its library), but
+# its D-Bus services would try to start the missing Thunar: they are put aside.
+# Desktop icons are Nemo's (pine-desktop-icons), so nothing on the desktop needs Thunar.
 for f in org.xfce.FileManager org.xfce.Thunar org.xfce.Thunar.FileManager1; do
     dpkg-divert --quiet --local --rename --divert /usr/share/dbus-1/services/$f.service.thunar \
         --add /usr/share/dbus-1/services/$f.service
 done
+# Thunar's user service (also org.xfce.FileManager) can never start either
+systemctl --global mask thunar.service 2>/dev/null || true
+# ...and whatever still asks for "the Thunar file manager" (org.xfce.FileManager: the desktop's
+# icons used it to start apps, copy, rename) gets Pine's bridge, which does it with Nemo.
+# Without it: "The name org.xfce.FileManager was not provided by any .service files".
+# (Written here, after the diversion above, so the file isn't diverted away itself.)
+cat > /usr/share/dbus-1/services/org.xfce.FileManager.service <<'EOF'
+[D-BUS Service]
+Name=org.xfce.FileManager
+Exec=/usr/libexec/pine-filemanager-bridge
+EOF
+# Thunar's custom actions file (Thunar isn't here; Nemo has its own actions)
+[ -f /etc/xdg/Thunar/uca.xml ] && dpkg-divert --quiet --local --rename \
+    --divert /etc/xdg/Thunar/uca.xml.thunar --add /etc/xdg/Thunar/uca.xml
 
 # ---------- "Pine" and "Pine-Light" icon themes ----------
 # Papirus (Dark for dark mode, normal for light mode), except that the start menu's

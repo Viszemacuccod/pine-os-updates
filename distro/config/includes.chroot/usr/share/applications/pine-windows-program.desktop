@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Program (Wine)
+Comment=Run Windows programs and installers
+Exec=pine-run-windows %f
+Icon=winecfg
+Terminal=false
+NoDisplay=true
+StartupNotify=true
+MimeType=application/x-msdownload;application/x-ms-dos-executable;application/x-ms-ne-executable;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-shortcut;application/x-bat;
+Categories=System;Emulator;

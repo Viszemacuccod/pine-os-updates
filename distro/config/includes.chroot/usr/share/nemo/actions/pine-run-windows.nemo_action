@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Run with Windows support
+Comment=Start this Windows program (Wine)
+Exec=pine-run-windows %F
+Icon-Name=winecfg
+Selection=s
+Extensions=exe;bat;lnk;com;
+Mimetypes=application/x-msdownload;application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-ms-ne-executable;application/x-ms-shortcut;application/x-bat;

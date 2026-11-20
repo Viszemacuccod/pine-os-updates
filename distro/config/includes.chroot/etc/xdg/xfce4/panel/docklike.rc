@@ -7,5 +7,5 @@ indicatorColor=rgb(60,207,125)
 inactiveColor=rgb(138,154,147)
 indicatorStyle=0
 showPreviews=true
-previewScale=0.2
 middleButtonBehavior=0
+noWindowsListIfSingle=false

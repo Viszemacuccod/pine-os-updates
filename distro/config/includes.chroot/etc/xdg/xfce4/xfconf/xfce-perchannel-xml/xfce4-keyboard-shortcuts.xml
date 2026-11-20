@@ -49,6 +49,7 @@
       </property>
       <property name="&lt;Super&gt;a" type="string" value="pine-quick qs" />
       <property name="&lt;Super&gt;n" type="string" value="pine-quick nc" />
+      <property name="&lt;Super&gt;z" type="string" value="pine-snap" />
       <property name="XF86AudioRaiseVolume" type="string" value="pine-quick volume up" />
       <property name="XF86AudioLowerVolume" type="string" value="pine-quick volume down" />
       <property name="XF86AudioMute" type="string" value="pine-quick volume mute" />

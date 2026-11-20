@@ -1,0 +1,3 @@
+// Pine OS: a Timeshift restore point before packages change (at most once a day, only
+// when Timeshift is set up). See /usr/libexec/pine-restore-point.
+DPkg::Pre-Invoke { "[ -x /usr/libexec/pine-restore-point ] && /usr/libexec/pine-restore-point || true"; };

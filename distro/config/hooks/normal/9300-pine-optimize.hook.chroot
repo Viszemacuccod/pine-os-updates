@@ -26,6 +26,10 @@ systemctl disable cups.service
 systemctl enable cups.socket cups.path
 # The desktop doesn't wait for the network before starting
 systemctl disable NetworkManager-wait-online.service
+# Not at every boot (0.8.5, measured with systemd-analyze blame):
+#  blueman-mechanism: D-Bus starts it the moment Bluetooth settings need it
+#  e2scrub_reap: tidies LVM snapshots; Pine OS doesn't use LVM
+systemctl disable blueman-mechanism.service e2scrub_reap.service 2>/dev/null || true
 # Per-user helpers that started with every sign-in:
 #  mpris-proxy (Bluetooth headphone buttons): Quick Settings starts it with Bluetooth
 #  obex (receiving files over Bluetooth), filter-chain (empty sound effects chain)

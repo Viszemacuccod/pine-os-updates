@@ -17,6 +17,13 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 import look  # noqa: E402
+import gettext  # noqa: E402
+_TR = gettext.translation("pine", fallback=True)
+
+
+def _(text):
+    """In the user's language (po/ in the Pine OS project)."""
+    return _TR.gettext(text) if isinstance(text, str) and text else text
 import theme  # noqa: E402
 
 DONE = os.path.join(GLib.get_user_config_dir(), "pine", "welcome-done")
@@ -40,10 +47,10 @@ def page(icon, title, text, buttons=(), extra=None):
         img.add_css_class("pine-badge")
     img.set_halign(Gtk.Align.CENTER)
     box.append(img)
-    t = Gtk.Label(label=title, wrap=True, justify=Gtk.Justification.CENTER)
+    t = Gtk.Label(label=_(title), wrap=True, justify=Gtk.Justification.CENTER)
     t.add_css_class("title-1")
     box.append(t)
-    b = Gtk.Label(label=text, wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=52)
+    b = Gtk.Label(label=_(text), wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=52)
     b.add_css_class("dim-label")
     box.append(b)
     if extra is not None:
@@ -51,7 +58,7 @@ def page(icon, title, text, buttons=(), extra=None):
     if buttons:
         row = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER, margin_top=8)
         for label, action in buttons:
-            btn = Gtk.Button(label=label)
+            btn = Gtk.Button(label=_(label))
             btn.add_css_class("pill")
             btn.connect("clicked", lambda _b, a=action: a())
             row.append(btn)
@@ -71,12 +78,12 @@ class Window(Adw.ApplicationWindow):
         self.carousel.connect("page-changed", lambda *_: self.update_buttons())
 
         dots = Adw.CarouselIndicatorDots(carousel=self.carousel)
-        self.back = Gtk.Button(label="Back")
+        self.back = Gtk.Button(label=_("Back"))
         self.back.connect("clicked", lambda *_: self.go(-1))
-        self.next = Gtk.Button(label="Next")
+        self.next = Gtk.Button(label=_("Next"))
         self.next.add_css_class("suggested-action")
         self.next.connect("clicked", lambda *_: self.go(+1))
-        skip = Gtk.Button(label="Skip")
+        skip = Gtk.Button(label=_("Skip"))
         skip.add_css_class("flat")
         skip.connect("clicked", lambda *_: self.close())
 
@@ -178,7 +185,7 @@ class Window(Adw.ApplicationWindow):
         pos = int(round(self.carousel.get_position()))
         last = pos >= self.carousel.get_n_pages() - 1
         self.back.set_visible(pos > 0)
-        self.next.set_label("Get started" if last else "Next")
+        self.next.set_label(_("Get started") if last else _("Next"))
         # Enter always presses Next / Get started
         self.set_default_widget(self.next)
         self.next.grab_focus()

@@ -4,18 +4,21 @@
 The frames look like the header bar of Pine Settings (GTK 4 / libadwaita), so every
 app's title bar matches it:
   - title bar in the window color, title centered (title_alignment in xfwm4.xml)
-  - minimise / maximise / close on the right as round grey buttons with thin glyphs;
-    a bit lighter on hover, darker when pressed, faded when the window is inactive
+  - minimise / maximise / close on the right as grey buttons with thin glyphs, minimally
+    rounded (3 px, like every corner in Pine OS); a bit lighter on hover, darker when
+    pressed, faded when the window is inactive
   - a faint 1 px outline
 Every pixel is opaque: xfwm4 draws see-through frame pixels as a dotted pattern when
 its own compositor is off (Pine uses picom). The corners are square in the images;
-picom rounds the whole window.
+picom rounds the whole window (3 px).
 
-Usage:  python3 tools/gen-xfwm4-theme.py          (needs python3-pil)
+Usage:  python3 tools/gen-xfwm4-theme.py          (needs python3-cairo, which Pine OS has)
 Writes: distro/config/includes.chroot/usr/share/themes/Pine-{Dark,Light}{,-hdpi}/xfwm4/
 """
+import math
 import os
-from PIL import Image, ImageDraw
+
+import cairo
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                     "distro/config/includes.chroot/usr/share/themes")
@@ -23,14 +26,13 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
 # ---- design (1x pixels), same proportions as libadwaita's header bar ----
 TITLE_H = 46          # title bar height
 BORDER = 4            # left / right / bottom border
-RADIUS = 12           # top corner radius
 CORNER_W = 14         # width of the top-left / top-right pieces
-BTN_W = 34            # width of one button image (24 px circle + gap)
-CIRCLE = 24           # button circle diameter
+BTN_W = 34            # width of one button image (24 px button + gap)
+BTN = 24              # button size
+BTN_RADIUS = 3        # button corner radius (Pine OS: every corner 3 px)
 GLYPH = 8             # glyph size
 STROKE = 1.35         # glyph line width
 BOTTOM_CORNER = 16    # bottom corner pieces (also the resize grip size)
-SS = 4                # supersampling for smooth edges
 
 VARIANTS = {
     "Dark": {
@@ -87,99 +89,118 @@ for _v in VARIANTS.values():
     _opaque(_v)
 
 
-def canvas(w, h, s):
-    return Image.new("RGBA", (w * s * SS, h * s * SS), (0, 0, 0, 0))
+# ---------------------------------------------------------------- drawing (cairo)
+def canvas(w, h, s, fill):
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w * s, h * s)
+    cr = cairo.Context(surf)
+    cr.scale(s, s)
+    rect(cr, 0, 0, w, h, fill)
+    return surf, cr
 
 
-def done(im, w, h, s):
-    return im.resize((w * s, h * s), Image.LANCZOS)
+def color(cr, c):
+    cr.set_source_rgba(c[0] / 255, c[1] / 255, c[2] / 255, c[3] / 255)
 
 
-def rr(d, box, r, fill):
-    d.rounded_rectangle(box, r, fill=fill)
+def rect(cr, x, y, w, h, c):
+    color(cr, c)
+    cr.rectangle(x, y, w, h)
+    cr.fill()
+
+
+def rounded(cr, x, y, w, h, r):
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+    cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+    cr.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2)
+    cr.close_path()
+
+
+def save(surf, path, flip=False):
+    if flip:
+        w, h = surf.get_width(), surf.get_height()
+        out = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+        cr = cairo.Context(out)
+        cr.translate(w, 0)
+        cr.scale(-1, 1)
+        cr.set_source_surface(surf, 0, 0)
+        cr.paint()
+        surf = out
+    surf.write_to_png(path)
 
 
 def title_piece(v, state, s, w=1):
-    u = s * SS
-    im = canvas(w, TITLE_H, s)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, im.height], fill=v["bg"])
-    d.rectangle([0, 0, im.width, u - 1], fill=v["outline"][state])
-    return done(im, w, TITLE_H, s)
+    surf, cr = canvas(w, TITLE_H, s, v["bg"])
+    rect(cr, 0, 0, w, 1, v["outline"][state])
+    return surf
 
 
-def top_corner(v, state, s, right=False):
-    """Square corner: outline along the top and the outer side."""
-    u = s * SS
-    w, h = CORNER_W, TITLE_H
-    im = canvas(w, h, s)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, im.height], fill=v["bg"])
-    d.rectangle([0, 0, im.width, u - 1], fill=v["outline"][state])
-    d.rectangle([0, 0, u - 1, im.height], fill=v["outline"][state])
-    im = done(im, w, h, s)
-    return im.transpose(Image.FLIP_LEFT_RIGHT) if right else im
+def top_corner(v, state, s):
+    """Square corner: outline along the top and the outer side (left; the right one is flipped)."""
+    surf, cr = canvas(CORNER_W, TITLE_H, s, v["bg"])
+    rect(cr, 0, 0, CORNER_W, 1, v["outline"][state])
+    rect(cr, 0, 0, 1, TITLE_H, v["outline"][state])
+    return surf
 
 
-def side(v, state, s, right=False):
-    u = s * SS
-    im = canvas(BORDER, 24, s)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, im.height], fill=v["bg"])
-    d.rectangle([0, 0, u - 1, im.height], fill=v["outline"][state])
-    im = done(im, BORDER, 24, s)
-    return im.transpose(Image.FLIP_LEFT_RIGHT) if right else im
+def side(v, state, s):
+    surf, cr = canvas(BORDER, 24, s, v["bg"])
+    rect(cr, 0, 0, 1, 24, v["outline"][state])
+    return surf
 
 
 def bottom(v, state, s):
-    u = s * SS
-    im = canvas(24, BORDER, s)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, im.height], fill=v["bg"])
-    d.rectangle([0, im.height - u, im.width, im.height], fill=v["outline"][state])
-    return done(im, 24, BORDER, s)
+    surf, cr = canvas(24, BORDER, s, v["bg"])
+    rect(cr, 0, BORDER - 1, 24, 1, v["outline"][state])
+    return surf
 
 
-def bottom_corner(v, state, s, right=False):
-    """Square corner: border strips along the outer side and the bottom, outline outside."""
-    u = s * SS
+def bottom_corner(v, state, s):
+    """Square corner: outline along the outer side and the bottom."""
     n = BOTTOM_CORNER
-    im = canvas(n, n, s)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, im.height], fill=v["bg"])
-    d.rectangle([0, 0, u - 1, im.height], fill=v["outline"][state])
-    d.rectangle([0, im.height - u, im.width, im.height], fill=v["outline"][state])
-    im = done(im, n, n, s)
-    return im.transpose(Image.FLIP_LEFT_RIGHT) if right else im
+    surf, cr = canvas(n, n, s, v["bg"])
+    rect(cr, 0, 0, 1, n, v["outline"][state])
+    rect(cr, 0, n - 1, n, 1, v["outline"][state])
+    return surf
 
 
-def glyph(d, kind, cx, cy, size, width, color):
+def glyph(cr, kind, cx, cy, size, width, c):
     h = size / 2
+    color(cr, c)
+    cr.set_line_width(width)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
     if kind == "hide":
-        d.line([cx - h, cy + h * 0.15, cx + h, cy + h * 0.15], fill=color, width=width)
+        cr.move_to(cx - h, cy + h * 0.15)
+        cr.line_to(cx + h, cy + h * 0.15)
     elif kind == "maximize":
-        d.rounded_rectangle([cx - h, cy - h, cx + h, cy + h], size * 0.2, outline=color, width=width)
+        rounded(cr, cx - h, cy - h, size, size, 1.2)
     elif kind == "maximize-toggled":
         o = size * 0.25
-        d.rounded_rectangle([cx - h, cy - h + o, cx + h - o, cy + h], size * 0.16, outline=color, width=width)
-        d.line([cx - h + o, cy - h, cx + h, cy - h], fill=color, width=width)
-        d.line([cx + h, cy - h, cx + h, cy + h - o], fill=color, width=width)
+        rounded(cr, cx - h, cy - h + o, size - o, size - o, 1)
+        cr.move_to(cx - h + o, cy - h)
+        cr.line_to(cx + h, cy - h)
+        cr.line_to(cx + h, cy + h - o)
     elif kind == "close":
-        d.line([cx - h, cy - h, cx + h, cy + h], fill=color, width=width)
-        d.line([cx - h, cy + h, cx + h, cy - h], fill=color, width=width)
+        cr.move_to(cx - h, cy - h)
+        cr.line_to(cx + h, cy + h)
+        cr.move_to(cx - h, cy + h)
+        cr.line_to(cx + h, cy - h)
+    else:
+        return
+    cr.stroke()
 
 
 def button(v, kind, state, s):
-    u = s * SS
-    im = Image.new("RGBA", (BTN_W * u, TITLE_H * u), v["bg"])
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, u - 1], fill=v["outline"]["inactive" if state == "inactive" else "active"])
+    surf, cr = canvas(BTN_W, TITLE_H, s, v["bg"])
+    rect(cr, 0, 0, BTN_W, 1, v["outline"]["inactive" if state == "inactive" else "active"])
     if kind in ("hide", "maximize", "maximize-toggled", "close"):
-        r = CIRCLE * u / 2
-        cx, cy = im.width / 2, im.height / 2 + u / 2
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=v["circle"][state])
-        glyph(d, kind, cx, cy, GLYPH * u, max(1, round(STROKE * u)), v["glyph"][state])
-    return done(im, BTN_W, TITLE_H, s)
+        cx, cy = BTN_W / 2, TITLE_H / 2 + 0.5
+        color(cr, v["circle"][state])
+        rounded(cr, cx - BTN / 2, cy - BTN / 2, BTN, BTN, BTN_RADIUS)
+        cr.fill()
+        glyph(cr, kind, cx, cy, GLYPH, STROKE, v["glyph"][state])
+    return surf
 
 
 def build(name, variant, s):
@@ -190,21 +211,21 @@ def build(name, variant, s):
         if f.endswith((".png", ".xpm")):
             os.remove(os.path.join(out, f))
     for st in ("active", "inactive"):
-        top_corner(v, st, s).save(f"{out}/top-left-{st}.png")
-        top_corner(v, st, s, right=True).save(f"{out}/top-right-{st}.png")
+        save(top_corner(v, st, s), f"{out}/top-left-{st}.png")
+        save(top_corner(v, st, s), f"{out}/top-right-{st}.png", flip=True)
         for i in range(1, 6):
-            title_piece(v, st, s).save(f"{out}/title-{i}-{st}.png")
-        side(v, st, s).save(f"{out}/left-{st}.png")
-        side(v, st, s, right=True).save(f"{out}/right-{st}.png")
-        bottom(v, st, s).save(f"{out}/bottom-{st}.png")
-        bottom_corner(v, st, s).save(f"{out}/bottom-left-{st}.png")
-        bottom_corner(v, st, s, right=True).save(f"{out}/bottom-right-{st}.png")
+            save(title_piece(v, st, s), f"{out}/title-{i}-{st}.png")
+        save(side(v, st, s), f"{out}/left-{st}.png")
+        save(side(v, st, s), f"{out}/right-{st}.png", flip=True)
+        save(bottom(v, st, s), f"{out}/bottom-{st}.png")
+        save(bottom_corner(v, st, s), f"{out}/bottom-left-{st}.png")
+        save(bottom_corner(v, st, s), f"{out}/bottom-right-{st}.png", flip=True)
     # Only H M C are in Pine's layout; the others exist so xfwm4 never falls back to
     # missing images if someone changes the layout.
     for kind in ("close", "hide", "maximize", "maximize-toggled", "menu", "shade",
                  "shade-toggled", "stick", "stick-toggled"):
         for st in ("active", "inactive", "prelight", "pressed"):
-            button(v, kind, st, s).save(f"{out}/{kind}-{st}.png")
+            save(button(v, kind, st, s), f"{out}/{kind}-{st}.png")
     with open(f"{out}/themerc", "w") as f:
         f.write(THEMERC.format(variant=variant.lower(), text_a=v["text"][0], text_i=v["text"][1],
                                button_offset=6 * s, title_v=s, shadow_y=2 * s))

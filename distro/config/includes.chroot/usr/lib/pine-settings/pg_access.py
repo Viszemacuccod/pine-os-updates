@@ -13,7 +13,7 @@ def build_access():
     family, size = (m.group(1), float(m.group(2))) if m else (font, 10.0)
 
     def set_text(pct):
-        c.xset("xsettings", "/Gtk/FontName", f"{family} {round(10 * pct / 100)}", "string")
+        c.set_font(f"{family} {round(10 * pct / 100)}")
 
     cur = c.xget_int("xsettings", "/Gtk/CursorThemeSize", 24)
     ci = min(range(len(CURSORS)), key=lambda i: abs(CURSORS[i][0] - cur))

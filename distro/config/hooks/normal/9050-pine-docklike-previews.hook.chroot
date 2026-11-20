@@ -1,0 +1,109 @@
+#!/bin/sh
+# Pine OS: window previews of a fixed size on the taskbar.
+# The docklike plugin scales each preview with its window (a maximized window gets a big
+# preview, a small window a tiny one). Pine's patch fits every window into the same box
+# (240 x 150, shape kept, centered). Debian's source is patched and rebuilt here; the build
+# tools are removed again afterwards. If anything goes wrong, Debian's plugin stays and the
+# build goes on.
+set -e
+SRC_LIST=/etc/apt/sources.list.d/pine-docklike-src.list
+WORK=/tmp/pine-docklike
+log() { echo "pine-docklike: $*"; }
+
+build() {
+    rm -rf "$WORK" && mkdir -p "$WORK" && cd "$WORK" || return 1
+    echo "deb-src http://deb.debian.org/debian trixie main" > "$SRC_LIST"
+    apt-get update -q || return 1
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        build-essential dpkg-dev fakeroot patch || return 1
+    DEBIAN_FRONTEND=noninteractive apt-get build-dep -y --no-install-recommends xfce4-docklike-plugin || return 1
+    apt-get source -q xfce4-docklike-plugin || return 1
+    cd xfce4-docklike-plugin-*/ || return 1
+    patch -p1 <<'PATCH' || return 1
+--- a/src/GroupMenuItem.cpp	2026-11-20 10:56:55.783683335 +0100
++++ b/src/GroupMenuItem.cpp	2026-11-20 10:56:55.791684125 +0100
+@@ -12,6 +12,10 @@
+ 
+ #include "GroupMenuItem.hpp"
+ 
++// Pine OS: size of every window preview on the taskbar (pixels at 100 % scaling)
++#define PINE_PREVIEW_W 240
++#define PINE_PREVIEW_H 150
++
+ static GtkTargetEntry entries[1] = {{(gchar*)"any", 0, 0}};
+ 
+ GroupMenuItem::GroupMenuItem(GroupWindow* groupWindow)
+@@ -55,6 +59,8 @@
+ 	mPreview = GTK_IMAGE(gtk_image_new());
+ 	gtk_widget_set_margin_top(GTK_WIDGET(mPreview), 6);
+ 	gtk_widget_set_margin_bottom(GTK_WIDGET(mPreview), 6);
++	// Pine OS: every preview has the same size, whatever the size of its window
++	gtk_widget_set_size_request(GTK_WIDGET(mPreview), PINE_PREVIEW_W, PINE_PREVIEW_H);
+ 	gtk_grid_attach(mGrid, GTK_WIDGET(mPreview), 0, 1, 3, 1);
+ 	gtk_widget_set_visible(GTK_WIDGET(mPreview), Settings::showPreviews);
+ 
+@@ -165,10 +171,6 @@
+ 		GdkPixbuf* pixbuf;
+ 		GdkPixbuf* thumbnail;
+ 
+-		double scale = 0.125;
+-		if (Settings::previewScale)
+-			scale = Settings::previewScale;
+-
+ 		window = gdk_x11_window_foreign_new_for_display(Plugin::mDisplay,
+ 			xfw_window_x11_get_xid(mGroupWindow->mXfwWindow));
+ 
+@@ -183,10 +185,18 @@
+ 
+ 			if (pixbuf != nullptr)
+ 			{
++				// Pine OS: fit the window into a fixed box (PINE_PREVIEW_W x PINE_PREVIEW_H),
++				// keeping its shape, centered on a see-through background
+ 				gint scale_factor = gtk_widget_get_scale_factor(GTK_WIDGET(mPreview));
+-				scale *= scale_factor;
+-				thumbnail = gdk_pixbuf_scale_simple(pixbuf,
+-					gdk_pixbuf_get_width(pixbuf) * scale, gdk_pixbuf_get_height(pixbuf) * scale, GDK_INTERP_BILINEAR);
++				gint box_w = PINE_PREVIEW_W * scale_factor, box_h = PINE_PREVIEW_H * scale_factor;
++				gint src_w = gdk_pixbuf_get_width(pixbuf), src_h = gdk_pixbuf_get_height(pixbuf);
++				double fit = MIN((double)box_w / MAX(src_w, 1), (double)box_h / MAX(src_h, 1));
++				gint w = MAX(1, (gint)(src_w * fit)), h = MAX(1, (gint)(src_h * fit));
++				GdkPixbuf* scaled = gdk_pixbuf_scale_simple(pixbuf, w, h, GDK_INTERP_BILINEAR);
++				thumbnail = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, box_w, box_h);
++				gdk_pixbuf_fill(thumbnail, 0x00000000);
++				gdk_pixbuf_copy_area(scaled, 0, 0, w, h, thumbnail, (box_w - w) / 2, (box_h - h) / 2);
++				g_object_unref(scaled);
+ 				cairo_surface_t* surface = gdk_cairo_surface_create_from_pixbuf(thumbnail, scale_factor, NULL);
+ 
+ 				gtk_image_set_from_surface(mPreview, surface);
+PATCH
+    # a Pine version number: apt sees it as newer than Debian's same release
+    sed -i '1s/(\([^)]*\))/(\1+pine1)/' debian/changelog || return 1
+    DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us >"$WORK/build.log" 2>&1 \
+        || { tail -n 30 "$WORK/build.log"; return 1; }
+    dpkg -i ../xfce4-docklike-plugin_*+pine1_*.deb || return 1
+    # keep Pine's version (an update from Debian would bring the growing previews back)
+    apt-mark hold xfce4-docklike-plugin >/dev/null
+    log "installed $(dpkg-query -W -f='${Version}' xfce4-docklike-plugin)"
+}
+
+installed() { dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}\n' | awk '$1 == "ii" { print $2 }' | sort; }
+installed > /tmp/pine-pkgs-before
+if (build); then
+    :
+else
+    log "could not build the fixed-size previews, Debian's plugin stays"
+fi
+# Remove everything the build installed (compiler, -dev packages) and the source list
+installed > /tmp/pine-pkgs-after
+added=$(comm -13 /tmp/pine-pkgs-before /tmp/pine-pkgs-after)
+rm -f /tmp/pine-pkgs-before /tmp/pine-pkgs-after
+if [ -n "$added" ]; then
+    # shellcheck disable=SC2086
+    DEBIAN_FRONTEND=noninteractive apt-get purge -y $added >/dev/null || true
+fi
+DEBIAN_FRONTEND=noninteractive apt-get autoremove --purge -y >/dev/null || true
+rm -f "$SRC_LIST"
+apt-get update -q >/dev/null || true
+rm -rf "$WORK"
+dpkg-query -W -f='pine-docklike: plugin ${Version}\n' xfce4-docklike-plugin
+exit 0

@@ -3,6 +3,7 @@
 XFCE keeps most settings itself (xfconf). These two are applied by Pine Settings directly
 with xrandr / xinput, so they are saved in ~/.config/pine/settings.json and set again here.
 """
+import os
 import re
 
 import common as c
@@ -61,8 +62,21 @@ def apply_displays(cfg=None):
                    "--rotate", d.get("rotate", "normal")])
 
 
+def refresh_gtk4_colors():
+    """GTK 4 colors of the saved mode and accent: also replaces the file older Pine versions
+    wrote, which GTK 4.18 couldn't read (it used "@media"). A file of the user's own (no Pine
+    mark) is left alone."""
+    try:
+        import theme
+        mode, accent = theme.saved()
+        theme.write_gtk4(os.path.join(theme._config_dir(), "gtk-4.0", "gtk.css"), accent, mode)
+    except Exception as e:  # never stop the sign-in for this
+        print("pine-settings --apply: gtk4 colors:", e)
+
+
 def main():
     cfg = c.load_config()
     apply_displays(cfg)
     apply_input(cfg)
+    refresh_gtk4_colors()
     return 0

@@ -35,6 +35,15 @@ from gi.repository import Gdk, Gio, Gtk, Pango, PangoCairo  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import system as S  # noqa: E402
 
+# Translations (po/ in the Pine OS project): label(), Tile, flat_button and tooltips translate
+# what they show; untranslated text stays English
+import gettext  # noqa: E402
+_TR = gettext.translation("pine", fallback=True)
+
+
+def _(text):
+    return _TR.gettext(text) if isinstance(text, str) and text else text
+
 APP_ID = "org.pineos.Quick"
 RUNDIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/pine-quick-{os.getuid()}", "pine-quick")
 ICON_DIRS = ["/usr/share/icons/Papirus/16x16/symbolic", "/usr/share/icons/Adwaita/symbolic",
@@ -186,8 +195,10 @@ def render_status():
            f"Volume: {'muted' if muted else str(vol) + '%'}"]
     if bat:
         tip.append(f"Battery: {S.battery_text()}")
-    xml = (f"<img>{os.path.join(RUNDIR, 'status.svg')}</img><click>pine-quick qs</click>"
-           f"<tool>{html.escape(chr(10).join(tip))}</tool>")
+    # no tooltip: nothing pops up when the mouse only moves over the taskbar (Quick Settings
+    # shows all of this on click)
+    del tip
+    xml = f"<img>{os.path.join(RUNDIR, 'status.svg')}</img><click>pine-quick qs</click><tool></tool>"
     write_tray("status", svg, xml)
 
 
@@ -208,12 +219,12 @@ def render_clock():
         label = "9+" if n > 9 else str(n)
         bw = 16 if len(label) == 1 else 22
         x = w - bw - 1
-        parts.append(f'<rect x="{x}" y="1" width="{bw}" height="16" rx="8" fill="{BADGE_GREEN}" stroke="{c["ring"]}" stroke-width="2"/>'
+        parts.append(f'<rect x="{x}" y="1" width="{bw}" height="16" rx="3" fill="{BADGE_GREEN}" stroke="{c["ring"]}" stroke-width="2"/>'
                      f'<text x="{x + bw / 2}" y="12.5" text-anchor="middle" font-family="Inter" font-weight="700" '
                      f'font-size="10" fill="#ffffff">{label}</text>')
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{"".join(parts)}</svg>'
-    tip = now.strftime("%A, %d %B %Y") + (f"\n{n} new notification{'s' if n > 1 else ''}" if n else "")
-    xml = f"<img>{os.path.join(RUNDIR, 'clock.svg')}</img><click>pine-quick nc</click><tool>{html.escape(tip)}</tool>"
+    # no tooltip (calm taskbar): the date and notifications are one click away
+    xml = f"<img>{os.path.join(RUNDIR, 'clock.svg')}</img><click>pine-quick nc</click><tool></tool>"
     write_tray("clock", svg, xml)
 
 
@@ -253,38 +264,45 @@ def css():
 #pine-quick label {{ color: {p['fg']}; }}
 #pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
 #pine-quick .tile-title {{ color: {p['fg2']}; font-size: 0.92em; }}
-#pine-quick .tilebtn {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 8px; }}
+#pine-quick .tilebtn {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 3px; }}
 #pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 44px; padding: 0;
-  color: {p['fg']}; border-radius: 8px; }}
-#pine-quick .tilebtn button.left {{ border-radius: 8px 0 0 8px; }}
-#pine-quick .tilebtn button.more {{ border-radius: 0 8px 8px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
+  color: {p['fg']}; border-radius: 3px; }}
+#pine-quick .tilebtn button.left {{ border-radius: 3px 0 0 3px; }}
+#pine-quick .tilebtn button.more {{ border-radius: 0 3px 3px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
 #pine-quick .tilebtn button:hover {{ background-color: {tile_h}; }}
 #pine-quick .tile.on .tilebtn {{ background-color: {accent}; border-color: transparent; }}
 #pine-quick .tile.on .tilebtn button {{ color: {p['on_accent']}; }}
 #pine-quick .tile.on .tilebtn button.more {{ border-left-color: rgba(0,0,0,0.15); }}
 #pine-quick .tile.on .tilebtn button:hover {{ background-color: rgba(255,255,255,0.14); }}
-#pine-quick button.flat, #pine-quick button.icon {{ background: none; border: none; box-shadow: none; border-radius: 8px;
+#pine-quick button.flat, #pine-quick button.icon {{ background: none; border: none; box-shadow: none; border-radius: 3px;
   color: {p['fg']}; min-height: 34px; min-width: 34px; padding: 0 6px; }}
 #pine-quick button.flat:hover, #pine-quick button.icon:hover {{ background-color: {tile}; }}
 #pine-quick button.link {{ color: {p['link']}; }}
 #pine-quick .foot {{ background-color: {p['bg']}; border-top: 1px solid {p['line']}; }}
 #pine-quick .heading {{ font-weight: bold; font-size: 1.05em; }}
 #pine-quick list, #pine-quick list row {{ background: none; }}
-#pine-quick list row {{ border-radius: 8px; padding: 8px 10px; }}
+#pine-quick list row {{ border-radius: 3px; padding: 8px 10px; }}
 #pine-quick list row:hover {{ background-color: {tile}; }}
 #pine-quick list row.sel {{ background-color: {p['accent_soft']}; }}
 #pine-quick .act {{ color: {p['link']}; font-weight: 600; font-size: 0.88em; }}
-#pine-quick .note {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 10px; padding: 10px 12px; }}
+#pine-quick .note {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 3px; padding: 9px 10px 10px 12px; }}
+#pine-quick .note:hover {{ background-color: {tile_h}; }}
+#pine-quick button.note-x {{ min-height: 22px; min-width: 22px; padding: 0; opacity: 0.55; }}
+#pine-quick button.note-x:hover {{ opacity: 1; }}
+#pine-quick .grp-name {{ font-weight: 600; font-size: 0.86em; color: {p['fg2']}; }}
+#pine-quick .grp-count {{ background-color: {tile}; border-radius: 3px; padding: 0 6px; font-size: 0.78em; font-weight: 700; color: {p['fg2']}; }}
+#pine-quick button.grp-btn {{ min-height: 22px; min-width: 22px; padding: 0 6px; font-size: 0.82em; color: {p['muted']}; }}
+#pine-quick button.grp-btn:hover {{ color: {p['fg']}; }}
 #pine-quick .note-summary {{ font-weight: bold; }}
 #pine-quick .note-body {{ color: {p['fg2']}; font-size: 0.92em; }}
 #pine-quick .sep {{ border-top: 1px solid {p['line']}; }}
 #pine-quick calendar {{ background: none; border: none; color: {p['fg']}; padding: 2px; }}
-#pine-quick calendar:selected {{ background-color: {accent}; color: {p['on_accent']}; border-radius: 99px; }}
+#pine-quick calendar:selected {{ background-color: {accent}; color: {p['on_accent']}; border-radius: 3px; }}
 #pine-quick calendar.header {{ background: none; border: none; }}
 #pine-quick calendar.button {{ color: {p['muted']}; }}
 #pine-quick calendar:indeterminate {{ color: alpha({p['fg']}, 0.35); }}
 #pine-quick scale highlight {{ background-color: {accent}; }}
-#pine-quick entry {{ min-height: 36px; border-radius: 8px; }}
+#pine-quick entry {{ min-height: 36px; border-radius: 3px; }}
 #pine-quick .menu-item {{ padding: 6px 10px; }}
 """
 
@@ -296,7 +314,7 @@ def icon(name, size=18):
 
 
 def label(text, cls=None, xalign=0, wrap=False, ellipsize=False):
-    lb = Gtk.Label(label=text, xalign=xalign)
+    lb = Gtk.Label(label=_(text), xalign=xalign)
     if cls:
         lb.get_style_context().add_class(cls)
     if wrap:
@@ -315,7 +333,7 @@ def styled(widget, *classes):
 
 def flat_button(child, on_click, *classes):
     b = Gtk.Button()
-    b.add(child if not isinstance(child, str) else Gtk.Label(label=child))
+    b.add(child if not isinstance(child, str) else Gtk.Label(label=_(child)))
     styled(b, "flat", *classes)
     b.connect("clicked", lambda *_: on_click())
     return b
@@ -420,7 +438,7 @@ class Tile(Gtk.Box):
     def set(self, on, sub="", sensitive=True):
         ctx = self.get_style_context()
         (ctx.add_class if on else ctx.remove_class)("on")
-        self.sub.set_text(sub)
+        self.sub.set_text(_(sub))
         self.sub.set_visible(bool(sub))
         self.set_sensitive(sensitive)
 
@@ -445,7 +463,8 @@ class QuickSettings(Popup):
         self.t_dark = Tile("weather-clear-night-symbolic", "Dark mode", self.toggle_dark)
         self.t_night = Tile("night-light-symbolic", "Night light", self.toggle_night)
         self.t_dnd = Tile("notifications-disabled-symbolic", "Do not disturb", self.toggle_dnd)
-        self.tiles = [self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd]
+        self.t_game = Tile("input-gaming-symbolic", "Game mode", self.toggle_game)
+        self.tiles = [self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd, self.t_game]
         self.shown_tiles = None
         self.layout_tiles(self.tiles)
         main.pack_start(self.grid, False, False, 0)
@@ -484,7 +503,7 @@ class QuickSettings(Popup):
         foot.pack_start(self.bat_box, False, False, 4)
         foot.pack_end(self.power_button(), False, False, 0)
         settings = flat_button(icon("emblem-system-symbolic", 18), self.open_settings, "icon")
-        settings.set_tooltip_text("All settings")
+        settings.set_tooltip_text(_("All settings"))
         foot.pack_end(settings, False, False, 0)
         outer.pack_start(footwrap, False, False, 0)
         outer.show_all()
@@ -506,7 +525,7 @@ class QuickSettings(Popup):
         ib = flat_button(icon(icon_name, 18), self.on_mute if mute else (lambda: None), "icon")
         if mute:
             self.vol_icon = ib.get_child()
-            ib.set_tooltip_text("Mute")
+            ib.set_tooltip_text(_("Mute"))
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
         scale.set_draw_value(False)
         scale.set_hexpand(True)
@@ -515,7 +534,7 @@ class QuickSettings(Popup):
         row.pack_start(scale, True, True, 0)
         if more:
             mb = flat_button(icon("pan-end-symbolic", 14), more, "icon")
-            mb.set_tooltip_text("Choose where sound plays")
+            mb.set_tooltip_text(_("Choose where sound plays"))
             row.pack_start(mb, False, False, 0)
         return row, scale
 
@@ -565,7 +584,7 @@ class QuickSettings(Popup):
 
     def power_button(self):
         btn = flat_button(icon("system-shutdown-symbolic", 18), lambda: self.power_pop.popup(), "icon")
-        btn.set_tooltip_text("Power")
+        btn.set_tooltip_text(_("Power"))
         self.power_pop = Gtk.Popover(relative_to=btn, position=Gtk.PositionType.TOP)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin=6)
         for ic, text, act in (("system-lock-screen-symbolic", "Lock", "lock"), ("weather-clear-night-symbolic", "Sleep", "sleep"),
@@ -590,7 +609,8 @@ class QuickSettings(Popup):
             return {"net": net, "bt_hw": bt_hw, "radios": S.has_radios(), "bt_av": bt_av, "bt_on": bt_av and S.bt_powered(),
                     "bt_name": S.bt_connected_name() if bt_av else None, "vol": S.volume(),
                     "bright": S.brightness(), "bat": S.battery(), "bat_text": S.battery_text(),
-                    "dark": S.look()[0] != "light", "night": S.night_light(), "dnd": S.dnd()}
+                    "dark": S.look()[0] != "light", "night": S.night_light(), "dnd": S.dnd(),
+                    "game": S.game_mode()}
         bg(gather, self.apply_state)
 
     def apply_state(self, st):
@@ -601,7 +621,7 @@ class QuickSettings(Popup):
         self.busy = True
         self.layout_tiles([t for t, show in ((self.t_wifi, bool(net["wifi_dev"])), (self.t_bt, st["bt_hw"]),
                                              (self.t_air, st["radios"]), (self.t_dark, True), (self.t_night, True),
-                                             (self.t_dnd, True)) if show])
+                                             (self.t_dnd, True), (self.t_game, True)) if show])
         self.fit()
         wifi_on = net["wifi_on"] and not net["airplane"]
         self.t_wifi.set(wifi_on, (net["name"] if net["type"] == "wifi" else "Not connected") if wifi_on
@@ -614,6 +634,7 @@ class QuickSettings(Popup):
         self.t_dark.set(st["dark"])
         self.t_night.set(st["night"], "On" if st["night"] else "")
         self.t_dnd.set(st["dnd"])
+        self.t_game.set(st["game"], "On" if st["game"] else "")
         vol, muted = st["vol"]
         self.vol.set_value(vol)
         self.vol_icon.set_from_icon_name("audio-volume-muted-symbolic" if muted or vol == 0 else
@@ -665,6 +686,11 @@ class QuickSettings(Popup):
         on = not self.t_night.get_style_context().has_class("on")
         self.t_night.set(on, "On" if on else "")
         bg(lambda: S.set_night_light(on))
+
+    def toggle_game(self):
+        on = not self.t_game.get_style_context().has_class("on")
+        self.t_game.set(on, "On" if on else "")
+        bg(lambda: S.set_game_mode(on))
 
     def toggle_dnd(self):
         on = not self.t_dnd.get_style_context().has_class("on")
@@ -839,53 +865,256 @@ def ago(ts):
     return datetime.datetime.fromtimestamp(ts).strftime("%b %d")
 
 
+def ease(t):
+    return 1 - (1 - t) ** 3
+
+
+def animate(widget, ms, step, done=None):
+    """Run step(0..1, eased) on every frame for ms milliseconds, then done()."""
+    if not widget.get_mapped() or ms <= 0:
+        step(1.0)
+        if done:
+            done()
+        return
+    start = []
+
+    def tick(_w, clock):
+        now = clock.get_frame_time() / 1000.0
+        if not start:
+            start.append(now)
+        t = min(1.0, (now - start[0]) / ms)
+        step(ease(t))
+        if t >= 1.0:
+            if done:
+                done()
+            return False
+        return True
+    widget.add_tick_callback(tick)
+
+
+def note_icon(ic, size=20):
+    img = Gtk.Image()
+    if ic.startswith("/") and os.path.exists(ic):
+        try:
+            from gi.repository import GdkPixbuf
+            img.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ic, size, size))
+        except GLib.Error:
+            img.set_from_icon_name("dialog-information-symbolic", Gtk.IconSize.MENU)
+    else:
+        img.set_from_icon_name(ic or "dialog-information-symbolic", Gtk.IconSize.MENU)
+    img.set_pixel_size(size)
+    return img
+
+
+class NoteCard(Gtk.Revealer):
+    """One notification. Leaves by fading and sliding right, then the gap closes smoothly."""
+
+    def __init__(self, nc, n):
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=220)
+        self.nc, self.n, self.nid, self.leaving = nc, n, n["id"], False
+        box = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2), "note")
+        self.box = box
+        top = Gtk.Box(spacing=8)
+        top.pack_start(note_icon(n["icon"], 16), False, False, 0)
+        self.when = label(ago(n["time"]), "note-src", ellipsize=True)
+        top.pack_start(self.when, True, True, 0)
+        x = flat_button(icon("window-close-symbolic", 12), self.dismiss, "icon", "note-x")
+        x.set_tooltip_text(_("Dismiss"))
+        top.pack_end(x, False, False, 0)
+        box.pack_start(top, False, False, 0)
+        if n["summary"]:
+            box.pack_start(label(n["summary"], "note-summary", wrap=True), False, False, 0)
+        body = html.unescape(re.sub(r"<[^>]+>", "", n["body"])).strip()
+        if body:
+            box.pack_start(label(body, "note-body", wrap=True), False, False, 0)
+        wrap = Gtk.Box(margin_bottom=6)
+        wrap.pack_start(box, True, True, 0)
+        self.add(wrap)
+        self.show_all()
+
+    def appear(self, delay=0):
+        self.set_reveal_child(False)
+        GLib.timeout_add(max(1, delay), lambda: (self.set_reveal_child(True), False)[1])
+
+    def dismiss(self, then=None, delete=True):
+        if self.leaving:
+            return
+        self.leaving = True
+        if delete:
+            bg(lambda: S.delete_notification(self.nid), lambda _r: self.nc.app.update_clock())
+
+        def slide(t):
+            self.box.set_opacity(1 - t)
+            self.box.set_margin_start(int(70 * t))
+
+        def collapse():
+            self.set_reveal_child(False)
+            GLib.timeout_add(self.get_transition_duration() + 30, lambda: (self.nc.card_gone(self), then and then(), False)[2])
+        animate(self.box, 170, slide, collapse)
+
+
+class NoteGroup(Gtk.Revealer):
+    """The notifications of one app: a header (name, count, show all, clear) and the cards.
+    With more than one, only the newest shows until "Show all"."""
+
+    def __init__(self, nc, app):
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=240)
+        self.nc, self.app_name, self.cards, self.expanded = nc, app, [], False
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, margin_top=4)
+        head = Gtk.Box(spacing=6, margin_start=4, margin_end=2, margin_bottom=4)
+        head.pack_start(label(app or "Notifications", "grp-name", ellipsize=True), False, False, 0)
+        self.count = label("", "grp-count")
+        head.pack_start(self.count, False, False, 0)
+        clear = flat_button(icon("window-close-symbolic", 11), self.clear, "icon", "grp-btn")
+        clear.set_tooltip_text(_("Clear"))
+        head.pack_end(clear, False, False, 0)
+        self.toggle_btn = flat_button("Show all", self.toggle, "grp-btn")
+        head.pack_end(self.toggle_btn, False, False, 0)
+        v.pack_start(head, False, False, 0)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        v.pack_start(self.box, False, False, 0)
+        self.add(v)
+        self.show_all()
+
+    def add_card(self, card, top=False, animate_in=False):
+        self.cards.insert(0, card) if top else self.cards.append(card)
+        self.box.pack_start(card, False, False, 0)
+        if top:
+            self.box.reorder_child(card, 0)
+        visible = self.expanded or card is self.cards[0]
+        if animate_in and visible:
+            card.appear()
+        else:
+            card.set_reveal_child(visible)
+        if top and not self.expanded and len(self.cards) > 1:
+            self.cards[1].set_reveal_child(False)
+        self.update()
+
+    def update(self):
+        n = len([c for c in self.cards if not c.leaving])
+        self.count.set_text(str(n) if n > 1 else "")
+        self.count.set_visible(n > 1)
+        self.toggle_btn.set_visible(n > 1)
+        self.toggle_btn.get_child().set_text(_("Show less") if self.expanded else _("Show all"))
+
+    def toggle(self):
+        self.expanded = not self.expanded
+        for i, c in enumerate(self.cards):
+            if i:
+                GLib.timeout_add(1 + 35 * i if self.expanded else 1,
+                                 lambda c=c: (c.set_reveal_child(self.expanded), False)[1])
+        self.update()
+
+    def remove_card(self, card):
+        if card in self.cards:
+            self.cards.remove(card)
+        card.destroy()
+        live = [c for c in self.cards if not c.leaving]
+        if live and not self.expanded:
+            live[0].set_reveal_child(True)          # the next one moves up
+        self.update()
+        if not self.cards:
+            self.leave()
+
+    def clear(self):
+        live = [c for c in self.cards if not c.leaving]
+        for i, c in enumerate(live):
+            GLib.timeout_add(1 + 45 * i, lambda c=c: (c.dismiss(), False)[1])
+
+    def leave(self):
+        self.set_reveal_child(False)
+        GLib.timeout_add(self.get_transition_duration() + 30, lambda: (self.nc.group_gone(self), False)[1])
+
+
 class NotificationCenter(Popup):
+    """Notifications grouped by app, do not disturb and the calendar. The bottom edge stays on
+    the taskbar while the content grows or shrinks (every frame), so nothing jumps."""
+
     def __init__(self, app):
-        super().__init__(app, 372)
+        super().__init__(app, 380)
+        self.groups = {}
+        self.busy = False
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.add(outer)
-        head = Gtk.Box(margin_start=16, margin_end=10, margin_top=12, margin_bottom=4)
+        head = Gtk.Box(spacing=8, margin_start=16, margin_end=10, margin_top=12, margin_bottom=2)
         head.pack_start(label("Notifications", "heading"), False, False, 0)
+        self.total = label("", "grp-count")
+        head.pack_start(self.total, False, False, 0)
         self.clear_btn = flat_button("Clear all", self.clear_all, "link")
         head.pack_end(self.clear_btn, False, False, 0)
         outer.pack_start(head, False, False, 0)
 
         self.scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
-                                         max_content_height=280)
-        self.notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
-                             margin_top=4, margin_bottom=10)
-        self.scroll.add(self.notes)
+                                         max_content_height=380)
+        self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_start=12, margin_end=12,
+                            margin_top=2, margin_bottom=8)
+        self.scroll.add(self.list)
         outer.pack_start(self.scroll, False, False, 0)
-        self.empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=24, margin_bottom=22)
+
+        self.empty = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=220)
+        e = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=22, margin_bottom=20)
         bell = icon("notifications-symbolic", 30)
-        bell.set_opacity(0.6)
-        self.empty.pack_start(bell, False, False, 0)
-        self.empty.pack_start(label("No new notifications", "muted", xalign=0.5), False, False, 0)
+        bell.set_opacity(0.55)
+        e.pack_start(bell, False, False, 0)
+        e.pack_start(label("You're all caught up", "muted", xalign=0.5), False, False, 0)
+        self.empty.add(e)
         outer.pack_start(self.empty, False, False, 0)
 
         dnd = Gtk.Box(spacing=10, margin_start=16, margin_end=14, margin_top=8, margin_bottom=8)
         dndwrap = styled(Gtk.Box(), "sep")
         dndwrap.pack_start(dnd, True, True, 0)
         dnd.pack_start(icon("notifications-disabled-symbolic", 17), False, False, 0)
-        dnd.pack_start(label("Do not disturb"), False, False, 0)
+        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        txt.pack_start(label("Do not disturb"), False, False, 0)
+        self.dnd_sub = label("", "muted")
+        txt.pack_start(self.dnd_sub, False, False, 0)
+        dnd.pack_start(txt, True, True, 0)
         self.dnd = Gtk.Switch(valign=Gtk.Align.CENTER)
-        self.dnd.connect("notify::active", lambda s, _p: None if self.busy else
-                         bg(lambda: S.set_dnd(s.get_active()), lambda _r: self.app.update_clock()))
+        self.dnd.connect("notify::active", self.on_dnd)
         dnd.pack_end(self.dnd, False, False, 0)
         outer.pack_start(dndwrap, False, False, 0)
 
-        cal = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), "foot")
-        top = Gtk.Box(margin_start=16, margin_end=16, margin_top=10)
+        cal = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "foot")
+        top = Gtk.Box(margin_start=16, margin_end=8, margin_top=4, margin_bottom=4)
         self.today = label("", "heading")
         top.pack_start(self.today, False, False, 0)
+        self.cal_arrow = icon("pan-down-symbolic", 14)
+        cal_btn = flat_button(self.cal_arrow, self.toggle_calendar, "icon")
+        cal_btn.set_tooltip_text(_("Show or hide the calendar"))
+        top.pack_end(cal_btn, False, False, 0)
         cal.pack_start(top, False, False, 0)
+        self.cal_rev = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=260,
+                                    reveal_child=True)
         self.calendar = Gtk.Calendar(margin_start=10, margin_end=10, margin_bottom=8)
         self.calendar.set_display_options(Gtk.CalendarDisplayOptions.SHOW_HEADING | Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES)
-        cal.pack_start(self.calendar, False, False, 0)
+        self.cal_rev.add(self.calendar)
+        cal.pack_start(self.cal_rev, False, False, 0)
         outer.pack_start(cal, False, False, 0)
-        self.busy = False
         outer.show_all()
+        self.last_h = 0
 
+    # ---- the bottom edge stays on the taskbar ----
+    def keep_anchored(self, *_):
+        if not self.get_visible():
+            return False
+        _, nat = self.get_preferred_size()
+        if nat.height != self.last_h:
+            self.last_h = nat.height
+            w = max(nat.width, self.get_size_request()[0])
+            self.resize(w, nat.height)
+            disp = Gdk.Display.get_default()
+            mon = disp.get_primary_monitor() or disp.get_monitor(0)
+            wa = mon.get_workarea()
+            self.move(wa.x + wa.width - w - 10, wa.y + wa.height - nat.height - 10)
+        return True
+
+    def open_popup(self):
+        super().open_popup()
+        self.set_focus(None)          # no focus ring on "Clear all" when it opens
+        self.last_h = 0
+        self.add_tick_callback(lambda *_: self.keep_anchored())
+
+    # ---- content ----
     def refresh(self):
         now = datetime.datetime.now()
         self.today.set_text(now.strftime("%A, %B ") + str(now.day))
@@ -894,54 +1123,105 @@ class NotificationCenter(Popup):
         self.busy = True
         self.dnd.set_active(S.dnd())
         self.busy = False
+        self.update_dnd_text()
         self.fill()
 
     def fill(self):
-        for ch in self.notes.get_children():
-            self.notes.remove(ch)
+        for g in list(self.groups.values()):
+            g.destroy()
+        self.groups = {}
         items = S.notifications()
         for n in items:
-            self.notes.pack_start(self.card(n), False, False, 0)
-        self.scroll.set_visible(bool(items))
-        self.empty.set_visible(not items)
-        self.clear_btn.set_visible(bool(items))
-        self.notes.show_all()
+            self.card_for(n, animate_in=False)
+        for i, g in enumerate(self.groups.values()):     # the groups drop in one after another
+            g.set_reveal_child(False)
+            GLib.timeout_add(1 + 40 * i, lambda g=g: (g.set_reveal_child(True), False)[1])
+        self.update_counts()
         if any(not n["read"] for n in items):
             bg(S.mark_all_read, lambda _r: self.app.update_clock())
 
-    def card(self, n):
-        box = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3), "note")
-        top = Gtk.Box(spacing=8)
-        ic = n["icon"]
-        img = Gtk.Image()
-        if ic.startswith("/") and os.path.exists(ic):
-            try:
-                from gi.repository import GdkPixbuf
-                img.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ic, 16, 16))
-            except GLib.Error:
-                img.set_from_icon_name("dialog-information-symbolic", Gtk.IconSize.MENU)
-        else:
-            img.set_from_icon_name(ic or "dialog-information-symbolic", Gtk.IconSize.MENU)
-        img.set_pixel_size(16)
-        top.pack_start(img, False, False, 0)
-        top.pack_start(label(f"{n['app'] or 'Notification'} · {ago(n['time'])}", "note-src", ellipsize=True), True, True, 0)
-        x = flat_button(icon("window-close-symbolic", 12), lambda: self.dismiss(n["id"], box), "icon")
-        x.set_tooltip_text("Dismiss")
-        top.pack_end(x, False, False, 0)
-        box.pack_start(top, False, False, 0)
-        if n["summary"]:
-            box.pack_start(label(n["summary"], "note-summary", wrap=True), False, False, 0)
-        body = re.sub(r"<[^>]+>", "", n["body"]).strip()
-        if body:
-            box.pack_start(label(html.unescape(body), "note-body", wrap=True), False, False, 0)
-        return box
+    def card_for(self, n, animate_in, top=False):
+        app = n["app"] or "Notifications"
+        g = self.groups.get(app)
+        new_group = g is None
+        if new_group:
+            g = NoteGroup(self, app)
+            self.groups[app] = g
+            self.list.pack_start(g, False, False, 0)
+            if top:
+                self.list.reorder_child(g, 0)
+        g.add_card(NoteCard(self, n), top=top, animate_in=animate_in and not new_group)
+        if new_group and animate_in:
+            g.set_reveal_child(False)
+            GLib.timeout_add(1, lambda: (g.set_reveal_child(True), False)[1])
+        elif new_group:
+            g.set_reveal_child(True)
+        return g
 
-    def dismiss(self, nid, box):
-        self.notes.remove(box)
-        bg(lambda: S.delete_notification(nid), lambda _r: (self.fill(), self.app.update_clock()))
+    def sync(self):
+        """The list changed while the center is open: new ones slide in, removed ones leave."""
+        if not self.get_visible():
+            return
+        items = S.notifications()
+        ids = {n["id"] for n in items}
+        shown = {c.nid: c for g in self.groups.values() for c in g.cards}
+        for n in reversed(items):
+            if n["id"] not in shown:
+                self.card_for(n, animate_in=True, top=True)
+        for nid, c in shown.items():
+            if nid not in ids and not c.leaving:
+                c.dismiss(delete=False)
+        self.update_counts()
+        if any(not n["read"] for n in items):
+            bg(S.mark_all_read, lambda _r: self.app.update_clock())
+
+    def card_gone(self, card):
+        for g in self.groups.values():
+            if card in g.cards:
+                g.remove_card(card)
+                break
+        self.update_counts()
+
+    def group_gone(self, g):
+        self.groups.pop(g.app_name, None)
+        g.destroy()
+        self.update_counts()
+
+    def update_counts(self):
+        n = sum(len([c for c in g.cards if not c.leaving]) for g in self.groups.values())
+        self.total.set_text(str(n))
+        self.total.set_visible(n > 0)
+        self.clear_btn.set_visible(n > 0)
+        self.scroll.set_visible(bool(self.groups))
+        self.empty.set_reveal_child(n == 0)
+        for g in self.groups.values():
+            g.update()
 
     def clear_all(self):
-        bg(S.clear_notifications, lambda _r: (self.fill(), self.app.update_clock()))
+        bg(S.clear_notifications, lambda _r: self.app.update_clock())
+        cards = [c for g in self.groups.values() for c in g.cards if not c.leaving and c.get_reveal_child()]
+        hidden = [c for g in self.groups.values() for c in g.cards if not c.get_reveal_child()]
+        for c in hidden:
+            c.leaving = True
+            GLib.idle_add(lambda c=c: (self.card_gone(c), False)[1])
+        for i, c in enumerate(cards):
+            GLib.timeout_add(1 + 40 * i, lambda c=c: (c.dismiss(delete=False), False)[1])
+
+    # ---- do not disturb, calendar ----
+    def on_dnd(self, sw, _p):
+        if self.busy:
+            return
+        bg(lambda: S.set_dnd(sw.get_active()), lambda _r: self.app.update_clock())
+        self.update_dnd_text(sw.get_active())
+
+    def update_dnd_text(self, on=None):
+        on = self.dnd.get_active() if on is None else on
+        self.dnd_sub.set_text(_("Only urgent pop-ups; the rest wait here") if on else _("Pop-ups are shown"))
+
+    def toggle_calendar(self):
+        show = not self.cal_rev.get_reveal_child()
+        self.cal_rev.set_reveal_child(show)
+        self.cal_arrow.set_from_icon_name("pan-down-symbolic" if show else "pan-up-symbolic", Gtk.IconSize.BUTTON)
 
 
 # ================================================================ the application
@@ -1008,6 +1288,11 @@ class QuickApp(Gtk.Application):
     def update_status(self):
         debounce(self, "status", 250, lambda: bg(render_status, lambda _r: self.refresh_panel("status")))
 
+    def notes_changed(self):
+        self.update_clock()
+        if self.nc and self.nc.get_visible():
+            self.nc.sync()
+
     def update_clock(self):
         debounce(self, "clock", 250, lambda: bg(render_clock, lambda _r: self.refresh_panel("clock")))
 
@@ -1035,7 +1320,7 @@ class QuickApp(Gtk.Application):
         try:
             os.makedirs(d.get_path(), exist_ok=True)
             self.db_mon = d.monitor_directory(Gio.FileMonitorFlags.NONE, None)
-            self.db_mon.connect("changed", lambda *_: self.update_clock())
+            self.db_mon.connect("changed", lambda *_: debounce(self, "notes", 250, self.notes_changed))
         except GLib.Error:
             pass
         # dark / light mode or accent changed in Pine Settings

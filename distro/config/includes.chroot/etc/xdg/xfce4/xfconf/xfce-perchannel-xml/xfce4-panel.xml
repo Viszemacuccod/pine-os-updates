@@ -76,7 +76,7 @@
         <value type="string" value="org.xfce.Parole.desktop"/>
         <value type="string" value="xfce4-screenshooter.desktop"/>
         <value type="string" value="xfce4-taskmanager.desktop"/>
-        <value type="string" value="xarchiver.desktop"/>
+        <value type="string" value="org.gnome.FileRoller.desktop"/>
         <value type="string" value="xfce4-terminal.desktop"/>
       </property>
     </property>

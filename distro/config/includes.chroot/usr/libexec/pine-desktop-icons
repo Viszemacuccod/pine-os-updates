@@ -1,0 +1,10 @@
+#!/bin/sh
+# Pine OS: desktop icons come from Nemo (nemo-desktop), the same as Files: right-click menu,
+# rename, delete, Properties and "Extract Here" all work on the desktop.
+# xfdesktop keeps drawing only the wallpaper: its own icons are switched off here, also for
+# users who had them on from an older Pine OS (they needed Thunar, which Pine doesn't have).
+xfconf-query -c xfce4-desktop -p /desktop-icons/style -n -t int -s 0 2>/dev/null
+# Settings > Personalization > Desktop icons turns this off
+[ "$(gsettings get org.nemo.desktop show-desktop-icons 2>/dev/null)" = "false" ] && exit 0
+pgrep -u "$(id -u)" -x nemo-desktop >/dev/null && exit 0
+exec nemo-desktop

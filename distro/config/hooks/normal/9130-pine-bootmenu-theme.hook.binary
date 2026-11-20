@@ -3,15 +3,32 @@
 #  - Pine colors and layout for the UEFI (GRUB) and BIOS (isolinux) menus
 #  - no "Live Boot Menu" title, no start-up beep
 #  - English text (the language of the installed system is chosen in the installer)
+#  - Inter, like everywhere in Pine OS (the fonts the 9000 hook made for the installed
+#    system's boot menu are copied here; GRUB falls back to its own font without them)
 set -e
 
 # ---------- UEFI: GRUB ----------
 T=boot/grub/live-theme/theme.txt
 if [ -f "$T" ]; then
+    # Inter for the menu (the command line keeps Unifont: it needs a fixed-width font)
+    for f in ../chroot/usr/share/grub/themes/pine/inter-*.pf2; do
+        [ -f "$f" ] && cp "$f" boot/grub/live-theme/
+    done
+    if ls boot/grub/live-theme/inter-*.pf2 >/dev/null 2>&1; then
+        LOAD=""
+        for f in boot/grub/live-theme/inter-*.pf2; do LOAD="${LOAD}loadfont \$prefix/live-theme/$(basename "$f")
+"; done
+        for cfg in boot/grub/theme.cfg boot/grub/config.cfg; do
+            if [ -f "$cfg" ]; then
+                printf '%s' "$LOAD" | cat - "$cfg" > "$cfg.new" && mv "$cfg.new" "$cfg"
+                break
+            fi
+        done
+    fi
     cat > "$T" <<'THEME'
 desktop-image: "../splash.png"
 title-text: ""
-message-font: "Unifont Regular 16"
+message-font: "Inter Regular 20"
 message-color: "#F2F4F3"
 terminal-font: "Unifont Regular 16"
 
@@ -20,11 +37,11 @@ terminal-font: "Unifont Regular 16"
         width = 50%
         top = 44%
         height = 40%
-        item_font = "Unifont Regular 16"
+        item_font = "Inter Regular 20"
         item_color = "#8A9A93"
-        selected_item_font = "Unifont Regular 16"
+        selected_item_font = "Inter Bold 22"
         selected_item_color = "#3DD68C"
-        item_height = 20
+        item_height = 30
         item_padding = 0
         item_spacing = 6
         icon_width = 0
@@ -37,8 +54,8 @@ terminal-font: "Unifont Regular 16"
         left = 25%
         width = 50%
         top = 86%
-        height = 16
-        font = "Unifont Regular 16"
+        height = 22
+        font = "Inter Regular 20"
         text_color = "#F2F4F3"
         fg_color = "#2a9d63"
         bg_color = "#13241C"
@@ -50,10 +67,10 @@ terminal-font: "Unifont Regular 16"
         top = 100%-28
         left = 0
         width = 100%
-        height = 20
+        height = 26
         align = "center"
         color = "#8A9A93"
-        font = "Unifont Regular 16"
+        font = "Inter Regular 20"
         text = "Enter: start   e: edit   c: command line"
 }
 THEME

@@ -56,6 +56,10 @@ chmod 755 /etc/grub.d/05_pine_safe_graphics /usr/libexec/pine-boot-ok /usr/libex
 
 # Welcome tour after the first sign-in
 chmod 755 /usr/bin/pine-welcome
+# 0.8.5: Windows programs, the file manager bridge, desktop icons (Nemo), restart into
+# Windows, restore points, snap layouts
+chmod 755 /usr/bin/pine-run-windows /usr/bin/pine-snap /usr/libexec/pine-filemanager-bridge \
+    /usr/libexec/pine-desktop-icons /usr/libexec/pine-restart-other /usr/libexec/pine-restore-point
 
 # Boot splash: Pine wave animation (rebuilds the boot image with it)
 plymouth-set-default-theme pine

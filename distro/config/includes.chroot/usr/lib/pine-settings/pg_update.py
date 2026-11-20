@@ -297,6 +297,28 @@ def progress_hero():
     return c.hero(widget=box)
 
 
+# ================================================================ restore points (Timeshift)
+TIMESHIFT_CFG = "/etc/timeshift/timeshift.json"
+
+
+def restore_group():
+    """Restore points: Timeshift copies of the system. Once it is set up, apt makes one before
+    updates (at most once a day, /usr/libexec/pine-restore-point)."""
+    try:
+        with open(TIMESHIFT_CFG) as f:
+            ready = bool(json.load(f).get("backup_device_uuid"))
+    except (OSError, ValueError, AttributeError):
+        ready = False
+    if ready:
+        sub = "A restore point is made before updates (at most once a day). Something broke? Go back to one."
+        btn = c.button("Open", lambda: c.run_async(["timeshift-launcher"]), icon="document-revert-symbolic")
+    else:
+        sub = "Not set up yet. Choose a disk once, then Pine OS makes a restore point before updates."
+        btn = c.button("Set up", lambda: c.run_async(["timeshift-launcher"]), "suggested-action")
+    btn.set_valign(Gtk.Align.CENTER)
+    return c.group("Restore points", None, [c.row("Restore points", sub, "document-revert-symbolic", btn)])
+
+
 def build_update():
     s = STATE
     busy = s["phase"] in ("checking", "installing")
@@ -373,6 +395,7 @@ def build_update():
         hrow.add_row(Adw.ActionRow(title=what, subtitle=when))
     if not hist:
         hrow.add_row(Adw.ActionRow(title="Nothing yet"))
+    groups.append(restore_group())
     groups.append(c.group("More options", None, [
         c.switch_row("Install security updates automatically",
                      "Only security fixes, quietly in the background. Everything else waits for you.",

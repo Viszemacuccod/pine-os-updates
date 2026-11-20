@@ -24,9 +24,9 @@ def install_swatch_css():
         # Mode preview cards: a tiny desktop with a window and a taskbar
         for mode, bg, win, bar, line in (("dark", "#06090c", "#111a1e", "#0b1215", "#26323a"),
                                          ("light", "#dfe6e2", "#ffffff", "#f3f5f4", "#c9d3ce")):
-            css += (f".pine-prev-{mode} {{ background: {bg}; border-radius: 8px; }}\n"
-                    f".pine-prev-{mode} .win {{ background: {win}; border-radius: 5px; border: 1px solid {line}; }}\n"
-                    f".pine-prev-{mode} .bar {{ background: {bar}; border-radius: 0 0 8px 8px; }}\n"
+            css += (f".pine-prev-{mode} {{ background: {bg}; border-radius: 3px; }}\n"
+                    f".pine-prev-{mode} .win {{ background: {win}; border-radius: 2px; border: 1px solid {line}; }}\n"
+                    f".pine-prev-{mode} .bar {{ background: {bar}; border-radius: 0 0 3px 3px; }}\n"
                     f".pine-prev-{mode} .ln {{ background: {line}; border-radius: 2px; }}\n")
         css += ".pine-prev-dot { background: var(--accent-bg-color); border-radius: 3px; }\n"
         _css.load_from_string(css)
@@ -243,20 +243,33 @@ def background_group():
 
 
 # ================================================================ desktop and font
+NEMO_DESK = "org.nemo.desktop"
+
+
+def nemo_desktop():
+    """Nemo's desktop settings (Nemo draws the desktop icons), or None without Nemo."""
+    src = Gio.SettingsSchemaSource.get_default()
+    return Gio.Settings.new(NEMO_DESK) if src and src.lookup(NEMO_DESK, True) else None
+
+
 def desktop_group():
-    style = c.xget_int(DESK, "/desktop-icons/style", 2)
+    nd = nemo_desktop()
+    rows = []
+    if nd is not None:
+        def icons(on):
+            nd.set_boolean("show-desktop-icons", on)
+            if on:   # nemo-desktop quits when the icons are turned off; start it again
+                GLib.spawn_command_line_async("/usr/libexec/pine-desktop-icons")
+            c.WINDOW.refresh()
 
-    def icons(on):
-        c.xset(DESK, "/desktop-icons/style", 2 if on else 0, "int")
-        c.WINDOW.refresh()
-
-    rows = [c.switch_row("Desktop icons", "Show files and shortcuts on the desktop", style != 0, icons, "user-desktop-symbolic")]
-    if style != 0:
-        for key, title, default in (("show-home", "Home folder", True), ("show-trash", "Trash", True),
-                                    ("show-removable", "USB drives and disks", False)):
-            prop = f"/desktop-icons/file-icons/{key}"
-            rows.append(c.switch_row(f"Show {title}", None, c.xget_bool(DESK, prop, default),
-                                     lambda on, p=prop: c.xset(DESK, p, on, "bool")))
+        on = nd.get_boolean("show-desktop-icons")
+        rows.append(c.switch_row("Desktop icons", "Show files and shortcuts on the desktop", on, icons,
+                                 "user-desktop-symbolic"))
+        if on:
+            for key, title in (("home-icon-visible", "Home folder"), ("trash-icon-visible", "Trash"),
+                               ("volumes-visible", "USB drives and disks")):
+                rows.append(c.switch_row(f"Show {title}", None, nd.get_boolean(key),
+                                         lambda v, k=key: nd.set_boolean(k, v)))
     # Font family (size is in Accessibility > Text size)
     font = c.xget("xsettings", "/Gtk/FontName", "Inter 10")
     desc = Pango.FontDescription.from_string(font)
@@ -268,7 +281,7 @@ def desktop_group():
         d = btn.get_font_desc()
         size = desc.get_size() // Pango.SCALE or 10
         if d and d.get_family():
-            c.xset("xsettings", "/Gtk/FontName", f"{d.get_family()} {size}", "string")
+            c.set_font(f"{d.get_family()} {size}")
     fb.connect("notify::font-desc", font_changed)
     rows.append(c.row("Font", "Used by apps and the desktop", "font-x-generic-symbolic", fb))
     return c.group("Desktop", None, rows)

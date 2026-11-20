@@ -1,0 +1,181 @@
+#!/usr/bin/python3
+"""Pine Snap layouts (Super+Z): put the active window into a part of the screen.
+
+A small pop-up at the top of the screen shows six layouts (halves, 2/3 + 1/3, thirds,
+quarters, one big + two small, full screen). Clicking a zone moves and sizes the window that
+was active when Super+Z was pressed. Esc or a click elsewhere closes it.
+Needs xdotool (which window, frame size) and wmctrl (un-maximize, move).
+"""
+import os
+import re
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import GLib  # noqa: E402
+GLib.set_prgname("pine-snap")
+from gi.repository import Gdk, Gtk  # noqa: E402
+import gettext  # noqa: E402
+_ = gettext.translation("pine", fallback=True).gettext
+
+# (name, [zones as (x, y, w, h) fractions of the work area])
+LAYOUTS = [
+    ("Halves", [(0, 0, .5, 1), (.5, 0, .5, 1)]),
+    ("Two thirds", [(0, 0, 2 / 3, 1), (2 / 3, 0, 1 / 3, 1)]),
+    ("Thirds", [(0, 0, 1 / 3, 1), (1 / 3, 0, 1 / 3, 1), (2 / 3, 0, 1 / 3, 1)]),
+    ("Big + two", [(0, 0, .5, 1), (.5, 0, .5, .5), (.5, .5, .5, .5)]),
+    ("Quarters", [(0, 0, .5, .5), (.5, 0, .5, .5), (0, .5, .5, .5), (.5, .5, .5, .5)]),
+    ("Full", [(0, 0, 1, 1)]),
+]
+CARD_W, CARD_H, GAP = 96, 60, 3
+
+
+def run(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def active_window():
+    out = run("xdotool", "getactivewindow").strip()
+    return int(out) if out.isdigit() else None
+
+
+def window_type_ok(wid):
+    """Only normal app windows (not the desktop, the taskbar or a dialog-less pop-up)."""
+    out = run("xprop", "-id", str(wid), "_NET_WM_WINDOW_TYPE")
+    return "DESKTOP" not in out and "DOCK" not in out
+
+
+def frame_extents(wid):
+    """(left, right, top, bottom) of the window frame xfwm4 draws around the app."""
+    m = re.search(r"=\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)", run("xprop", "-id", str(wid), "_NET_FRAME_EXTENTS"))
+    return tuple(int(v) for v in m.groups()) if m else (0, 0, 0, 0)
+
+
+def window_monitor(wid):
+    disp = Gdk.Display.get_default()
+    geo = dict(re.findall(r"(\w+)=(-?\d+)", run("xdotool", "getwindowgeometry", "--shell", str(wid))))
+    try:
+        cx = int(geo["X"]) + int(geo["WIDTH"]) // 2
+        cy = int(geo["Y"]) + int(geo["HEIGHT"]) // 2
+        return disp.get_monitor_at_point(cx, cy)
+    except (KeyError, ValueError):
+        return disp.get_primary_monitor() or disp.get_monitor(0)
+
+
+def snap(wid, zone, mon):
+    wa = mon.get_workarea()
+    x, y = wa.x + round(zone[0] * wa.width), wa.y + round(zone[1] * wa.height)
+    w, h = round(zone[2] * wa.width), round(zone[3] * wa.height)
+    run("wmctrl", "-i", "-r", hex(wid), "-b", "remove,maximized_vert,maximized_horz")
+    if zone == (0, 0, 1, 1):
+        run("wmctrl", "-i", "-r", hex(wid), "-b", "add,maximized_vert,maximized_horz")
+    else:
+        left, right, top, bottom = frame_extents(wid)
+        # wmctrl places the app's content: leave room for the frame (title bar, borders)
+        run("wmctrl", "-i", "-r", hex(wid), "-e",
+            f"0,{x + left},{y + top},{max(50, w - left - right)},{max(50, h - top - bottom)}")
+    run("wmctrl", "-i", "-a", hex(wid))
+
+
+CSS = b"""
+#pine-snap { background-color: @theme_bg_color; border: 1px solid alpha(@theme_fg_color, 0.1); }
+#pine-snap .title { font-weight: 600; }
+#pine-snap .muted { opacity: 0.6; font-size: 0.85em; }
+#pine-snap .layout { padding: 6px; border-radius: 3px; background-color: alpha(@theme_fg_color, 0.04); }
+#pine-snap button.zone { min-width: 0; min-height: 0; padding: 0; border-radius: 3px; border: none; box-shadow: none;
+  background-image: none; background-color: alpha(@theme_fg_color, 0.14); }
+#pine-snap button.zone:hover { background-color: @theme_selected_bg_color; }
+"""
+
+
+class Snap(Gtk.Window):
+    def __init__(self, wid):
+        super().__init__(title=_("Snap layouts"))
+        self.wid = wid
+        self.mon = window_monitor(wid)
+        self.set_name("pine-snap")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_keep_above(True)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=14)
+        head = Gtk.Box(spacing=8)
+        t = Gtk.Label(label=_("Snap layouts"), xalign=0)
+        t.get_style_context().add_class("title")
+        head.pack_start(t, False, False, 0)
+        hint = Gtk.Label(label=_("Click where the window goes"), xalign=0)
+        hint.get_style_context().add_class("muted")
+        head.pack_start(hint, False, False, 0)
+        box.pack_start(head, False, False, 0)
+        row = Gtk.Box(spacing=10)
+        for _name, zones in LAYOUTS:
+            row.pack_start(self.layout_card(zones), False, False, 0)
+        box.pack_start(row, False, False, 0)
+        self.add(box)
+        self.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit())
+        self.connect("focus-out-event", lambda *_: GLib.timeout_add(150, self.maybe_quit))
+        self.connect("destroy", Gtk.main_quit)
+
+    def maybe_quit(self):
+        if not self.is_active():
+            Gtk.main_quit()
+        return False
+
+    def layout_card(self, zones):
+        frame = Gtk.Fixed()
+        frame.set_size_request(CARD_W, CARD_H)
+        for z in zones:
+            b = Gtk.Button()
+            b.get_style_context().add_class("zone")
+            b.set_size_request(max(4, round(z[2] * CARD_W) - GAP), max(4, round(z[3] * CARD_H) - GAP))
+            b.connect("clicked", lambda _b, z=z: self.choose(z))
+            frame.put(b, round(z[0] * CARD_W), round(z[1] * CARD_H))
+        wrap = Gtk.Box()
+        wrap.get_style_context().add_class("layout")
+        wrap.pack_start(frame, False, False, 0)
+        return wrap
+
+    def choose(self, zone):
+        self.hide()
+        while Gtk.events_pending():
+            Gtk.main_iteration()
+        snap(self.wid, zone, self.mon)
+        Gtk.main_quit()
+
+    def popup(self):
+        self.show_all()
+        _, nat = self.get_preferred_size()
+        wa = self.mon.get_workarea()
+        self.move(wa.x + (wa.width - nat.width) // 2, wa.y + 12)
+        self.present_with_time(Gtk.get_current_event_time() or GLib.get_monotonic_time() // 1000)
+
+
+def main():
+    if not (shutil_which("xdotool") and shutil_which("wmctrl")):
+        print("pine-snap: needs xdotool and wmctrl", file=sys.stderr)
+        return 1
+    wid = active_window()
+    if not wid or not window_type_ok(wid):
+        return 0
+    Snap(wid).popup()
+    Gtk.main()
+    return 0
+
+
+def shutil_which(cmd):
+    return any(os.access(os.path.join(p, cmd), os.X_OK) for p in os.environ.get("PATH", "").split(os.pathsep))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
