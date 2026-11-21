@@ -38,43 +38,131 @@ msgstr "Teljes"
 msgid "Snap layouts"
 msgstr "Ablakelrendezések"
 
-#: usr/lib/pine-quick/quick.py:1002
-msgid "Show less"
-msgstr "Kevesebb"
+#: usr/lib/pine-greeter/greeter.py:233 usr/lib/pine-greeter/greeter.py:166
+msgid "Guest"
+msgstr "Vendég"
 
-#: usr/lib/pine-quick/quick.py:1047
-msgid "Clear all"
-msgstr "Összes törlése"
+#: usr/lib/pine-greeter/greeter.py:389
+msgid "Click or press a key to sign in"
+msgstr "Kattints, vagy nyomj meg egy billentyűt a bejelentkezéshez"
 
-#: usr/lib/pine-quick/quick.py:1063
-msgid "You're all caught up"
-msgstr "Nincs új értesítés"
+#: usr/lib/pine-greeter/greeter.py:416 usr/lib/pine-greeter/greeter.py:757 usr/lib/pine-settings/pg_accounts.py:282
+msgid "Password"
+msgstr "Jelszó"
 
-#: usr/lib/pine-quick/quick.py:1087
-msgid "Show or hide the calendar"
-msgstr "A naptár megjelenítése vagy elrejtése"
+#: usr/lib/pine-greeter/greeter.py:425
+msgid "Show the password"
+msgstr "Jelszó megjelenítése"
 
-#: usr/lib/pine-quick/quick.py:1220
-msgid "Only urgent pop-ups; the rest wait here"
-msgstr "Csak a sürgős értesítések ugranak fel; a többi itt vár"
+#: usr/lib/pine-greeter/greeter.py:430
+msgid "Sign in"
+msgstr "Bejelentkezés"
 
-#: usr/lib/pine-quick/quick.py:1220
-msgid "Pop-ups are shown"
-msgstr "Az értesítések felugranak"
+#: usr/lib/pine-greeter/greeter.py:443
+msgid "Caps Lock is on"
+msgstr "A Caps Lock be van kapcsolva"
 
-#: usr/lib/pine-quick/quick.py:484 usr/lib/pine-settings/pg_network.py:184 usr/lib/pine-settings/pg_network.py:259
+#: usr/lib/pine-greeter/greeter.py:454
+msgid "Welcome back!"
+msgstr "Üdv újra!"
+
+#: usr/lib/pine-greeter/greeter.py:514 usr/lib/pine-greeter/greeter.py:582
+msgid "Keyboard layout"
+msgstr "Billentyűzetkiosztás"
+
+#: usr/lib/pine-greeter/greeter.py:524 usr/lib/pine-settings/pg_network.py:172
+msgid "Network"
+msgstr "Hálózat"
+
+#: usr/lib/pine-greeter/greeter.py:529 usr/lib/pine-quick/quick.py:484 usr/lib/pine-settings/pg_network.py:184
 msgid "Ethernet"
 msgstr "Ethernet"
 
-#: usr/lib/pine-quick/quick.py:485 usr/lib/pine-quick/quick.py:507 usr/lib/pine-settings/pg_network.py:200
+#: usr/lib/pine-greeter/greeter.py:530 usr/lib/pine-quick/quick.py:638 usr/lib/pine-settings/pg_network.py:187
+msgid "Not connected"
+msgstr "Nincs csatlakozva"
+
+#: usr/lib/pine-greeter/greeter.py:532 usr/lib/pine-quick/quick.py:633
+msgid "Connected"
+msgstr "Csatlakozva"
+
+#: usr/lib/pine-greeter/greeter.py:541 usr/lib/pine-greeter/greeter.py:603 usr/lib/pine-settings/main.py:29
+msgid "Accessibility"
+msgstr "Akadálymentesítés"
+
+#: usr/lib/pine-greeter/greeter.py:547 usr/lib/pine-settings/pg_system.py:491
+msgid "Power"
+msgstr "Energia"
+
+#: usr/lib/pine-greeter/greeter.py:604
+msgid "Bigger text"
+msgstr "Nagyobb szöveg"
+
+#: usr/lib/pine-greeter/greeter.py:605
+msgid "High contrast"
+msgstr "Nagy kontraszt"
+
+#: usr/lib/pine-greeter/greeter.py:607
+msgid "On-screen keyboard"
+msgstr "Képernyő-billentyűzet"
+
+#: usr/lib/pine-greeter/greeter.py:636 usr/lib/pine-settings/pg_system.py:494 usr/lib/pine-tools/power.py:239
+msgid "Sleep"
+msgstr "Alvás"
+
+#: usr/lib/pine-greeter/greeter.py:637 usr/lib/pine-settings/pg_startup.py:81 usr/lib/pine-tools/power.py:242
+msgid "Restart"
+msgstr "Újraindítás"
+
+#: usr/lib/pine-greeter/greeter.py:638 usr/lib/pine-tools/power.py:243
+msgid "Shut down"
+msgstr "Leállítás"
+
+#: usr/lib/pine-greeter/greeter.py:757
+msgid "No password needed: press Enter"
+msgstr "Nem kell jelszó: nyomj Entert"
+
+#: usr/lib/pine-greeter/greeter.py:810
+msgid "The password is incorrect. Try again."
+msgstr "Hibás jelszó. Próbáld újra."
+
+#: usr/lib/pine-greeter/greeter.py:823
+msgid "Could not start the session. Try again."
+msgstr "Nem sikerült elindítani a munkamenetet. Próbáld újra."
+
+#: usr/lib/pine-quick/quick.py:1017
+msgid "Show less"
+msgstr "Kevesebb"
+
+#: usr/lib/pine-quick/quick.py:1062
+msgid "Clear all"
+msgstr "Összes törlése"
+
+#: usr/lib/pine-quick/quick.py:1078
+msgid "You're all caught up"
+msgstr "Nincs új értesítés"
+
+#: usr/lib/pine-quick/quick.py:1102
+msgid "Show or hide the calendar"
+msgstr "A naptár megjelenítése vagy elrejtése"
+
+#: usr/lib/pine-quick/quick.py:1235
+msgid "Only urgent pop-ups; the rest wait here"
+msgstr "Csak a sürgős értesítések ugranak fel; a többi itt vár"
+
+#: usr/lib/pine-quick/quick.py:1235
+msgid "Pop-ups are shown"
+msgstr "Az értesítések felugranak"
+
+#: usr/lib/pine-quick/quick.py:485 usr/lib/pine-quick/quick.py:517 usr/lib/pine-settings/pg_network.py:200
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: usr/lib/pine-quick/quick.py:486 usr/lib/pine-quick/quick.py:510 usr/lib/pine-settings/pg_devices.py:177
+#: usr/lib/pine-quick/quick.py:486 usr/lib/pine-quick/quick.py:520 usr/lib/pine-settings/pg_devices.py:177
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: usr/lib/pine-quick/quick.py:487 usr/lib/pine-quick/quick.py:628 usr/lib/pine-settings/pg_network.py:202
+#: usr/lib/pine-quick/quick.py:487 usr/lib/pine-quick/quick.py:638 usr/lib/pine-settings/pg_network.py:202
 msgid "Airplane mode"
 msgstr "Repülőgép mód"
 
@@ -86,7 +174,7 @@ msgstr "Sötét mód"
 msgid "Night light"
 msgstr "Éjszakai fény"
 
-#: usr/lib/pine-quick/quick.py:490 usr/lib/pine-quick/quick.py:1072 usr/lib/pine-settings/pg_system.py:409
+#: usr/lib/pine-quick/quick.py:490 usr/lib/pine-quick/quick.py:1087 usr/lib/pine-settings/pg_system.py:409
 msgid "Do not disturb"
 msgstr "Ne zavarjanak"
 
@@ -94,87 +182,79 @@ msgstr "Ne zavarjanak"
 msgid "Game mode"
 msgstr "Játék mód"
 
-#: usr/lib/pine-quick/quick.py:507
+#: usr/lib/pine-quick/quick.py:517
 msgid "Network settings"
 msgstr "Hálózati beállítások"
 
-#: usr/lib/pine-quick/quick.py:510
+#: usr/lib/pine-quick/quick.py:520
 msgid "Bluetooth settings"
 msgstr "Bluetooth-beállítások"
 
-#: usr/lib/pine-quick/quick.py:513
+#: usr/lib/pine-quick/quick.py:523
 msgid "Sound output"
 msgstr "Hangkimenet"
 
-#: usr/lib/pine-quick/quick.py:513
+#: usr/lib/pine-quick/quick.py:523
 msgid "Sound settings"
 msgstr "Hangbeállítások"
 
-#: usr/lib/pine-quick/quick.py:538 usr/lib/pine-settings/pg_system.py:379 usr/lib/pine-settings/pg_system.py:364
+#: usr/lib/pine-quick/quick.py:548 usr/lib/pine-settings/pg_system.py:379 usr/lib/pine-settings/pg_system.py:364
 msgid "Mute"
 msgstr "Némítás"
 
-#: usr/lib/pine-quick/quick.py:547
+#: usr/lib/pine-quick/quick.py:557
 msgid "Choose where sound plays"
 msgstr "Válaszd ki, hol szóljon a hang"
 
-#: usr/lib/pine-quick/quick.py:582
+#: usr/lib/pine-quick/quick.py:592
 msgid "Enter the network password (security key)."
 msgstr "Add meg a hálózati jelszót (biztonsági kulcsot)."
 
-#: usr/lib/pine-quick/quick.py:588 usr/lib/pine-settings/pg_devices.py:133 usr/lib/pine-settings/pg_network.py:239
+#: usr/lib/pine-quick/quick.py:598 usr/lib/pine-settings/pg_devices.py:133 usr/lib/pine-settings/pg_network.py:239
 msgid "Connect"
 msgstr "Csatlakozás"
 
-#: usr/lib/pine-quick/quick.py:623
-msgid "Connected"
-msgstr "Csatlakozva"
-
-#: usr/lib/pine-quick/quick.py:623 usr/lib/pine-quick/quick.py:664
+#: usr/lib/pine-quick/quick.py:633 usr/lib/pine-quick/quick.py:679
 msgid "Connecting…"
 msgstr "Csatlakozás…"
 
-#: usr/lib/pine-quick/quick.py:623
+#: usr/lib/pine-quick/quick.py:633
 msgid "No cable"
 msgstr "Nincs kábel"
 
-#: usr/lib/pine-quick/quick.py:623 usr/lib/pine-quick/quick.py:628 usr/lib/pine-quick/quick.py:633
+#: usr/lib/pine-quick/quick.py:633 usr/lib/pine-quick/quick.py:638 usr/lib/pine-quick/quick.py:643
 msgid "Off"
 msgstr "Ki"
 
-#: usr/lib/pine-quick/quick.py:628 usr/lib/pine-settings/pg_network.py:187
-msgid "Not connected"
-msgstr "Nincs csatlakozva"
-
-#: usr/lib/pine-quick/quick.py:631
+#: usr/lib/pine-quick/quick.py:641
 msgid "No Wi-Fi"
 msgstr "Nincs Wi-Fi"
 
-#: usr/lib/pine-quick/quick.py:633 usr/lib/pine-quick/quick.py:636 usr/lib/pine-quick/quick.py:638
+#: usr/lib/pine-quick/quick.py:643 usr/lib/pine-quick/quick.py:646 usr/lib/pine-quick/quick.py:648
 msgid "On"
 msgstr "Be"
 
-#: usr/lib/pine-quick/quick.py:633
+#: usr/lib/pine-quick/quick.py:643
 msgid "Not available"
 msgstr "Nem érhető el"
 
-#: usr/lib/pine-quick/quick.py:926
+#: usr/lib/pine-quick/quick.py:941
 msgid "Dismiss"
 msgstr "Elvetés"
 
-#: usr/lib/pine-quick/quick.py:969 usr/lib/pine-quick/quick.py:1044 usr/lib/pine-settings/pg_system.py:409
+#: usr/lib/pine-quick/quick.py:984 usr/lib/pine-quick/quick.py:1059 usr/lib/pine-settings/pg_system.py:409
 msgid "Notifications"
 msgstr "Értesítések"
 
-#: usr/lib/pine-quick/quick.py:973 usr/lib/pine-settings/pg_system.py:523
+#: usr/lib/pine-quick/quick.py:988 usr/lib/pine-settings/pg_system.py:537
 msgid "Clear"
 msgstr "Törlés"
 
-#: usr/lib/pine-quick/quick.py:975 usr/lib/pine-quick/quick.py:1002
+#: usr/lib/pine-quick/quick.py:990 usr/lib/pine-quick/quick.py:1017
 msgid "Show all"
 msgstr "Összes"
 
-#: usr/lib/pine-settings/common.py:155 usr/lib/pine-tools/power.py:265 usr/lib/pine-tools/power.py:261
+#: usr/lib/pine-settings/common.py:155 usr/lib/pine-tools/power.py:265
 msgid "Cancel"
 msgstr "Mégse"
 
@@ -217,10 +297,6 @@ msgstr "Fiókok"
 #: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_time.py:273
 msgid "Time & language"
 msgstr "Idő és nyelv"
-
-#: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_access.py:21
-msgid "Accessibility"
-msgstr "Akadálymentesítés"
 
 #: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_update.py:499
 msgid "Pine Update"
@@ -377,10 +453,6 @@ msgstr "Neved"
 #: usr/lib/pine-settings/pg_accounts.py:281
 msgid "Edit"
 msgstr "Szerkesztés"
-
-#: usr/lib/pine-settings/pg_accounts.py:282
-msgid "Password"
-msgstr "Jelszó"
 
 #: usr/lib/pine-settings/pg_accounts.py:282
 msgid "Change your sign-in password"
@@ -574,7 +646,7 @@ msgstr "Mutató sebessége, görgetés, elsődleges gomb, koppintás"
 msgid "Key repeat, Num Lock, layouts"
 msgstr "Billentyűismétlés, Num Lock, kiosztások"
 
-#: usr/lib/pine-settings/pg_devices.py:167 usr/lib/pine-settings/pg_system.py:556 usr/lib/pine-settings/pg_update.py:376
+#: usr/lib/pine-settings/pg_devices.py:167 usr/lib/pine-settings/pg_system.py:570 usr/lib/pine-settings/pg_update.py:376
 msgid "Open"
 msgstr "Megnyitás"
 
@@ -819,10 +891,6 @@ msgid "Save"
 msgstr "Mentés"
 
 #: usr/lib/pine-settings/pg_network.py:172
-msgid "Network"
-msgstr "Hálózat"
-
-#: usr/lib/pine-settings/pg_network.py:172
 msgid "Networking is not running"
 msgstr "A hálózatkezelés nem fut"
 
@@ -1042,10 +1110,6 @@ msgstr "Minden indításkor 3 másodpercig: másik rendszer vagy speciális beá
 msgid "Only for the next start; after that Pine OS starts again"
 msgstr "Csak a következő indításra; utána újra a Pine OS indul"
 
-#: usr/lib/pine-settings/pg_startup.py:81 usr/lib/pine-tools/power.py:238
-msgid "Restart"
-msgstr "Újraindítás"
-
 #: usr/lib/pine-settings/pg_system.py:148
 msgid "The display could not be changed"
 msgstr "A kijelző beállítását nem sikerült módosítani"
@@ -1254,179 +1318,175 @@ msgstr "Értesítések helye"
 msgid "Where alerts appear"
 msgstr "Az értesítések helye"
 
+#: usr/lib/pine-settings/pg_system.py:456
+msgid "When I press the power button"
+msgstr "Ha megnyomom a bekapcsológombot"
+
 #: usr/lib/pine-settings/pg_system.py:46 usr/lib/pine-settings/pg_system.py:84
 msgid "Rename"
 msgstr "Átnevezés"
 
-#: usr/lib/pine-settings/pg_system.py:460
+#: usr/lib/pine-settings/pg_system.py:474
 msgid "Screen and sleep"
 msgstr "Képernyő és alvás"
-
-#: usr/lib/pine-settings/pg_system.py:467
-msgid "On battery"
-msgstr "Akkumulátorról"
-
-#: usr/lib/pine-settings/pg_system.py:474
-msgid "Buttons"
-msgstr "Gombok"
-
-#: usr/lib/pine-settings/pg_system.py:477
-msgid "Power"
-msgstr "Energia"
 
 #: usr/lib/pine-settings/pg_system.py:48
 msgid "Resolution, scale, brightness, multiple displays"
 msgstr "Felbontás, méretezés, fényerő, több kijelző"
 
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Power & battery"
-msgstr "Energia és akkumulátor"
+#: usr/lib/pine-settings/pg_system.py:481
+msgid "On battery"
+msgstr "Akkumulátorról"
 
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Screen off"
-msgstr "Képernyő kikapcsolása"
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Turn off display after, timeout"
-msgstr "Kijelző kikapcsolása ennyi idő után, időkorlát"
-
-#: usr/lib/pine-settings/pg_system.py:480 usr/lib/pine-tools/power.py:235
-msgid "Sleep"
-msgstr "Alvás"
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Suspend after, standby"
-msgstr "Alvó állapot ennyi idő után, készenlét"
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Power button"
-msgstr "Bekapcsológomb"
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "What the power button does"
-msgstr "Mit csináljon a bekapcsológomb"
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Battery"
-msgstr "Akkumulátor"
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Laptop battery, lid"
-msgstr "Laptop akkumulátora, fedél"
+#: usr/lib/pine-settings/pg_system.py:488
+msgid "Buttons"
+msgstr "Gombok"
 
 #: usr/lib/pine-settings/pg_system.py:49
 msgid "Volume, output and input devices"
 msgstr "Hangerő, kimeneti és bemeneti eszközök"
 
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Power & battery"
+msgstr "Energia és akkumulátor"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Screen off"
+msgstr "Képernyő kikapcsolása"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Turn off display after, timeout"
+msgstr "Kijelző kikapcsolása ennyi idő után, időkorlát"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Suspend after, standby"
+msgstr "Alvó állapot ennyi idő után, készenlét"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Power button"
+msgstr "Bekapcsológomb"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "What the power button does"
+msgstr "Mit csináljon a bekapcsológomb"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Battery"
+msgstr "Akkumulátor"
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Laptop battery, lid"
+msgstr "Laptop akkumulátora, fedél"
+
 #: usr/lib/pine-settings/pg_system.py:50
 msgid "Do not disturb, where alerts appear"
 msgstr "Ne zavarjanak, az értesítések helye"
-
-#: usr/lib/pine-settings/pg_system.py:504
-msgid "This PC"
-msgstr "Ez a számítógép"
 
 #: usr/lib/pine-settings/pg_system.py:51
 msgid "Screen off, sleep, power button"
 msgstr "Képernyő kikapcsolása, alvás, bekapcsológomb"
 
-#: usr/lib/pine-settings/pg_system.py:516
-msgid "Trash"
-msgstr "Kuka"
-
-#: usr/lib/pine-settings/pg_system.py:516 usr/lib/pine-settings/pg_system.py:522
-msgid "Checking…"
-msgstr "Ellenőrzés…"
-
-#: usr/lib/pine-settings/pg_system.py:517 usr/lib/pine-settings/pg_system.py:517
-msgid "Empty trash"
-msgstr "Kuka ürítése"
-
-#: usr/lib/pine-settings/pg_system.py:517
-msgid "Empty the trash?"
-msgstr "Kiüríted a Kukát?"
-
-#: usr/lib/pine-settings/pg_system.py:517
-msgid "Files in the trash will be deleted for good."
-msgstr "A Kukában lévő fájlok véglegesen törlődnek."
+#: usr/lib/pine-settings/pg_system.py:518
+msgid "This PC"
+msgstr "Ez a számítógép"
 
 #: usr/lib/pine-settings/pg_system.py:52
 msgid "Free space, clean up, USB drives"
 msgstr "Szabad hely, takarítás, USB-meghajtók"
 
-#: usr/lib/pine-settings/pg_system.py:520
-msgid "Trash emptied"
-msgstr "A Kuka kiürítve"
-
-#: usr/lib/pine-settings/pg_system.py:522
-msgid "Picture previews"
-msgstr "Képelőnézetek"
-
-#: usr/lib/pine-settings/pg_system.py:524
-msgid "Previews cleared"
-msgstr "Az előnézetek törölve"
-
 #: usr/lib/pine-settings/pg_system.py:53
 msgid "Device specifications, Pine OS version"
 msgstr "Eszköz adatai, Pine OS verzió"
 
+#: usr/lib/pine-settings/pg_system.py:530
+msgid "Trash"
+msgstr "Kuka"
+
+#: usr/lib/pine-settings/pg_system.py:530 usr/lib/pine-settings/pg_system.py:536
+msgid "Checking…"
+msgstr "Ellenőrzés…"
+
+#: usr/lib/pine-settings/pg_system.py:531 usr/lib/pine-settings/pg_system.py:531
+msgid "Empty trash"
+msgstr "Kuka ürítése"
+
 #: usr/lib/pine-settings/pg_system.py:531
+msgid "Empty the trash?"
+msgstr "Kiüríted a Kukát?"
+
+#: usr/lib/pine-settings/pg_system.py:531
+msgid "Files in the trash will be deleted for good."
+msgstr "A Kukában lévő fájlok véglegesen törlődnek."
+
+#: usr/lib/pine-settings/pg_system.py:534
+msgid "Trash emptied"
+msgstr "A Kuka kiürítve"
+
+#: usr/lib/pine-settings/pg_system.py:536
+msgid "Picture previews"
+msgstr "Képelőnézetek"
+
+#: usr/lib/pine-settings/pg_system.py:538
+msgid "Previews cleared"
+msgstr "Az előnézetek törölve"
+
+#: usr/lib/pine-settings/pg_system.py:545
 msgid "Cleaning up…"
 msgstr "Takarítás…"
 
-#: usr/lib/pine-settings/pg_system.py:535
+#: usr/lib/pine-settings/pg_system.py:549
 msgid "Clean up was cancelled"
 msgstr "A takarítás megszakadt"
 
-#: usr/lib/pine-settings/pg_system.py:539
+#: usr/lib/pine-settings/pg_system.py:553
 msgid "System files"
 msgstr "Rendszerfájlok"
 
-#: usr/lib/pine-settings/pg_system.py:539
+#: usr/lib/pine-settings/pg_system.py:553
 msgid "Downloaded updates and apps nothing uses any more"
 msgstr "Letöltött frissítések és már nem használt alkalmazásrészek"
 
-#: usr/lib/pine-settings/pg_system.py:557
+#: usr/lib/pine-settings/pg_system.py:571
 msgid "Eject"
 msgstr "Kiadás"
 
-#: usr/lib/pine-settings/pg_system.py:559
+#: usr/lib/pine-settings/pg_system.py:573
 msgid "Safe to remove"
 msgstr "Biztonságosan eltávolítható"
 
-#: usr/lib/pine-settings/pg_system.py:559
+#: usr/lib/pine-settings/pg_system.py:573
 msgid "The drive is still in use"
 msgstr "A meghajtó még használatban van"
 
-#: usr/lib/pine-settings/pg_system.py:563
+#: usr/lib/pine-settings/pg_system.py:577
 msgid "USB drives and other disks"
 msgstr "USB-meghajtók és más lemezek"
 
-#: usr/lib/pine-settings/pg_system.py:564
+#: usr/lib/pine-settings/pg_system.py:578
 msgid "No drives connected"
 msgstr "Nincs csatlakoztatott meghajtó"
 
-#: usr/lib/pine-settings/pg_system.py:568 usr/lib/pine-settings/pg_system.py:568 usr/lib/pine-settings/pg_system.py:565
+#: usr/lib/pine-settings/pg_system.py:582 usr/lib/pine-settings/pg_system.py:582 usr/lib/pine-settings/pg_system.py:579
 msgid "Storage"
 msgstr "Tárhely"
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Disk space, free space"
 msgstr "Lemezterület, szabad hely"
 
-#: usr/lib/pine-settings/pg_system.py:568 usr/lib/pine-settings/pg_system.py:537 usr/lib/pine-settings/pg_system.py:540
+#: usr/lib/pine-settings/pg_system.py:582 usr/lib/pine-settings/pg_system.py:551 usr/lib/pine-settings/pg_system.py:554
 msgid "Clean up"
 msgstr "Takarítás"
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Free space, trash, temporary files"
 msgstr "Szabad hely, Kuka, ideiglenes fájlok"
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Eject USB drive"
 msgstr "USB-meghajtó kiadása"
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Remove safely, external disk"
 msgstr "Biztonságos eltávolítás, külső lemez"
 
@@ -1434,27 +1494,27 @@ msgstr "Biztonságos eltávolítás, külső lemez"
 msgid "Use letters, numbers and dashes. Other computers on your network see this name."
 msgstr "Használj betűket, számokat és kötőjelet. A hálózatod többi számítógépe ezt a nevet látja."
 
-#: usr/lib/pine-settings/pg_system.py:617
+#: usr/lib/pine-settings/pg_system.py:631
 msgid "Specifications copied"
 msgstr "Az adatok kimásolva"
 
-#: usr/lib/pine-settings/pg_system.py:620
+#: usr/lib/pine-settings/pg_system.py:634
 msgid "Copy"
 msgstr "Másolás"
 
-#: usr/lib/pine-settings/pg_system.py:632 usr/lib/pine-settings/pg_system.py:632 usr/lib/pine-settings/pg_system.py:629
+#: usr/lib/pine-settings/pg_system.py:646 usr/lib/pine-settings/pg_system.py:646 usr/lib/pine-settings/pg_system.py:643
 msgid "About"
 msgstr "Névjegy"
 
-#: usr/lib/pine-settings/pg_system.py:632
+#: usr/lib/pine-settings/pg_system.py:646
 msgid "Version, specifications, processor, memory"
 msgstr "Verzió, adatok, processzor, memória"
 
-#: usr/lib/pine-settings/pg_system.py:632
+#: usr/lib/pine-settings/pg_system.py:646
 msgid "Pine OS version"
 msgstr "Pine OS verzió"
 
-#: usr/lib/pine-settings/pg_system.py:632
+#: usr/lib/pine-settings/pg_system.py:646
 msgid "Edition, Debian"
 msgstr "Kiadás, Debian"
 
@@ -1738,37 +1798,25 @@ msgstr "Biztonsági frissítések automatikus telepítése"
 msgid "Only security fixes, quietly in the background. Everything else waits for you."
 msgstr "Csak biztonsági javítások, csendben a háttérben. Minden más rád vár."
 
-#: usr/lib/pine-tools/power.py:226
+#: usr/lib/pine-tools/power.py:230
 msgid "What would you like to do?"
 msgstr "Mit szeretnél tenni?"
 
-#: usr/lib/pine-tools/power.py:228
+#: usr/lib/pine-tools/power.py:232
 msgid "Signed in as {name}"
 msgstr "Bejelentkezve: {name}"
 
-#: usr/lib/pine-tools/power.py:234
+#: usr/lib/pine-tools/power.py:238
 msgid "Lock"
 msgstr "Zárolás"
 
-#: usr/lib/pine-tools/power.py:236
+#: usr/lib/pine-tools/power.py:240
 msgid "Sign out"
 msgstr "Kijelentkezés"
 
-#: usr/lib/pine-tools/power.py:239
-msgid "Shut down"
-msgstr "Leállítás"
-
-#: usr/lib/pine-tools/power.py:252
+#: usr/lib/pine-tools/power.py:256
 msgid "Restart into {system}"
 msgstr "Újraindítás ebbe: {system}"
-
-#: usr/lib/pine-tools/power.py:265
-msgid "Choose"
-msgstr "Választás"
-
-#: usr/lib/pine-tools/power.py:265
-msgid "Start"
-msgstr "Indítás"
 
 #: usr/lib/pine-tools/power.py:279
 msgid "after the update"

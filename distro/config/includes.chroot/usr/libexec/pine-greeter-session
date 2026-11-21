@@ -1,0 +1,16 @@
+#!/bin/sh
+# Pine OS sign-in screen, started by LightDM (/usr/share/xgreeters/pine-greeter.desktop).
+# Safety net: if Pine's greeter can't start (an error, a missing library), slick-greeter
+# takes over, so nobody is locked out of their computer. LightDM ends the greeter with
+# SIGTERM after signing in; that is passed on and is not an error.
+start=$(date +%s)
+python3 /usr/lib/pine-greeter/greeter.py "$@" &
+pid=$!
+trap 'kill -TERM $pid 2>/dev/null; wait $pid; exit 0' TERM INT HUP
+wait $pid
+rc=$?
+if [ "$rc" -ge 1 ] && [ "$rc" -lt 128 ] && [ $(( $(date +%s) - start )) -lt 60 ]; then
+    echo "pine-greeter-session: Pine's greeter stopped with error $rc; starting slick-greeter instead" >&2
+    exec slick-greeter
+fi
+exit "$rc"

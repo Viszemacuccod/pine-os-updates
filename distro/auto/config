@@ -6,8 +6,11 @@ set -e
 # of the installed system are chosen in the installer.
 LOCALE_OPTS="locales=en_US.UTF-8 keyboard-layouts=us"
 
-# Version comes from the VERSION file at the top of the project (e.g. "0.6")
-VERSION=$(cat "$(dirname "$0")/../../VERSION" 2>/dev/null || echo dev)
+# Version comes from the VERSION file at the top of the project (e.g. "0.8.7 stable"):
+# the ISO's name uses it with dashes (pine-os-0.8.7-stable-amd64.hybrid.iso)
+FULL=$(head -n 1 "$(dirname "$0")/../../VERSION" 2>/dev/null | tr -d '\r' | sed 's/^ *//; s/ *$//')
+FULL=${FULL:-dev}
+VERSION=$(printf '%s' "$FULL" | tr ' ' '-')
 
 # dpkg never stops to ask about a settings file during the build: an /etc file that another
 # package's script made first (e.g. unattended-upgrades' 20auto-upgrades) is kept, and Pine's
@@ -29,7 +32,7 @@ lb config noauto \
     --firmware-binary true \
     --memtest none \
     --image-name "pine-os-${VERSION}" \
-    --iso-application "Pine OS ${VERSION}" \
+    --iso-application "Pine OS ${FULL}" \
     --iso-volume "PINE_OS" \
     --iso-publisher "Pine OS project" \
     --bootappend-live "boot=live components quiet splash loglevel=3 hostname=pine-os username=pine ${LOCALE_OPTS}" \

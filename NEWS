@@ -3,6 +3,12 @@
 # The Hungarian text is in NEWS.hu (same format).
 
 ## 0.8.7
+- A new sign-in and lock screen: a big clock, then your picture and password in the middle, the people on this computer at the bottom left, keyboard layout, network, accessibility and power at the bottom right
+- One power button in the Start menu: Lock, Sleep, Sign out, Restart and Shut down appear in the middle of the screen. Ctrl+Alt+Delete and the computer's own power button open it too
+- Quick Settings and the calendar sit in the bottom right corner; an Ethernet tile turns the wired network on or off; the battery is shown under the sliders
+- The title bar buttons of every app look the same: grey squares with 5 px corners and thin symbols
+- Updates now bring Pine's new default settings to every computer (before, a computer installed from an older version kept the old ones)
+- Typing on the desktop selects an icon without a search box popping up over the clock
 - Middle-click an app on the taskbar to open a new window of it, like on Windows (it used to close the app)
 - Alt+Tab shows a picture of every window; keep Alt held and press Tab to choose, a quick Alt+Tab switches straight away
 - Screenshots like on Windows: Super+Shift+S, then drag over an area or click a window. Print takes the whole screen, Alt+Print the active window. Each one is copied (Ctrl+V) and saved in Pictures

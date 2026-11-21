@@ -187,8 +187,17 @@ def power_button():
         q("xfce4-keyboard-shortcuts", "-p", key, "-s", "pine-power")
     # The computer's power button: Pine answers it (pine-power-key), keeping the person's
     # earlier choice; the power manager then does nothing for it
-    rc, val = q("xfce4-power-manager", "-p", "/xfce4-power-manager/power-button-action")
-    choice = {"4": "shutdown", "1": "sleep", "0": "nothing"}.get(val, "ask") if rc == 0 else "ask"
+    # (only a value the person set themselves counts: Pine's own default is now 0 = "do nothing",
+    # which xfconf-query reports too, and would turn the button off on every new install)
+    own = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"),
+                       "xfce4", "xfconf", "xfce-perchannel-xml", "xfce4-power-manager.xml")
+    val = ""
+    try:
+        m = re.search(r'name="power-button-action" type="uint" value="(\d+)"', open(own).read())
+        val = m.group(1) if m else ""
+    except OSError:
+        pass
+    choice = {"4": "shutdown", "1": "sleep", "0": "nothing"}.get(val, "ask")
     c.save_config(power_button=c.load_config().get("power_button", choice))
     q("xfce4-power-manager", "-p", "/xfce4-power-manager/power-button-action", "-n", "-t", "uint", "-s", "0")
     if q("xfce4-keyboard-shortcuts", "-p", "/commands/custom/override")[0] == 0:

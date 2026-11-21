@@ -106,7 +106,10 @@ wmctrl
 xdotool
 
 # --- Login screen ---
+# Pine's own sign-in / lock screen (/usr/lib/pine-greeter) needs LightDM's Python binding;
+# slick-greeter stays as the fallback when it can't start
 lightdm
+gir1.2-lightdm-1
 slick-greeter
 
 # --- Network, sound, Bluetooth, printing ---

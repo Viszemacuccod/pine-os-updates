@@ -2,6 +2,12 @@
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
 ## 0.8.7
+- Új bejelentkező és zárolási képernyő: nagy óra, majd középen a képed és a jelszó, bal alul a gép felhasználói, jobb alul billentyűzetkiosztás, hálózat, akadálymentesítés és kikapcsolás
+- Egy főkapcsoló gomb a Start menüben: a Zárolás, az Alvó mód, a Kijelentkezés, az Újraindítás és a Leállítás a képernyő közepén jelenik meg. A Ctrl+Alt+Delete és a gép bekapcsológombja is ezt nyitja
+- A Gyorsbeállítások és a naptár a jobb alsó sarokba simul; Ethernet csempe a vezetékes hálózat ki-be kapcsolásához; az akkumulátor a csúszkák alatt látszik
+- Minden alkalmazás címsorgombjai egyformák: szürke négyzetek 5px-es sarkokkal, vékony jelekkel
+- A frissítések mostantól minden gépre elhozzák a Pine új alapbeállításait (eddig a régebbi verzióról telepített gépeken a régiek maradtak)
+- Az asztalon gépelve kijelölődik az ikon, és nem ugrik fel keresőmező az óra fölé
 - Görgőkattintás a tálcán egy alkalmazásra: új ablakot nyit belőle, mint a Windowsban (eddig bezárta)
 - Az Alt+Tab minden ablakról képet mutat; az Altot nyomva tartva a Tabbal választhatsz, egy gyors Alt+Tab azonnal vált
 - Képernyőkép, mint a Windowsban: Super+Shift+S, majd húzd át egy területen, vagy kattints egy ablakra. A Print az egész képernyőt, az Alt+Print az aktív ablakot fényképezi. Mindegyik a vágólapra kerül (Ctrl+V), és a Képek mappába mentődik

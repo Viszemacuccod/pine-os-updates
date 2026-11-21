@@ -83,9 +83,6 @@ def css():
 #pine-power button.cancel {{ border-radius: 5px; border: none; background-image: none; box-shadow: none;
   background-color: {p['hover']}; padding: 8px 24px; font-weight: 500; outline: none; }}
 #pine-power button.cancel:hover, #pine-power button.cancel:focus {{ background-color: {p['titlebtn_hover']}; }}
-#pine-power .key {{ border-radius: 4px; border: 1px solid {p['line']}; background-color: {p['hover']};
-  padding: 0 6px; font-size: 0.85em; }}
-#pine-power .keys {{ color: {p['muted']}; font-size: 0.9em; }}
 #pine-power spinner {{ color: {p['accent']}; }}
 """
 
@@ -96,25 +93,34 @@ def real_name():
     return p.pw_gecos.split(",")[0] or p.pw_name
 
 
+_APPS = None
+
+
+def _apps():
+    """{lowercase window class / program name / desktop id: app name} of the menu's apps."""
+    global _APPS
+    if _APPS is None:
+        _APPS = {}
+        for a in Gio.AppInfo.get_all():
+            if not isinstance(a, Gio.DesktopAppInfo) or a.get_nodisplay():
+                continue        # (hidden helpers like "Text Editor Settings" never win)
+            name = a.get_name()
+            keys = [a.get_startup_wm_class(), os.path.basename((a.get_executable() or "")),
+                    (a.get_id() or "")[:-len(".desktop")]]
+            for k in keys:
+                if k:
+                    _APPS.setdefault(k.lower(), name)
+                    _APPS.setdefault(k.lower().split(".")[-1], name)   # org.xfce.mousepad -> mousepad
+    return _APPS
+
+
 def app_name(xid):
-    """The name people know an open window's app by (its .desktop name), or its title."""
+    """The name people know an open window's app by (its menu entry), or its title."""
     inst, cls = x11.wm_class(xid)
-    for n in (cls, inst, cls.lower(), inst.lower()):
-        if not n:
-            continue
-        try:
-            info = Gio.DesktopAppInfo.new(n + ".desktop")
-        except TypeError:
-            info = None
-        if info is None:
-            hits = Gio.DesktopAppInfo.search(n)
-            if hits and hits[0]:
-                try:
-                    info = Gio.DesktopAppInfo.new(hits[0][0])
-                except TypeError:
-                    info = None
-        if info:
-            return info.get_name()
+    apps = _apps()
+    for n in (cls, inst):
+        if n and n.lower() in apps:
+            return apps[n.lower()]
     return x11.title(xid) or cls
 
 
@@ -203,7 +209,14 @@ class PowerMenu(Gtk.Window):
         self.stack.add_named(self.busy_page(), "busy")
         self.show_all()
         self.notes_update()
-        GLib.idle_add(lambda: (self.default.grab_focus(), False)[1])
+        # Shut down is chosen when it opens. GTK gives the first button the focus when the
+        # window is mapped (after this), so the choice is made once it is on screen.
+        self.connect("map-event", lambda *a: GLib.timeout_add(60, self.focus_default))
+
+    def focus_default(self):
+        self.present()
+        self.default.grab_focus()
+        return False
 
     # ---- the choices
     def menu(self):
@@ -261,11 +274,7 @@ class PowerMenu(Gtk.Window):
         cancel = styled(Gtk.Button(label=_("Cancel"), halign=Gtk.Align.CENTER, margin_top=24), "cancel")
         cancel.connect("clicked", lambda *a: self.quit())
         outer.pack_start(cancel, False, False, 0)
-        keys = styled(Gtk.Box(spacing=6, halign=Gtk.Align.CENTER, margin_top=12), "keys")
-        for k, t in (("← →", _("Choose")), ("Enter", _("Start")), ("Esc", _("Cancel"))):
-            keys.pack_start(styled(Gtk.Label(label=k), "key"), False, False, 0)
-            keys.pack_start(styled(Gtk.Label(label=t, margin_end=10), "muted"), False, False, 0)
-        outer.pack_start(keys, False, False, 0)
+        # (no key hints under it: arrows, Enter and Esc work, the screen stays calm)
         return outer
 
     def tile(self, key, icon_name, text):

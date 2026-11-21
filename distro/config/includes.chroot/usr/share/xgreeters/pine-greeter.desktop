@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Pine OS sign-in
+Comment=Pine OS lock and sign-in screen
+Exec=/usr/libexec/pine-greeter-session
+Type=Application

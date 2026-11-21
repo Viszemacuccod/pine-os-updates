@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/tools/pine-repo.conf"
 [ -n "$PINE_REPO_GIT" ] || { echo "Set PINE_REPO_GIT in tools/pine-repo.conf"; exit 1; }
 [ -f "$ROOT/repo/dists/pine/InRelease" ] || { echo "No repository yet: run tools/build-pine-debs.sh --repo"; exit 1; }
-V=$(tr -d ' \r\n' < "$ROOT/VERSION")
+V=$(head -n 1 "$ROOT/VERSION" | tr -d '\r' | sed 's/^ *//; s/ *$//')   # e.g. "0.8.7 stable"
 PAGES="$ROOT/build/pages"
 
 if [ -d "$PAGES/.git" ]; then

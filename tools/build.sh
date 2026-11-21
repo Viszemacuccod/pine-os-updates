@@ -8,20 +8,22 @@ sudo systemctl stop distro-build 2>/dev/null || true
 sudo systemctl reset-failed distro-build 2>/dev/null || true
 sudo lb clean >/dev/null 2>&1 || true
 
-# Version number from the VERSION file into the system name and the installer
-V=$(tr -d ' \r\n' < ../VERSION)
+# Version from the VERSION file, e.g. "0.8.7 stable": the number (0.8.7: package version,
+# update checks) and the whole name everyone sees (system name, installer, boot menu)
+FULL=$(head -n 1 ../VERSION | tr -d '\r' | sed 's/^ *//; s/ *$//')
+V=${FULL%% *}
 sed -i -E \
-    -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Pine OS $V\"/" \
+    -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Pine OS $FULL\"/" \
     -e "s/^VERSION_ID=.*/VERSION_ID=\"$V\"/" \
-    -e "s/^VERSION=.*/VERSION=\"$V (beta)\"/" \
+    -e "s/^VERSION=.*/VERSION=\"$FULL\"/" \
     config/includes.chroot/usr/lib/os-release
 sed -i -E \
-    -e "s/^( +(short)?[vV]ersion: +).*/\1$V/" \
-    -e "s/^( +(short)?[vV]ersionedName: +).*/\1Pine OS $V/" \
+    -e "s/^( +(short)?[vV]ersion: +).*/\1$FULL/" \
+    -e "s/^( +(short)?[vV]ersionedName: +).*/\1Pine OS $FULL/" \
     config/includes.chroot/etc/calamares/branding/pine/branding.desc
 # The version under the logo in the USB boot menu (live-build's own @VERSION@ would be
 # Debian's version number)
-sed -i -E "s|(id=\"pine-version\"[^>]*>)[^<]*(</text>)|\1$V\2|" config/bootloaders/splash.svg
+sed -i -E "s|(id=\"pine-version\"[^>]*>)[^<]*(</text>)|\1$FULL\2|" config/bootloaders/splash.svg
 
 # Translations of Pine's own apps (po/*.po -> usr/share/locale/*/LC_MESSAGES/pine.mo)
 python3 -B ../tools/i18n.py compile

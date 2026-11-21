@@ -12,7 +12,9 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/distro/config/includes.chroot"
-V=$(tr -d ' \r\n' < "$ROOT/VERSION")
+# VERSION, e.g. "0.8.7 stable": the package version is the number, the name is all of it
+FULL=$(head -n 1 "$ROOT/VERSION" | tr -d '\r' | sed 's/^ *//; s/ *$//')
+V=${FULL%% *}
 PKG="$ROOT/build/pine-desktop"
 OUT="$ROOT/build/debs"
 # shellcheck source=/dev/null
@@ -36,9 +38,9 @@ tar -C "$SRC" --exclude='__pycache__' \
 mkdir -p "$PKG/usr/share/pine"
 cp "$SRC/usr/lib/os-release" "$PKG/usr/share/pine/os-release"
 sed -i -E \
-    -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Pine OS $V\"/" \
+    -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Pine OS $FULL\"/" \
     -e "s/^VERSION_ID=.*/VERSION_ID=\"$V\"/" \
-    -e "s/^VERSION=.*/VERSION=\"$V (beta)\"/" \
+    -e "s/^VERSION=.*/VERSION=\"$FULL\"/" \
     "$PKG/usr/share/pine/os-release"
 
 # Permissions: everything readable, Pine's programs runnable
@@ -91,7 +93,7 @@ Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo
  file-roller, nemo-fileroller, 7zip, unar, zip, unzip, wmctrl, xdotool, fonts-inter, gettext-base, libglib2.0-bin,
  7zip-rar, unrar, bzip2, xz-utils, zstd, lzip, lz4, lzop, lrzip, brotli, ncompress, cabextract,
  arj, lhasa, unace, unalz, rpm2cpio, binutils, wine, wine64, fonts-wine, wine-binfmt, binfmt-support,
- winetricks, zenity, icoextract-thumbnailer, gamemode, timeshift
+ winetricks, zenity, icoextract-thumbnailer, gamemode, timeshift, gir1.2-lightdm-1, slick-greeter
 Section: x11
 Priority: optional
 Description: Pine OS desktop: settings, Quick Settings, themes and setup

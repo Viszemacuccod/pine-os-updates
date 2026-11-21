@@ -37,43 +37,131 @@ msgstr ""
 msgid "Snap layouts"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:1002
-msgid "Show less"
+#: usr/lib/pine-greeter/greeter.py:233 usr/lib/pine-greeter/greeter.py:166
+msgid "Guest"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:1047
-msgid "Clear all"
+#: usr/lib/pine-greeter/greeter.py:389
+msgid "Click or press a key to sign in"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:1063
-msgid "You're all caught up"
+#: usr/lib/pine-greeter/greeter.py:416 usr/lib/pine-greeter/greeter.py:757 usr/lib/pine-settings/pg_accounts.py:282
+msgid "Password"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:1087
-msgid "Show or hide the calendar"
+#: usr/lib/pine-greeter/greeter.py:425
+msgid "Show the password"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:1220
-msgid "Only urgent pop-ups; the rest wait here"
+#: usr/lib/pine-greeter/greeter.py:430
+msgid "Sign in"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:1220
-msgid "Pop-ups are shown"
+#: usr/lib/pine-greeter/greeter.py:443
+msgid "Caps Lock is on"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:484 usr/lib/pine-settings/pg_network.py:184 usr/lib/pine-settings/pg_network.py:259
+#: usr/lib/pine-greeter/greeter.py:454
+msgid "Welcome back!"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:514 usr/lib/pine-greeter/greeter.py:582
+msgid "Keyboard layout"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:524 usr/lib/pine-settings/pg_network.py:172
+msgid "Network"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:529 usr/lib/pine-quick/quick.py:484 usr/lib/pine-settings/pg_network.py:184
 msgid "Ethernet"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:485 usr/lib/pine-quick/quick.py:507 usr/lib/pine-settings/pg_network.py:200
+#: usr/lib/pine-greeter/greeter.py:530 usr/lib/pine-quick/quick.py:638 usr/lib/pine-settings/pg_network.py:187
+msgid "Not connected"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:532 usr/lib/pine-quick/quick.py:633
+msgid "Connected"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:541 usr/lib/pine-greeter/greeter.py:603 usr/lib/pine-settings/main.py:29
+msgid "Accessibility"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:547 usr/lib/pine-settings/pg_system.py:491
+msgid "Power"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:604
+msgid "Bigger text"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:605
+msgid "High contrast"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:607
+msgid "On-screen keyboard"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:636 usr/lib/pine-settings/pg_system.py:494 usr/lib/pine-tools/power.py:239
+msgid "Sleep"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:637 usr/lib/pine-settings/pg_startup.py:81 usr/lib/pine-tools/power.py:242
+msgid "Restart"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:638 usr/lib/pine-tools/power.py:243
+msgid "Shut down"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:757
+msgid "No password needed: press Enter"
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:810
+msgid "The password is incorrect. Try again."
+msgstr ""
+
+#: usr/lib/pine-greeter/greeter.py:823
+msgid "Could not start the session. Try again."
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:1017
+msgid "Show less"
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:1062
+msgid "Clear all"
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:1078
+msgid "You're all caught up"
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:1102
+msgid "Show or hide the calendar"
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:1235
+msgid "Only urgent pop-ups; the rest wait here"
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:1235
+msgid "Pop-ups are shown"
+msgstr ""
+
+#: usr/lib/pine-quick/quick.py:485 usr/lib/pine-quick/quick.py:517 usr/lib/pine-settings/pg_network.py:200
 msgid "Wi-Fi"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:486 usr/lib/pine-quick/quick.py:510 usr/lib/pine-settings/pg_devices.py:177
+#: usr/lib/pine-quick/quick.py:486 usr/lib/pine-quick/quick.py:520 usr/lib/pine-settings/pg_devices.py:177
 msgid "Bluetooth"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:487 usr/lib/pine-quick/quick.py:628 usr/lib/pine-settings/pg_network.py:202
+#: usr/lib/pine-quick/quick.py:487 usr/lib/pine-quick/quick.py:638 usr/lib/pine-settings/pg_network.py:202
 msgid "Airplane mode"
 msgstr ""
 
@@ -85,7 +173,7 @@ msgstr ""
 msgid "Night light"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:490 usr/lib/pine-quick/quick.py:1072 usr/lib/pine-settings/pg_system.py:409
+#: usr/lib/pine-quick/quick.py:490 usr/lib/pine-quick/quick.py:1087 usr/lib/pine-settings/pg_system.py:409
 msgid "Do not disturb"
 msgstr ""
 
@@ -93,87 +181,79 @@ msgstr ""
 msgid "Game mode"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:507
+#: usr/lib/pine-quick/quick.py:517
 msgid "Network settings"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:510
+#: usr/lib/pine-quick/quick.py:520
 msgid "Bluetooth settings"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:513
+#: usr/lib/pine-quick/quick.py:523
 msgid "Sound output"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:513
+#: usr/lib/pine-quick/quick.py:523
 msgid "Sound settings"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:538 usr/lib/pine-settings/pg_system.py:379 usr/lib/pine-settings/pg_system.py:364
+#: usr/lib/pine-quick/quick.py:548 usr/lib/pine-settings/pg_system.py:379 usr/lib/pine-settings/pg_system.py:364
 msgid "Mute"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:547
+#: usr/lib/pine-quick/quick.py:557
 msgid "Choose where sound plays"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:582
+#: usr/lib/pine-quick/quick.py:592
 msgid "Enter the network password (security key)."
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:588 usr/lib/pine-settings/pg_devices.py:133 usr/lib/pine-settings/pg_network.py:239
+#: usr/lib/pine-quick/quick.py:598 usr/lib/pine-settings/pg_devices.py:133 usr/lib/pine-settings/pg_network.py:239
 msgid "Connect"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:623
-msgid "Connected"
-msgstr ""
-
-#: usr/lib/pine-quick/quick.py:623 usr/lib/pine-quick/quick.py:664
+#: usr/lib/pine-quick/quick.py:633 usr/lib/pine-quick/quick.py:679
 msgid "Connecting…"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:623
+#: usr/lib/pine-quick/quick.py:633
 msgid "No cable"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:623 usr/lib/pine-quick/quick.py:628 usr/lib/pine-quick/quick.py:633
+#: usr/lib/pine-quick/quick.py:633 usr/lib/pine-quick/quick.py:638 usr/lib/pine-quick/quick.py:643
 msgid "Off"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:628 usr/lib/pine-settings/pg_network.py:187
-msgid "Not connected"
-msgstr ""
-
-#: usr/lib/pine-quick/quick.py:631
+#: usr/lib/pine-quick/quick.py:641
 msgid "No Wi-Fi"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:633 usr/lib/pine-quick/quick.py:636 usr/lib/pine-quick/quick.py:638
+#: usr/lib/pine-quick/quick.py:643 usr/lib/pine-quick/quick.py:646 usr/lib/pine-quick/quick.py:648
 msgid "On"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:633
+#: usr/lib/pine-quick/quick.py:643
 msgid "Not available"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:926
+#: usr/lib/pine-quick/quick.py:941
 msgid "Dismiss"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:969 usr/lib/pine-quick/quick.py:1044 usr/lib/pine-settings/pg_system.py:409
+#: usr/lib/pine-quick/quick.py:984 usr/lib/pine-quick/quick.py:1059 usr/lib/pine-settings/pg_system.py:409
 msgid "Notifications"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:973 usr/lib/pine-settings/pg_system.py:523
+#: usr/lib/pine-quick/quick.py:988 usr/lib/pine-settings/pg_system.py:537
 msgid "Clear"
 msgstr ""
 
-#: usr/lib/pine-quick/quick.py:975 usr/lib/pine-quick/quick.py:1002
+#: usr/lib/pine-quick/quick.py:990 usr/lib/pine-quick/quick.py:1017
 msgid "Show all"
 msgstr ""
 
-#: usr/lib/pine-settings/common.py:155 usr/lib/pine-tools/power.py:265 usr/lib/pine-tools/power.py:261
+#: usr/lib/pine-settings/common.py:155 usr/lib/pine-tools/power.py:265
 msgid "Cancel"
 msgstr ""
 
@@ -215,10 +295,6 @@ msgstr ""
 
 #: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_time.py:273
 msgid "Time & language"
-msgstr ""
-
-#: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_access.py:21
-msgid "Accessibility"
 msgstr ""
 
 #: usr/lib/pine-settings/main.py:29 usr/lib/pine-settings/pg_update.py:499
@@ -375,10 +451,6 @@ msgstr ""
 
 #: usr/lib/pine-settings/pg_accounts.py:281
 msgid "Edit"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_accounts.py:282
-msgid "Password"
 msgstr ""
 
 #: usr/lib/pine-settings/pg_accounts.py:282
@@ -573,7 +645,7 @@ msgstr ""
 msgid "Key repeat, Num Lock, layouts"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_devices.py:167 usr/lib/pine-settings/pg_system.py:556 usr/lib/pine-settings/pg_update.py:376
+#: usr/lib/pine-settings/pg_devices.py:167 usr/lib/pine-settings/pg_system.py:570 usr/lib/pine-settings/pg_update.py:376
 msgid "Open"
 msgstr ""
 
@@ -818,10 +890,6 @@ msgid "Save"
 msgstr ""
 
 #: usr/lib/pine-settings/pg_network.py:172
-msgid "Network"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_network.py:172
 msgid "Networking is not running"
 msgstr ""
 
@@ -1041,10 +1109,6 @@ msgstr ""
 msgid "Only for the next start; after that Pine OS starts again"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_startup.py:81 usr/lib/pine-tools/power.py:238
-msgid "Restart"
-msgstr ""
-
 #: usr/lib/pine-settings/pg_system.py:148
 msgid "The display could not be changed"
 msgstr ""
@@ -1253,179 +1317,175 @@ msgstr ""
 msgid "Where alerts appear"
 msgstr ""
 
+#: usr/lib/pine-settings/pg_system.py:456
+msgid "When I press the power button"
+msgstr ""
+
 #: usr/lib/pine-settings/pg_system.py:46 usr/lib/pine-settings/pg_system.py:84
 msgid "Rename"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:460
-msgid "Screen and sleep"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:467
-msgid "On battery"
-msgstr ""
-
 #: usr/lib/pine-settings/pg_system.py:474
-msgid "Buttons"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:477
-msgid "Power"
+msgid "Screen and sleep"
 msgstr ""
 
 #: usr/lib/pine-settings/pg_system.py:48
 msgid "Resolution, scale, brightness, multiple displays"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Power & battery"
+#: usr/lib/pine-settings/pg_system.py:481
+msgid "On battery"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Screen off"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Turn off display after, timeout"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480 usr/lib/pine-tools/power.py:235
-msgid "Sleep"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Suspend after, standby"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Power button"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "What the power button does"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Battery"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:480
-msgid "Laptop battery, lid"
+#: usr/lib/pine-settings/pg_system.py:488
+msgid "Buttons"
 msgstr ""
 
 #: usr/lib/pine-settings/pg_system.py:49
 msgid "Volume, output and input devices"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:50
-msgid "Do not disturb, where alerts appear"
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Power & battery"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:504
-msgid "This PC"
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Screen off"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Turn off display after, timeout"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Suspend after, standby"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Power button"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "What the power button does"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Battery"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:494
+msgid "Laptop battery, lid"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:50
+msgid "Do not disturb, where alerts appear"
 msgstr ""
 
 #: usr/lib/pine-settings/pg_system.py:51
 msgid "Screen off, sleep, power button"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:516
-msgid "Trash"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:516 usr/lib/pine-settings/pg_system.py:522
-msgid "Checking…"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:517 usr/lib/pine-settings/pg_system.py:517
-msgid "Empty trash"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:517
-msgid "Empty the trash?"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:517
-msgid "Files in the trash will be deleted for good."
+#: usr/lib/pine-settings/pg_system.py:518
+msgid "This PC"
 msgstr ""
 
 #: usr/lib/pine-settings/pg_system.py:52
 msgid "Free space, clean up, USB drives"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:520
-msgid "Trash emptied"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:522
-msgid "Picture previews"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py:524
-msgid "Previews cleared"
-msgstr ""
-
 #: usr/lib/pine-settings/pg_system.py:53
 msgid "Device specifications, Pine OS version"
 msgstr ""
 
+#: usr/lib/pine-settings/pg_system.py:530
+msgid "Trash"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:530 usr/lib/pine-settings/pg_system.py:536
+msgid "Checking…"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:531 usr/lib/pine-settings/pg_system.py:531
+msgid "Empty trash"
+msgstr ""
+
 #: usr/lib/pine-settings/pg_system.py:531
+msgid "Empty the trash?"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:531
+msgid "Files in the trash will be deleted for good."
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:534
+msgid "Trash emptied"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:536
+msgid "Picture previews"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:538
+msgid "Previews cleared"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py:545
 msgid "Cleaning up…"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:535
+#: usr/lib/pine-settings/pg_system.py:549
 msgid "Clean up was cancelled"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:539
+#: usr/lib/pine-settings/pg_system.py:553
 msgid "System files"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:539
+#: usr/lib/pine-settings/pg_system.py:553
 msgid "Downloaded updates and apps nothing uses any more"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:557
+#: usr/lib/pine-settings/pg_system.py:571
 msgid "Eject"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:559
+#: usr/lib/pine-settings/pg_system.py:573
 msgid "Safe to remove"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:559
+#: usr/lib/pine-settings/pg_system.py:573
 msgid "The drive is still in use"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:563
+#: usr/lib/pine-settings/pg_system.py:577
 msgid "USB drives and other disks"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:564
+#: usr/lib/pine-settings/pg_system.py:578
 msgid "No drives connected"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:568 usr/lib/pine-settings/pg_system.py:568 usr/lib/pine-settings/pg_system.py:565
+#: usr/lib/pine-settings/pg_system.py:582 usr/lib/pine-settings/pg_system.py:582 usr/lib/pine-settings/pg_system.py:579
 msgid "Storage"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Disk space, free space"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:568 usr/lib/pine-settings/pg_system.py:537 usr/lib/pine-settings/pg_system.py:540
+#: usr/lib/pine-settings/pg_system.py:582 usr/lib/pine-settings/pg_system.py:551 usr/lib/pine-settings/pg_system.py:554
 msgid "Clean up"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Free space, trash, temporary files"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Eject USB drive"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:568
+#: usr/lib/pine-settings/pg_system.py:582
 msgid "Remove safely, external disk"
 msgstr ""
 
@@ -1433,27 +1493,27 @@ msgstr ""
 msgid "Use letters, numbers and dashes. Other computers on your network see this name."
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:617
+#: usr/lib/pine-settings/pg_system.py:631
 msgid "Specifications copied"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:620
+#: usr/lib/pine-settings/pg_system.py:634
 msgid "Copy"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:632 usr/lib/pine-settings/pg_system.py:632 usr/lib/pine-settings/pg_system.py:629
+#: usr/lib/pine-settings/pg_system.py:646 usr/lib/pine-settings/pg_system.py:646 usr/lib/pine-settings/pg_system.py:643
 msgid "About"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:632
+#: usr/lib/pine-settings/pg_system.py:646
 msgid "Version, specifications, processor, memory"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:632
+#: usr/lib/pine-settings/pg_system.py:646
 msgid "Pine OS version"
 msgstr ""
 
-#: usr/lib/pine-settings/pg_system.py:632
+#: usr/lib/pine-settings/pg_system.py:646
 msgid "Edition, Debian"
 msgstr ""
 
@@ -1737,36 +1797,24 @@ msgstr ""
 msgid "Only security fixes, quietly in the background. Everything else waits for you."
 msgstr ""
 
-#: usr/lib/pine-tools/power.py:226
+#: usr/lib/pine-tools/power.py:230
 msgid "What would you like to do?"
 msgstr ""
 
-#: usr/lib/pine-tools/power.py:228
+#: usr/lib/pine-tools/power.py:232
 msgid "Signed in as {name}"
 msgstr ""
 
-#: usr/lib/pine-tools/power.py:234
+#: usr/lib/pine-tools/power.py:238
 msgid "Lock"
 msgstr ""
 
-#: usr/lib/pine-tools/power.py:236
+#: usr/lib/pine-tools/power.py:240
 msgid "Sign out"
 msgstr ""
 
-#: usr/lib/pine-tools/power.py:239
-msgid "Shut down"
-msgstr ""
-
-#: usr/lib/pine-tools/power.py:252
+#: usr/lib/pine-tools/power.py:256
 msgid "Restart into {system}"
-msgstr ""
-
-#: usr/lib/pine-tools/power.py:265
-msgid "Choose"
-msgstr ""
-
-#: usr/lib/pine-tools/power.py:265
-msgid "Start"
 msgstr ""
 
 #: usr/lib/pine-tools/power.py:279
