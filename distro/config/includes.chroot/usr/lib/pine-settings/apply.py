@@ -146,14 +146,54 @@ def new_keys_087():
 
 
 def refresh_user_themes():
-    """0.8.7: a user's own accent color lives in their own copy of the Pine themes
-    (~/.local/share/themes), which an update doesn't reach: write it again with the new
-    theme (see-through selection box, Pine accent for apps that use the theme's colors)."""
+    """A user's own accent color lives in their own copy of the Pine themes
+    (~/.local/share/themes), and switching animations writes an own compositor file
+    (~/.config/picom/picom.conf); updates don't reach them: write them again whenever the
+    generated themes change (theme.THEME_VERSION)."""
     import theme
     data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
     themes = os.path.join(data, "themes")
     if os.path.isdir(os.path.join(themes, "Pine-Dark")) or os.path.isdir(os.path.join(themes, "Pine-Light")):
         theme.write_themes(themes, theme.saved()[1])
+    # the same for the user's own compositor settings (written when animations were switched)
+    picom = os.path.join(theme._config_dir(), "picom", "picom.conf")
+    if os.path.exists(picom):
+        with open(picom, "w") as f:
+            f.write(theme.picom_conf(c.load_config().get("animations", True)))
+
+
+def power_button():
+    """One power button in the Start menu: it opens Pine's power menu (pine-power) instead of
+    four buttons (lock, restart, shut down, sign out) and XFCE's question dialog; Ctrl+Alt+Delete
+    opens it too (users who changed shortcuts have their own copy of the list)."""
+    import re
+    import subprocess
+
+    def q(channel, *args):
+        r = subprocess.run(["xfconf-query", "-c", channel, *args], capture_output=True, text=True)
+        return r.returncode, r.stdout.strip()
+
+    _rc, out = q("xfce4-panel", "-l", "-v")
+    for m in re.finditer(r"^/plugins/(plugin-\d+)\s+whiskermenu$", out, re.M):
+        base = f"/plugins/{m.group(1)}"
+        for prop, typ, val in (("show-command-lockscreen", "bool", "false"), ("show-command-restart", "bool", "false"),
+                               ("show-command-logout", "bool", "false"), ("show-command-switchuser", "bool", "false"),
+                               ("show-command-shutdown", "bool", "true"), ("command-shutdown", "string", "pine-power"),
+                               ("confirm-session-command", "bool", "false")):
+            q("xfce4-panel", "-p", f"{base}/{prop}", "-n", "-t", typ, "-s", val)
+    key = "/commands/custom/<Primary><Alt>Delete"
+    rc, val = q("xfce4-keyboard-shortcuts", "-p", key)
+    if rc == 0 and val == "xfce4-session-logout":
+        q("xfce4-keyboard-shortcuts", "-p", key, "-s", "pine-power")
+    # The computer's power button: Pine answers it (pine-power-key), keeping the person's
+    # earlier choice; the power manager then does nothing for it
+    rc, val = q("xfce4-power-manager", "-p", "/xfce4-power-manager/power-button-action")
+    choice = {"4": "shutdown", "1": "sleep", "0": "nothing"}.get(val, "ask") if rc == 0 else "ask"
+    c.save_config(power_button=c.load_config().get("power_button", choice))
+    q("xfce4-power-manager", "-p", "/xfce4-power-manager/power-button-action", "-n", "-t", "uint", "-s", "0")
+    if q("xfce4-keyboard-shortcuts", "-p", "/commands/custom/override")[0] == 0:
+        q("xfce4-keyboard-shortcuts", "-p", "/commands/custom/XF86PowerOff", "-n", "-t", "string",
+          "-s", "/usr/libexec/pine-power-key")
 
 
 def game_mode_leftovers():
@@ -173,5 +213,10 @@ def main():
     game_mode_leftovers()
     migrate_once("middle-click-new-window", middle_click_new_window)
     migrate_once("new-keys-0.8.7", new_keys_087)
-    migrate_once("themes-selection-box", refresh_user_themes)
+    migrate_once("power-button", power_button)
+    try:
+        import theme
+        migrate_once(f"themes-v{theme.THEME_VERSION}", refresh_user_themes)
+    except Exception as e:  # never stop the sign-in for this
+        print("pine-settings --apply: themes:", e)
     return 0

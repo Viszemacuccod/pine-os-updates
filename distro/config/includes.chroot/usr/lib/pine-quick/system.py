@@ -96,13 +96,20 @@ def nm_rows(*args, timeout=10):
 
 
 def network():
-    """Current state: wifi device?, wifi on?, airplane?, connection type and name, signal."""
-    st = {"wifi_dev": None, "wifi_on": False, "airplane": False, "type": None, "name": "", "signal": 0}
+    """Current state: wifi device?, wifi on?, airplane?, connection type and name, signal,
+    and the (first) Ethernet port: eth_dev, eth_state = connected / connecting /
+    disconnected (turned off or not set up) / unavailable (no cable)."""
+    st = {"wifi_dev": None, "wifi_on": False, "airplane": False, "type": None, "name": "", "signal": 0,
+          "eth_dev": None, "eth_state": None}
     radio = (nm_rows("-f", "WIFI,WWAN", "radio") or [["enabled", "enabled"]])[0]
     st["wifi_on"] = radio[0] == "enabled"
     for dev, typ, state, con in nm_rows("-f", "DEVICE,TYPE,STATE,CONNECTION", "device"):
         if typ == "wifi" and not st["wifi_dev"]:
             st["wifi_dev"] = dev
+        if typ == "ethernet" and state != "unmanaged" and not st["eth_dev"]:
+            st["eth_dev"] = dev
+            # nmcli says e.g. "connecting (getting IP configuration)"
+            st["eth_state"] = "connecting" if state.startswith("connecting") else state.split()[0]
         if state == "connected" and typ in ("wifi", "ethernet") and not st["type"]:
             st["type"], st["name"] = typ, con
     # like Settings > Network: airplane mode = every radio off ("nmcli radio all off")
@@ -138,6 +145,12 @@ def wifi_connect(ssid, password=None, saved=False):
 
 def wifi_disconnect(dev):
     run(["nmcli", "device", "disconnect", dev], timeout=20)
+
+
+def set_ethernet(dev, on):
+    """Turn the Ethernet port on (connect with its saved or automatic connection) or off
+    (NetworkManager then leaves it off until it is turned on again or the computer restarts)."""
+    run(["nmcli", "device", "connect" if on else "disconnect", dev], timeout=45)
 
 
 def set_wifi(on):

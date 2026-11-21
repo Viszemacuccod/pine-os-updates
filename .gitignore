@@ -34,3 +34,7 @@ vm/
 __pycache__/
 build/
 repo/
+# made by tools/build.sh from tools/pine-repo.conf (the repository address and its public key)
+distro/config/includes.chroot/etc/apt/sources.list.d/pine.sources
+distro/config/includes.chroot/usr/share/keyrings/pine-archive-keyring.gpg
+distro/*.iso.sha256

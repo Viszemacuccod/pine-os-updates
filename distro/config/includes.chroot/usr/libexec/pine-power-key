@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pine OS: the computer's power button (keyboard shortcut XF86PowerOff).
+# Settings > System > Power > "When I press the power button" saves the choice in
+# ~/.config/pine/settings.json (power_button: ask / shutdown / sleep / nothing).
+# xfce4-power-manager is set to "do nothing" for the button, so only this answers it
+# (it still keeps systemd-logind from switching the computer off by itself).
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}/pine/settings.json"
+what=$(python3 -c 'import json, sys
+try:
+    print(json.load(open(sys.argv[1])).get("power_button", "ask"))
+except Exception:
+    print("ask")' "$CFG" 2>/dev/null)
+case "$what" in
+    shutdown) exec xfce4-session-logout --halt --fast ;;
+    sleep)    exec systemctl suspend ;;
+    nothing)  exit 0 ;;
+    *)        exec pine-power ;;
+esac

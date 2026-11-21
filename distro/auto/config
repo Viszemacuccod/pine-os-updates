@@ -9,6 +9,11 @@ LOCALE_OPTS="locales=en_US.UTF-8 keyboard-layouts=us"
 # Version comes from the VERSION file at the top of the project (e.g. "0.6")
 VERSION=$(cat "$(dirname "$0")/../../VERSION" 2>/dev/null || echo dev)
 
+# dpkg never stops to ask about a settings file during the build: an /etc file that another
+# package's script made first (e.g. unattended-upgrades' 20auto-upgrades) is kept, and Pine's
+# own version replaces it right after anyway (includes.chroot is copied after the packages).
+APT_OPTS="--yes -o Acquire::Retries=5 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+
 lb config noauto \
     --distribution trixie \
     --archive-areas "main contrib non-free non-free-firmware" \
@@ -17,6 +22,7 @@ lb config noauto \
     --mirror-binary "http://deb.debian.org/debian/" \
     --debian-installer none \
     --apt-recommends false \
+    --apt-options "${APT_OPTS}" \
     --binary-images iso-hybrid \
     --bootloaders "grub-pc grub-efi" \
     --firmware-chroot true \

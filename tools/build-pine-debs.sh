@@ -46,9 +46,20 @@ find "$PKG" -type d -exec chmod 755 {} +
 find "$PKG" -type f -exec chmod 644 {} +
 chmod 755 "$PKG"/usr/bin/pine-* "$PKG"/usr/libexec/pine-* "$PKG"/etc/grub.d/05_pine_safe_graphics 2>/dev/null || true
 
-# Settings files under /etc: a user's own change is kept on updates (dpkg asks nothing
-# when the file is unchanged)
-( cd "$PKG" && find etc -type f | sed 's|^|/|' | sort ) > "$PKG/DEBIAN/conffiles"
+# Settings files under /etc. Pine Update installs with pkcon, whose apt backend answers every
+# "keep your version or take the new one?" question with --force-confold: a conffile that
+# differs on disk is never updated. Most of Pine's /etc files are Pine's own defaults (taskbar,
+# shortcuts, Start menu, session...), and on systems installed from an older ISO they exist
+# already (copied by the ISO build, not by dpkg), so as conffiles they would never change
+# again. They are plain package files instead: every update brings Pine's current version.
+# Only the files a person (or Pine Settings) really changes stay conffiles, so updates keep
+# their choice:
+KEEP_CONFFILES="/etc/apt/apt.conf.d/20auto-upgrades"   # Settings > Pine Update: automatic security updates
+: > "$PKG/DEBIAN/conffiles"
+for f in $KEEP_CONFFILES; do
+    [ -f "$PKG$f" ] && echo "$f" >> "$PKG/DEBIAN/conffiles"
+done
+[ -s "$PKG/DEBIAN/conffiles" ] || rm -f "$PKG/DEBIAN/conffiles"
 
 # What's new in this version (NEWS, NEWS.hu): shipped in the package and in its control fields
 # Pine-News / Pine-News-<lang>, so Pine Update can show it before anything is downloaded
@@ -111,6 +122,13 @@ fi
 # Themes made from Pine's colors (GTK, pop-up notifications), window effects
 python3 /usr/lib/pine-settings/theme.py --write-themes /usr/share/themes || true
 python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf || true
+# Title bar glyphs in the Pine icon themes (the ISO build does this in hook 9010)
+for t in /usr/share/icons/Pine /usr/share/icons/Pine-Light; do
+    if [ -d "$t/scalable/pine" ]; then
+        cp /usr/share/pine/titlebar-glyphs/*.svg "$t/scalable/pine/" 2>/dev/null || true
+        gtk-update-icon-cache -q -f "$t" 2>/dev/null || true
+    fi
+done
 # Settings defaults, menus, fonts
 glib-compile-schemas /usr/share/glib-2.0/schemas || true
 update-desktop-database -q /usr/share/applications 2>/dev/null || true

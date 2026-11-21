@@ -53,16 +53,19 @@
       <property name="hover-switch-category" type="bool" value="false"/>
       <property name="recent-items-max" type="int" value="12"/>
       <property name="favorites-in-recent" type="bool" value="false"/>
-      <property name="confirm-session-command" type="bool" value="true"/>
+      <!-- One power button: it opens Pine's power menu (pine-power: Lock, Sleep, Sign out,
+           Restart, Shut down in the middle of the screen), which asks nothing more itself -->
+      <property name="confirm-session-command" type="bool" value="false"/>
       <property name="show-command-settings" type="bool" value="false"/>
-      <property name="show-command-lockscreen" type="bool" value="true"/>
+      <property name="show-command-lockscreen" type="bool" value="false"/>
       <property name="show-command-switchuser" type="bool" value="false"/>
       <property name="show-command-logoutuser" type="bool" value="false"/>
-      <property name="show-command-restart" type="bool" value="true"/>
+      <property name="show-command-restart" type="bool" value="false"/>
       <property name="show-command-shutdown" type="bool" value="true"/>
+      <property name="command-shutdown" type="string" value="pine-power"/>
       <property name="show-command-suspend" type="bool" value="false"/>
       <property name="show-command-hibernate" type="bool" value="false"/>
-      <property name="show-command-logout" type="bool" value="true"/>
+      <property name="show-command-logout" type="bool" value="false"/>
       <property name="show-command-menueditor" type="bool" value="false"/>
       <property name="show-command-profile" type="bool" value="false"/>
       <property name="favorites" type="array">

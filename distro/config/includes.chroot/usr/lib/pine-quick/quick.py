@@ -260,7 +260,16 @@ def css():
     tile = "rgba(255,255,255,0.07)" if dark else "rgba(0,0,0,0.05)"
     tile_h = "rgba(255,255,255,0.11)" if dark else "rgba(0,0,0,0.09)"
     return f"""
-#pine-quick {{ background-color: {p['raised']}; color: {p['fg']}; border: 1px solid {p['line']}; }}
+/* The pop-ups sit in the bottom right corner, on the taskbar and the screen edge: the free
+   top left corner is rounded (5 px), the corners on the edges are square. The window itself
+   is see-through so the rounded corner shows (solid when there is no compositor). */
+#pine-quick {{ background-color: transparent; color: {p['fg']}; border: none; }}
+#pine-quick.solid {{ background-color: {p['raised']}; }}
+#pine-quick .panel {{ background-color: {p['raised']}; border-top: 1px solid {p['line']};
+  border-left: 1px solid {p['line']}; border-radius: 5px 0 0 0; }}
+#pine-quick .panel > .foot:last-child {{ border-radius: 0; }}
+#pine-quick scale trough, #pine-quick scale highlight, #pine-quick scale slider,
+#pine-quick switch, #pine-quick switch slider {{ border-radius: 5px; }}
 #pine-quick label {{ color: {p['fg']}; }}
 #pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
 #pine-quick .tile-title {{ color: {p['fg2']}; font-size: 0.92em; }}
@@ -340,12 +349,21 @@ def flat_button(child, on_click, *classes):
 
 
 class Popup(Gtk.Window):
-    """A borderless window above the right end of the taskbar; closes when it loses focus."""
+    """A borderless window in the bottom right corner, on the taskbar and the screen edge;
+    closes when it loses focus."""
 
     def __init__(self, app, width):
         super().__init__(application=app)
         self.app = app
         self.set_name("pine-quick")      # window class "Pine-quick" comes from the program name
+        # see-through window, so the panel's rounded corner shows (with the compositor on)
+        screen = self.get_screen()
+        vis = screen.get_rgba_visual()
+        if vis and screen.is_composited():
+            self.set_visual(vis)
+            self.set_app_paintable(True)
+        else:
+            styled(self, "solid")
         self.set_title("Pine Quick Settings")
         self.set_decorated(False)
         self.set_resizable(False)
@@ -369,13 +387,19 @@ class Popup(Gtk.Window):
             return False
         GLib.timeout_add(240, do)     # after the page's slide
 
-    def place(self):
+    @staticmethod
+    def corner(w, h):
+        """(x, y) that puts a w x h pop-up in the bottom right corner of the work area (right
+        on the taskbar and the screen's right edge)."""
         disp = Gdk.Display.get_default()
         mon = disp.get_primary_monitor() or disp.get_monitor(0)
         wa = mon.get_workarea()
+        return wa.x + wa.width - w, wa.y + wa.height - h
+
+    def place(self):
         _, nat = self.get_preferred_size()
         w = max(nat.width, self.get_size_request()[0])
-        self.move(wa.x + wa.width - w - 10, wa.y + wa.height - nat.height - 10)
+        self.move(*self.corner(w, nat.height))
 
     def open_popup(self):
         self.refresh()
@@ -448,7 +472,7 @@ class QuickSettings(Popup):
         super().__init__(app, 372)
         self.state = {}
         self.busy = False
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "panel")
         self.add(outer)
         # each page as tall as it needs (no empty space under fewer tiles); the window follows
         self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, interpolate_size=True, transition_duration=220)
@@ -457,6 +481,7 @@ class QuickSettings(Popup):
         # ---- main page: tiles and sliders
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin=18)
         self.grid = Gtk.Grid(column_spacing=10, row_spacing=14, column_homogeneous=True)
+        self.t_eth = Tile("network-wired-symbolic", "Ethernet", self.toggle_ethernet)
         self.t_wifi = Tile("network-wireless-symbolic", "Wi-Fi", self.toggle_wifi, lambda: self.go("wifi"))
         self.t_bt = Tile("bluetooth-active-symbolic", "Bluetooth", self.toggle_bt, lambda: self.go("bt"))
         self.t_air = Tile("airplane-mode-symbolic", "Airplane mode", self.toggle_airplane)
@@ -464,7 +489,7 @@ class QuickSettings(Popup):
         self.t_night = Tile("night-light-symbolic", "Night light", self.toggle_night)
         self.t_dnd = Tile("notifications-disabled-symbolic", "Do not disturb", self.toggle_dnd)
         self.t_game = Tile("input-gaming-symbolic", "Game mode", self.toggle_game)
-        self.tiles = [self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd, self.t_game]
+        self.tiles = [self.t_eth, self.t_wifi, self.t_bt, self.t_air, self.t_dark, self.t_night, self.t_dnd, self.t_game]
         self.shown_tiles = None
         self.layout_tiles(self.tiles)
         main.pack_start(self.grid, False, False, 0)
@@ -476,6 +501,16 @@ class QuickSettings(Popup):
         sliders.pack_start(self.bright_row, False, False, 0)
         sliders.pack_start(self.vol_row, False, False, 0)
         main.pack_start(sliders, False, False, 0)
+        # battery (laptops only): percentage and time left, under the sliders
+        self.bat_box = Gtk.Box(spacing=10, margin_start=8)
+        self.bat_icon = icon("battery-good-symbolic", 18)
+        self.bat_label = label("", "muted")
+        self.bat_box.pack_start(self.bat_icon, False, False, 0)
+        self.bat_box.pack_start(self.bat_label, False, False, 0)
+        self.bat_box.set_no_show_all(True)
+        self.bat_icon.show()
+        self.bat_label.show()
+        main.pack_start(self.bat_box, False, False, 0)
         self.stack.add_named(main, "main")
 
         # ---- sub pages
@@ -490,22 +525,7 @@ class QuickSettings(Popup):
         self.stack.add_named(self.bt_page, "bt")
         self.stack.add_named(self.sound_page, "sound")
         self.stack.add_named(self.password_page(), "password")
-
-        # ---- footer: battery, settings, power
-        foot = Gtk.Box(spacing=4, margin_start=12, margin_end=10, margin_top=8, margin_bottom=8)
-        footwrap = styled(Gtk.Box(), "foot")
-        footwrap.pack_start(foot, True, True, 0)
-        self.bat_box = Gtk.Box(spacing=8)
-        self.bat_icon = icon("battery-good-symbolic", 20)
-        self.bat_label = label("")
-        self.bat_box.pack_start(self.bat_icon, False, False, 0)
-        self.bat_box.pack_start(self.bat_label, False, False, 0)
-        foot.pack_start(self.bat_box, False, False, 4)
-        foot.pack_end(self.power_button(), False, False, 0)
-        settings = flat_button(icon("emblem-system-symbolic", 18), self.open_settings, "icon")
-        settings.set_tooltip_text(_("All settings"))
-        foot.pack_end(settings, False, False, 0)
-        outer.pack_start(footwrap, False, False, 0)
+        # (no footer: settings and power are in the Start menu)
         outer.show_all()
 
     # ---- building blocks
@@ -582,22 +602,6 @@ class QuickSettings(Popup):
         page.pack_start(btn, False, False, 0)
         return page
 
-    def power_button(self):
-        btn = flat_button(icon("system-shutdown-symbolic", 18), lambda: self.power_pop.popup(), "icon")
-        btn.set_tooltip_text(_("Power"))
-        self.power_pop = Gtk.Popover(relative_to=btn, position=Gtk.PositionType.TOP)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin=6)
-        for ic, text, act in (("system-lock-screen-symbolic", "Lock", "lock"), ("weather-clear-night-symbolic", "Sleep", "sleep"),
-                              ("system-reboot-symbolic", "Restart", "restart"), ("system-shutdown-symbolic", "Shut down", "shutdown")):
-            row = Gtk.Box(spacing=10)
-            row.pack_start(icon(ic, 16), False, False, 0)
-            row.pack_start(Gtk.Label(label=text, xalign=0), True, True, 0)
-            b = flat_button(row, lambda a=act: (self.power_pop.popdown(), self.close_popup(), S.power(a)), "menu-item")
-            box.pack_start(b, False, False, 0)
-        box.show_all()
-        self.power_pop.add(box)
-        return btn
-
     # ---- state
     def refresh(self):
         self.go("main", animate=False)
@@ -619,10 +623,17 @@ class QuickSettings(Popup):
         self.state = st
         net = st["net"]
         self.busy = True
-        self.layout_tiles([t for t, show in ((self.t_wifi, bool(net["wifi_dev"])), (self.t_bt, st["bt_hw"]),
+        self.layout_tiles([t for t, show in ((self.t_eth, bool(net["eth_dev"])),
+                                             (self.t_wifi, bool(net["wifi_dev"])), (self.t_bt, st["bt_hw"]),
                                              (self.t_air, st["radios"]), (self.t_dark, True), (self.t_night, True),
                                              (self.t_dnd, True), (self.t_game, True)) if show])
         self.fit()
+        # Ethernet: on = connected (or connecting); without a cable it can't be turned on
+        eth = net["eth_state"]
+        self.t_eth.set(eth in ("connected", "connecting"),
+                       "Connected" if eth == "connected" else "Connecting…" if eth == "connecting"
+                       else "No cable" if eth == "unavailable" else "Off",
+                       eth != "unavailable")
         wifi_on = net["wifi_on"] and not net["airplane"]
         self.t_wifi.set(wifi_on, (net["name"] if net["type"] == "wifi" else "Not connected") if wifi_on
                         else ("Airplane mode" if net["airplane"] else "Off"), bool(net["wifi_dev"]))
@@ -660,6 +671,14 @@ class QuickSettings(Popup):
         self.app.update_status()
 
     # ---- actions
+    def toggle_ethernet(self):
+        dev = self.state.get("net", {}).get("eth_dev")
+        if not dev:
+            return
+        on = not self.t_eth.get_style_context().has_class("on")
+        self.t_eth.set(on, "Connecting…" if on else "Off")
+        bg(lambda: S.set_ethernet(dev, on), lambda _r: self.after_change())
+
     def toggle_wifi(self):
         on = not self.t_wifi.get_style_context().has_class("on")
         bg(lambda: S.set_wifi(on), lambda _r: self.after_change())
@@ -1034,7 +1053,7 @@ class NotificationCenter(Popup):
         super().__init__(app, 380)
         self.groups = {}
         self.busy = False
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "panel")
         self.add(outer)
         head = Gtk.Box(spacing=8, margin_start=16, margin_end=10, margin_top=12, margin_bottom=2)
         head.pack_start(label("Notifications", "heading"), False, False, 0)
@@ -1102,10 +1121,7 @@ class NotificationCenter(Popup):
             self.last_h = nat.height
             w = max(nat.width, self.get_size_request()[0])
             self.resize(w, nat.height)
-            disp = Gdk.Display.get_default()
-            mon = disp.get_primary_monitor() or disp.get_monitor(0)
-            wa = mon.get_workarea()
-            self.move(wa.x + wa.width - w - 10, wa.y + wa.height - nat.height - 10)
+            self.move(*self.corner(w, nat.height))
         return True
 
     def open_popup(self):

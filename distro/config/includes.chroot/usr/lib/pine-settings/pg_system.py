@@ -425,7 +425,9 @@ def battery_info():
 SCREEN_OFF = [(1, "1 minute"), (2, "2 minutes"), (5, "5 minutes"), (10, "10 minutes"), (15, "15 minutes"),
               (30, "30 minutes"), (60, "1 hour"), (0, "Never")]
 SLEEP = [(15, "15 minutes"), (30, "30 minutes"), (60, "1 hour"), (120, "2 hours"), (180, "3 hours"), (14, "Never")]
-BUTTON = [(3, "Ask what to do"), (4, "Shut down"), (1, "Sleep"), (0, "Do nothing")]
+# The power button is Pine's (/usr/libexec/pine-power-key, keyboard shortcut XF86PowerOff):
+# "Ask what to do" opens the Pine power menu; xfce4-power-manager stays at "do nothing"
+BUTTON = [("ask", "Ask what to do"), ("shutdown", "Shut down"), ("sleep", "Sleep"), ("nothing", "Do nothing")]
 LID = [(1, "Sleep"), (3, "Lock the screen"), (0, "Turn off the screen")]
 PM = "xfce4-power-manager"
 
@@ -441,6 +443,18 @@ def pm_combo(title, subtitle, options, prop, default, icon, extra=None):
         if extra:
             extra(options[i][0])
     return c.combo_row(title, subtitle, [l for _, l in options], idx, set_, icon)
+
+
+def power_button_combo():
+    """What the computer's power button does (saved for /usr/libexec/pine-power-key)."""
+    cur = c.load_config().get("power_button", "ask")
+    idx = next((i for i, (v, _) in enumerate(BUTTON) if v == cur), 0)
+
+    def set_(i):
+        c.save_config(power_button=BUTTON[i][0])
+        c.xset(PM, "/xfce4-power-manager/power-button-action", 0, "uint")   # Pine handles it
+    return c.combo_row("When I press the power button", None, [l for _, l in BUTTON], idx, set_,
+                       "system-shutdown-symbolic")
 
 
 def screen_extra(suffix):
@@ -472,7 +486,7 @@ def build_power():
             pm_combo("When I close the lid", None, LID, "lid-action-on-battery", 1, "computer-symbolic"),
         ]))
     groups.append(c.group("Buttons", None, [
-        pm_combo("When I press the power button", None, BUTTON, "power-button-action", 3, "system-shutdown-symbolic"),
+        power_button_combo(),
     ]))
     return c.page("Power", *groups)
 

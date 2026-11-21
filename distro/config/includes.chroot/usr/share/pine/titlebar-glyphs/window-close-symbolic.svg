@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Pine OS title bar glyph (same as the window frames) -->
+  <rect x="3.325" y="3.325" width="12.664" height="1.350" rx="0.675" transform="rotate(45.000 4.000 4.000)" fill="#bebebe"/>
+  <rect x="3.325" y="11.325" width="12.664" height="1.350" rx="0.675" transform="rotate(-45.000 4.000 12.000)" fill="#bebebe"/>
+</svg>

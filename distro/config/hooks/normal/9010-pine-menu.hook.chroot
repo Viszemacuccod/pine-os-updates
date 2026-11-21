@@ -123,6 +123,9 @@ EOF
     mono applications-office      categories/applications-office-symbolic.svg
     mono applications-system      devices/computer-symbolic.svg
     mono preferences-desktop      categories/preferences-system-symbolic.svg
+    # Title bar buttons of apps that draw their own title bar: the same thin glyphs as the
+    # Pine window frames (tools/make-titlebar-glyphs.py; GTK recolors them per mode)
+    cp /usr/share/pine/titlebar-glyphs/*.svg "$T/scalable/pine/" 2>/dev/null || true
     gtk-update-icon-cache -q -f "$T" 2>/dev/null || true
 }
 icon_theme Pine       Papirus-Dark "#c9d3ce"

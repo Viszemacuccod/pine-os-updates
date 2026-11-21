@@ -9,7 +9,10 @@
       <property name="&lt;Alt&gt;F3" type="string" value="xfce4-appfinder">
         <property name="startup-notify" type="bool" value="true" />
       </property>
-      <property name="&lt;Primary&gt;&lt;Alt&gt;Delete" type="string" value="xfce4-session-logout" />
+      <property name="&lt;Primary&gt;&lt;Alt&gt;Delete" type="string" value="pine-power" />
+      <!-- the computer's power button: Pine's power menu, or what Settings > Power says
+           (xfce4-power-manager is set to "do nothing" for it, see xfce4-power-manager.xml) -->
+      <property name="XF86PowerOff" type="string" value="/usr/libexec/pine-power-key" />
       <property name="&lt;Primary&gt;&lt;Alt&gt;l" type="string" value="xflock4" />
       <property name="XF86Display" type="string" value="xfce4-display-settings --minimal" />
       <property name="&lt;Super&gt;p" type="string" value="xfce4-display-settings --minimal" />

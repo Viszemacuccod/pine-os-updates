@@ -34,6 +34,7 @@ HELPERS = {
     "hero": ([1, 2], ["title", "subtitle"]), "dialog": ([0], []), "register": ([1, 4], ["search"]),
     "label": ([0], []), "Tile": ([1], []), "flat_button": ([0], []), "sub_page": ([0, 2], []),
     "set_tooltip_text": ([0], []), "_": ([0], []), "Label": ([], ["label"]), "Button": ([], ["label"]),
+    "set": ([1], []),       # Quick Settings tiles: tile.set(on, "Connected", ...)
 }
 # module-level lists and names whose strings are shown (sidebar, page titles, default apps)
 NAMES = {"NAV", "DEVICES_TITLE", "DEFAULTS", "LAYOUTS"}

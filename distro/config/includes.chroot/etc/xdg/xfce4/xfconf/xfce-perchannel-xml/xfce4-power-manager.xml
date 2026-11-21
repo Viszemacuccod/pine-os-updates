@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Pine OS: the battery is shown by Pine Quick Settings on the taskbar, so the power manager
-     keeps no icon of its own (it still handles the lid, sleep and the brightness keys). -->
+     keeps no icon of its own (it still handles the lid, sleep and the brightness keys).
+     The power button is Pine's (keyboard shortcut XF86PowerOff -> /usr/libexec/pine-power-key,
+     the Pine power menu by default): the power manager does nothing for it, but still keeps
+     systemd-logind from switching the computer off by itself. -->
 <channel name="xfce4-power-manager" version="1.0">
   <property name="xfce4-power-manager" type="empty">
     <property name="show-tray-icon" type="bool" value="false"/>
     <property name="handle-brightness-keys" type="bool" value="true"/>
+    <property name="power-button-action" type="uint" value="0"/>
   </property>
 </channel>

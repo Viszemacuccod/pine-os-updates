@@ -38,7 +38,7 @@ levelbar.pine-storage block.filled {{ background-color: {accent}; }}
 .navigation-sidebar > row {{ min-height: 40px; }}
 .navigation-sidebar > row:selected {{ background-color: color-mix(in srgb, {accent} 16%, transparent); }}
 .navigation-sidebar > row:selected image {{ color: {accent}; }}
-""" + theme.GTK4_SHAPE
+""" + theme.GTK4_SHAPE + theme.gtk4_titlebuttons(mode)
 
 
 def saved_look():

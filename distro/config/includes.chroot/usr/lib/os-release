@@ -1,7 +1,7 @@
-PRETTY_NAME="Pine OS 0.8.4"
+PRETTY_NAME="Pine OS 0.8.7"
 NAME="Pine OS"
-VERSION_ID="0.8.4"
-VERSION="0.8.4 (beta)"
+VERSION_ID="0.8.7"
+VERSION="0.8.7 (beta)"
 VERSION_CODENAME=trixie
 DEBIAN_CODENAME=trixie
 ID=pineos

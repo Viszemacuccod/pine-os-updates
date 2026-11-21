@@ -1,0 +1,4 @@
+#!/bin/sh
+# Pine OS power menu (/usr/lib/pine-tools/power.py): Lock, Sleep, Sign out, Restart, Shut down
+# in the middle of the dimmed screen. The Start menu's power button and Ctrl+Alt+Delete run it.
+exec python3 /usr/lib/pine-tools/power.py "$@"

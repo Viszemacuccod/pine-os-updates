@@ -29,6 +29,10 @@ from string import Template
 
 DEFAULT_ACCENT = "#3ccf7d"
 DEFAULT_MODE = "dark"
+# Raise when the generated themes change: users with their own accent color have their own
+# copy (~/.local/share/themes), which sign-in then writes again (pine-settings --apply)
+THEME_VERSION = 3       # 2: see-through selection box, title bar buttons like the frames
+                        # 3: picom: corner pop-ups, no desktop search box
 
 PALETTES = {
     "dark": {
@@ -41,8 +45,9 @@ PALETTES = {
         "slider": "rgba(255, 255, 255, 0.18)",
         "gtk_theme": "Pine-Dark", "base_theme": "Adwaita-dark", "base_css": "gtk-contained-dark.css",
         "icon_theme": "Pine", "scheme": "prefer-dark", "panel_dark": "true",
-        "titlebtn": "rgba(255, 255, 255, 0.10)", "titlebtn_hover": "rgba(255, 255, 255, 0.17)",
-        "titlebtn_press": "rgba(255, 255, 255, 0.24)",
+        # title bar buttons: the same colors as the window frames (tools/gen-xfwm4-theme.py)
+        "titlebtn": "#242b2e", "titlebtn_hover": "#343b3e", "titlebtn_press": "#42494c",
+        "titlebtn_backdrop": "#161d20", "glyph": "#f2f4f3", "glyph_backdrop": "#78847f",
     },
     "light": {
         "bg": "#f3f5f4", "base": "#ffffff", "raised": "#ffffff",
@@ -54,8 +59,8 @@ PALETTES = {
         "slider": "rgba(0, 0, 0, 0.25)",
         "gtk_theme": "Pine-Light", "base_theme": "Adwaita", "base_css": "gtk-contained.css",
         "icon_theme": "Pine-Light", "scheme": "prefer-light", "panel_dark": "false",
-        "titlebtn": "rgba(0, 0, 0, 0.08)", "titlebtn_hover": "rgba(0, 0, 0, 0.14)",
-        "titlebtn_press": "rgba(0, 0, 0, 0.20)",
+        "titlebtn": "#e0e4e2", "titlebtn_hover": "#d2d6d4", "titlebtn_press": "#c4c8c6",
+        "titlebtn_backdrop": "#eaedeb", "glyph": "#14201b", "glyph_backdrop": "#8c9692",
     },
 }
 
@@ -106,15 +111,29 @@ flowbox rubberband, .nemo-desktop.rubberband, .nemo-desktop .rubberband {
   border-radius: 0;
 }
 
-/* Title bar buttons of apps that draw their own title bar: like the Pine window frames
-   (grey squares, 5 px corners) */
-headerbar button.titlebutton, .titlebar button.titlebutton {
-  min-width: 24px; min-height: 24px; padding: 0; margin: 0 3px;
-  border: none; border-radius: 5px; box-shadow: none; background-image: none;
-  background-color: $titlebtn;
+/* Title bar buttons of apps that draw their own title bar: exactly like the Pine window
+   frames (24 px grey squares, 5 px corners, 10 px apart, the same thin glyphs from the Pine
+   icon theme, faded when the window is not the active one). The header bar stretches its
+   buttons to its own height, so the grey square is drawn on the glyph (16 px + 4 px
+   padding), not on the button. */
+headerbar button.titlebutton, .titlebar button.titlebutton,
+window.csd headerbar button.titlebutton, headerbar.titlebar button.titlebutton {
+  min-width: 0; min-height: 0; padding: 0; margin: 0 5px;
+  border: none; border-radius: 5px; box-shadow: none; background: none; text-shadow: none;
+  -gtk-icon-shadow: none; outline: none; color: $glyph;
 }
-headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: $titlebtn_hover; }
-headerbar button.titlebutton:active, .titlebar button.titlebutton:active { background-color: $titlebtn_press; }
+headerbar button.titlebutton image, .titlebar button.titlebutton image {
+  padding: 4px; border-radius: 5px; background-color: $titlebtn; color: $glyph; -gtk-icon-shadow: none;
+}
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover,
+headerbar button.titlebutton:active, .titlebar button.titlebutton:active,
+headerbar button.titlebutton:checked, .titlebar button.titlebutton:checked { background: none; box-shadow: none; }
+headerbar button.titlebutton:hover image, .titlebar button.titlebutton:hover image { background-color: $titlebtn_hover; }
+headerbar button.titlebutton:active image, .titlebar button.titlebutton:active image,
+headerbar button.titlebutton:checked image, .titlebar button.titlebutton:checked image { background-color: $titlebtn_press; }
+headerbar button.titlebutton:backdrop image, .titlebar button.titlebutton:backdrop image {
+  background-color: $titlebtn_backdrop; color: $glyph_backdrop;
+}
 headerbar .title { font-weight: bold; }
 
 /* Taskbar: calm. Hovering only tints the button a little (no frame, glow or animation),
@@ -262,8 +281,14 @@ rules = (
   { match = "window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'tooltip' || window_type = 'combo'";
     corner-radius = 5;$menu_anim },
   { match = "window_type = 'notification'"; corner-radius = 5;$notify_anim },
-  # Start menu, Quick Settings and the notification center: they rise from the taskbar
-  { match = "class_g = 'Wrapper-2.0' || class_g = 'Pine-quick'"; corner-radius = 5;$start_anim },
+  # Start menu, Quick Settings and the notification center: they rise from the taskbar.
+  # Quick Settings and the notification center sit in the corner, on the taskbar and the
+  # screen edge: they draw their one rounded corner themselves (no picom corners or shadow)
+  { match = "class_g = 'Wrapper-2.0'"; corner-radius = 5;$start_anim },
+  { match = "class_g = 'Pine-quick'"; corner-radius = 0; shadow = false;$start_anim },
+  # Typing on the desktop still selects the matching icon (like Windows), but Nemo's search
+  # box would pop up over the clock in the bottom right corner: it is kept invisible
+  { match = "class_g = 'Nemo-desktop' && window_type = 'combo'"; opacity = 0; shadow = false; animations = (); },
 );
 $animations
 """)
@@ -404,6 +429,27 @@ windowcontrols > button > image { border-radius: 5px; }
 """
 
 
+def gtk4_titlebuttons(mode=DEFAULT_MODE):
+    """Title bar buttons of GTK 4 / libadwaita apps: exactly like the Pine window frames
+    (libadwaita draws a round shade on the glyph; here the button itself is the grey
+    5 px square and the glyph comes from the Pine icon theme)."""
+    p = PALETTES.get(mode, PALETTES["dark"])
+    return f"""\
+windowcontrols > button, headerbar.default-decoration windowcontrols > button,
+windowcontrols > button:hover, windowcontrols > button:active {{
+  min-width: 0; min-height: 0; padding: 0; margin: 0 5px; border-radius: 5px; box-shadow: none;
+  background: none; color: {p['glyph']};
+}}
+windowcontrols > button > image, headerbar.default-decoration windowcontrols > button > image {{
+  padding: 4px; border-radius: 5px; box-shadow: none; -gtk-icon-size: 16px;
+  background-color: {p['titlebtn']}; color: {p['glyph']};
+}}
+windowcontrols > button:hover > image {{ background-color: {p['titlebtn_hover']}; }}
+windowcontrols > button:active > image {{ background-color: {p['titlebtn_press']}; }}
+window:backdrop windowcontrols > button > image {{ background-color: {p['titlebtn_backdrop']}; color: {p['glyph_backdrop']}; }}
+"""
+
+
 def gtk4_css(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
     """~/.config/gtk-4.0/gtk.css: the colors of the current mode (Pine Settings rewrites the
     file when the mode or accent changes; apps show it after they restart).
@@ -413,7 +459,7 @@ def gtk4_css(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
             "   Generated by Pine Settings (theme.py) - changes made here are replaced there.\n"
             "   Delete this file to use the plain GNOME colors. */\n"
             f":root {{\n{adw_vars(accent, mode)}}}\n"
-            + GTK4_SHAPE)
+            + GTK4_SHAPE + gtk4_titlebuttons(mode))
 
 
 def write_gtk4(path, accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):

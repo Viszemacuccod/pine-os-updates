@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Pine OS title bar glyph (same as the window frames) -->
+  <path fill-rule="evenodd" d="M5.000,5.325 H9.000 Q10.675,5.325 10.675,7.000 V11.000 Q10.675,12.675 9.000,12.675 H5.000 Q3.325,12.675 3.325,11.000 V7.000 Q3.325,5.325 5.000,5.325 Z M5.000,6.675 H9.000 Q9.325,6.675 9.325,7.000 V11.000 Q9.325,11.325 9.000,11.325 H5.000 Q4.675,11.325 4.675,11.000 V7.000 Q4.675,6.675 5.000,6.675 Z" fill="#bebebe"/>
+  <rect x="5.325" y="3.325" width="7.350" height="1.350" rx="0.675" transform="rotate(0.000 6.000 4.000)" fill="#bebebe"/>
+  <rect x="11.325" y="3.325" width="7.350" height="1.350" rx="0.675" transform="rotate(90.000 12.000 4.000)" fill="#bebebe"/>
+</svg>
