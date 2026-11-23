@@ -11,6 +11,6 @@ wait $pid
 rc=$?
 if [ "$rc" -ge 1 ] && [ "$rc" -lt 128 ] && [ $(( $(date +%s) - start )) -lt 60 ]; then
     echo "pine-greeter-session: Pine's greeter stopped with error $rc; starting slick-greeter instead" >&2
-    exec slick-greeter
+    exec /usr/sbin/slick-greeter
 fi
 exit "$rc"

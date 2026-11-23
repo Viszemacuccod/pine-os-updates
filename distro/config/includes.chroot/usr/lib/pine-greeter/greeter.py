@@ -131,9 +131,12 @@ def blurred(pix, w, h, factor):
     s = max(w / pw, h / ph)
     cw, ch = int(w / s), int(h / s)
     crop = pix.new_subpixbuf((pw - cw) // 2, (ph - ch) // 2, cw, ch)
-    small = crop.scale_simple(max(8, w // factor), max(5, h // factor), GdkPixbuf.InterpType.HYPER)
-    mid = small.scale_simple(max(16, w // 4), max(10, h // 4), GdkPixbuf.InterpType.BILINEAR)
-    return mid.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
+    tw, th = max(8, w // factor), max(5, h // factor)
+    img = crop.scale_simple(tw, th, GdkPixbuf.InterpType.HYPER)
+    # enlarge in steps of 2x: one big bilinear jump shows blocks and diamonds, steps stay smooth
+    while img.get_width() < w:
+        img = img.scale_simple(min(w, img.get_width() * 2), min(h, img.get_height() * 2), GdkPixbuf.InterpType.BILINEAR)
+    return img.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
 
 
 # ---------------------------------------------------------------- what the greeter talks to
@@ -157,11 +160,12 @@ class Backend:
 
     def people(self):
         out = []
-        if not self.g.get_hide_users_hint():
-            for u in LightDM.UserList.get_instance().get_users():
-                img = u.get_image()
-                out.append(Person(u.get_name(), u.get_display_name(), img if img and os.path.exists(img) else None,
-                                  u.get_session(), u.get_logged_in()))
+        # Debian's 01_debian.conf sets greeter-hide-users=true; this greeter is a picture picker, so
+        # the hint is ignored (with it honoured the list was empty and Enter did nothing)
+        for u in LightDM.UserList.get_instance().get_users():
+            img = u.get_image()
+            out.append(Person(u.get_name(), u.get_display_name(), img if img and os.path.exists(img) else None,
+                              u.get_session(), u.get_logged_in()))
         if self.g.get_has_guest_account_hint():
             out.append(Person("*guest", _("Guest"), guest=True))
         return out
@@ -316,6 +320,9 @@ class Greeter(Gtk.Window):
         self.be = cls(self.on_prompt, self.on_message, self.on_done)
         self.hint = self.be.hints()
         self.people = self.be.people()
+        if not self.people:       # nobody to sign in: let slick-greeter (with manual login) take over
+            print("pine-greeter: no users found", file=sys.stderr)
+            sys.exit(1)
         self.person = None
         self.prompt_secret = False
         self.pending = None           # the password typed before LightDM asked for it
@@ -329,8 +336,8 @@ class Greeter(Gtk.Window):
         except GLib.Error:
             src = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 16, 10)
             src.fill(0x06090cff)
-        self.bg_lock = blurred(src, self.sw, self.sh, 14)
-        self.bg_sign = blurred(src, self.sw, self.sh, 40)
+        self.bg_lock = blurred(src, self.sw, self.sh, 6)
+        self.bg_sign = blurred(src, self.sw, self.sh, 64)
         self.t = 0.0                  # 0 = lock screen, 1 = sign in
         self.anim = None
 
@@ -375,22 +382,23 @@ class Greeter(Gtk.Window):
     def lock_layer(self):
         """Top to bottom: spacer (its height moves the clock up when signing in), clock, date,
         free space, the hint, spacer down to the bottom of the main screen."""
-        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER, valign=Gtk.Align.FILL)
-        col.set_margin_start(self.mg.x)
+        # the clock sits bottom left: the middle of the wallpaper is the logo
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.FILL, valign=Gtk.Align.FILL)
+        col.set_margin_start(self.mg.x + 56)
         col.set_margin_end(self.sw - self.mg.x - self.mg.width)
         self.lock_space = Gtk.Box()
-        self.lock_space.set_size_request(-1, self.mg.y + int(self.mg.height * 0.11))
+        self.lock_space.set_size_request(-1, self.mg.y)
         col.pack_start(self.lock_space, False, False, 0)
-        self.time = styled(Gtk.Label(), "time")
-        self.date = styled(Gtk.Label(margin_top=6), "date")
+        col.pack_start(Gtk.Box(vexpand=True), True, True, 0)
+        self.time = styled(Gtk.Label(halign=Gtk.Align.START), "time")
+        self.date = styled(Gtk.Label(margin_top=6, margin_start=6, halign=Gtk.Align.START), "date")
         col.pack_start(self.time, False, False, 0)
         col.pack_start(self.date, False, False, 0)
-        col.pack_start(Gtk.Box(vexpand=True), True, True, 0)
-        self.hint_lb = styled(Gtk.Label(label=_("Click or press a key to sign in")), "hint")
-        col.pack_start(self.hint_lb, False, False, 0)
         bottom = Gtk.Box()
-        bottom.set_size_request(-1, self.sh - self.mg.y - self.mg.height + 74)
+        bottom.set_size_request(-1, self.sh - self.mg.y - self.mg.height + 84)
         col.pack_start(bottom, False, False, 0)
+        self.hint_lb = styled(Gtk.Label(label=_("Click or press a key to sign in")), "hint")
+        self.place(self.hint_lb, Gtk.Align.CENTER, Gtk.Align.END, bottom=26)
 
         host = Gtk.Box(spacing=8)
         host.pack_start(styled(icon("computer-symbolic", 15), "host"), False, False, 0)
@@ -400,6 +408,7 @@ class Greeter(Gtk.Window):
         o = Gtk.Overlay()
         o.add(col)
         o.add_overlay(host)
+        o.add_overlay(self.hint_lb)
         self.lock_o = o
         return o
 
@@ -660,7 +669,6 @@ class Greeter(Gtk.Window):
         self.t = t
         e = 1 - (1 - t) ** 3          # ease out
         self.lock_o.set_opacity(max(0.0, 1 - e * 1.4))
-        self.lock_space.set_size_request(-1, self.mg.y + int(self.mg.height * (0.11 - 0.09 * e)))
         self.who.set_opacity(min(1.0, max(0.0, (e - 0.15) / 0.85)))
         self.users.set_opacity(self.who.get_opacity())
         self.area.queue_draw()
@@ -811,7 +819,8 @@ class Greeter(Gtk.Window):
         self.err_lb.show()
         self.shake()
         self.be.authenticate(self.person)      # ask again
-        self.entry.grab_focus()
+        # the field was insensitive: focus it once it is awake again, or the next key is lost
+        GLib.idle_add(lambda: (self.entry.grab_focus(), False)[1])
 
     def start_session(self):
         if not self.be.start(self.person):

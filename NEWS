@@ -2,6 +2,11 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.8.1
+- Fixed: on the sign-in screen the password box did nothing (Enter and the arrow button were ignored) because the list of people was empty
+- The sign-in screen's background blur is smooth now, and the lock screen clock sits bottom left, no longer over the logo
+- If Pine's sign-in screen ever fails to start, the backup sign-in screen takes over as intended (it could not be found before)
+
 ## 0.8.8
 - Drivers in Settings > Devices > Drivers: Pine OS finds what this computer needs (graphics, Wi-Fi, sound, printers and scanners, fingerprint readers, game controllers, virtual machines, missing firmware) and installs it with one click. With Secure Boot on, it guides you through approving drivers like NVIDIA's
 - Firewall in Settings > Network & internet > Firewall: on by default on new installs; open or block any port (TCP, UDP or both), for incoming or outgoing connections, from any address

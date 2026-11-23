@@ -1,6 +1,11 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.8.1
+- Javítva: a bejelentkező képernyőn a jelszómező nem csinált semmit (az Enter és a nyíl gomb hatástalan volt), mert üres volt a felhasználók listája
+- A bejelentkező képernyő háttérelmosása sima lett, a zárolt képernyő órája pedig balra lent van, nem a logó fölött
+- Ha a Pine bejelentkező képernyője valaha nem indulna el, átveszi a tartalék bejelentkező képernyő, ahogy kell (korábban nem találta meg)
+
 ## 0.8.8
 - Illesztőprogramok a Beállítások > Eszközök > Illesztőprogramok oldalon: a Pine OS megkeresi, mire van szüksége a gépnek (grafika, Wi-Fi, hang, nyomtatók és szkennerek, ujjlenyomat-olvasók, játékvezérlők, virtuális gépek, hiányzó firmware), és egy kattintással telepíti. Bekapcsolt Biztonságos rendszerindításnál végigvezet az olyan illesztőprogramok jóváhagyásán, mint az NVIDIA-é
 - Tűzfal a Beállítások > Hálózat és internet > Tűzfal oldalon: új telepítésen alapból bekapcsolva; bármely port megnyitható vagy tiltható (TCP, UDP vagy mindkettő), bejövő vagy kimenő kapcsolatokra, bármely címről
