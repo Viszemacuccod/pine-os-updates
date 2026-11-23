@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pine live background
+Comment=Lets the waves of the Pine wallpaper drift (when turned on in Settings)
+Exec=/usr/bin/pine-livewall
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-Delay=3

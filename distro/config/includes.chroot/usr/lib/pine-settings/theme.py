@@ -370,9 +370,70 @@ SETTINGS_LOOK = {
 }
 
 
-def colors(mode, accent):
+# ---------------------------------------------------------------- the person's own colors
+# Dark and light stay; on top of them the person can pick their own window color and text
+# color for each mode (settings.json "custom": {"dark": {"window": "#..", "text": "#.."}}).
+# Everything else (cards, menus, sidebars, lines, hover, title buttons) is worked out from those
+# two, so any pair stays readable-looking and matching. (Window frames stay dark / light.)
+CUSTOM_KEYS = ("window", "text")
+# how much lighter than the window color (negative: darker) each surface is, per mode
+LIFT = {"dark": {"base": .03, "raised": .05, "popover": .08, "sidebar": .02, "dialog": .045, "card": .045,
+                 "card_hover": .08},
+        "light": {"base": .7, "raised": .7, "popover": 1.0, "sidebar": -.03, "dialog": .85, "card": .7,
+                  "card_hover": .85}}
+# opacities of the text color used for lines, hover and so on, per mode
+ALPHA = {"dark": {"line": .08, "hover": .07, "hover_soft": .05, "press": .04, "panel_line": .07,
+                  "panel_hover": .09, "divider": .12, "slider": .18, "btn": .10, "btn_hover": .15, "btn_press": .22},
+         "light": {"line": .10, "hover": .06, "hover_soft": .04, "press": .08, "panel_line": .08,
+                   "panel_hover": .07, "divider": .14, "slider": .25, "btn": .08, "btn_hover": .12, "btn_press": .18}}
+
+
+def saved_custom(mode):
+    """The own colors chosen for this mode: {"window": "#rrggbb", "text": "#rrggbb"} (maybe empty)."""
+    try:
+        with open(os.path.join(_config_dir(), "pine", "settings.json")) as f:
+            own = json.load(f).get("custom", {}).get(mode, {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return {k: v for k, v in own.items() if k in CUSTOM_KEYS and re.fullmatch(r"#[0-9a-fA-F]{6}", str(v))}
+
+
+def lift(color, t):
+    """color t lighter (towards white); negative t: darker (towards black)."""
+    return mix(color, "#ffffff", t) if t >= 0 else mix(color, "#000000", -t)
+
+
+def custom_surfaces(mode, own):
+    """The palette entries worked out from the person's window and text colors."""
+    base = PALETTES.get(mode, PALETTES["dark"])
+    win = own.get("window") or base["bg"]
+    txt = own.get("text") or base["fg"]
+    lf, al = LIFT.get(mode, LIFT["dark"]), ALPHA.get(mode, ALPHA["dark"])
+    r, g, b = rgb(txt)
+    a = lambda k: f"rgba({r}, {g}, {b}, {al[k]})"   # noqa: E731
+    wr, wg, wb = rgb(win)
+    panel_a = 0.94 if mode == "dark" else 0.95
+    p = {"bg": win, "fg": txt, "fg2": mix(txt, win, .2), "muted": mix(txt, win, .45),
+         "base": lift(win, lf["base"]), "raised": lift(win, lf["raised"]),
+         "panel": f"rgba({wr}, {wg}, {wb}, {panel_a})",
+         "titlebtn": mix(win, txt, .12), "titlebtn_hover": mix(win, txt, .2), "titlebtn_press": mix(win, txt, .28),
+         "titlebtn_backdrop": mix(win, txt, .05), "glyph": txt, "glyph_backdrop": mix(txt, win, .5),
+         # Pine Settings look
+         "surface": win, "popover": lift(win, lf["popover"]), "sidebar": lift(win, lf["sidebar"]),
+         "dialog": lift(win, lf["dialog"])}
+    for k in al:
+        p[k] = a(k)
+    p["card"] = a("hover_soft") if mode == "dark" else lift(win, lf["card"])
+    p["card_hover"] = a("btn") if mode == "dark" else lift(win, lf["card_hover"])
+    return p
+
+
+def colors(mode, accent, custom=None):
     p = dict(PALETTES.get(mode, PALETTES["dark"]))
     p.update(SETTINGS_LOOK.get(mode, SETTINGS_LOOK["dark"]))
+    own = saved_custom(mode) if custom is None else custom
+    if own:
+        p.update(custom_surfaces(mode, own))
     r, g, b = rgb(accent)
     p.update(mode=mode, accent=accent, accent_dark=darker(accent), on_accent=on_accent(accent),
              accent_soft=f"rgba({r}, {g}, {b}, {0.16 if mode == 'dark' else 0.20})",
@@ -402,9 +463,20 @@ ADW = {
 GTK4_MARK = "Pine OS colors"
 
 
+def adw(mode=DEFAULT_MODE):
+    """The libadwaita colors of a mode, with the person's own window and text colors."""
+    v = dict(ADW.get(mode, ADW["dark"]))
+    own = saved_custom(mode)
+    if own:
+        s = custom_surfaces(mode, own)
+        v.update(window=s["bg"], fg=s["fg"], view=s["base"], sidebar=s["sidebar"], card=s["card"],
+                 popover=s["popover"], dialog=s["dialog"])
+    return v
+
+
 def adw_vars(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
     """The libadwaita color variables (the inside of a :root { } block)."""
-    v = ADW.get(mode, ADW["dark"])
+    v = adw(mode)
     return f"""\
   --accent-bg-color: {accent};
   --accent-fg-color: {on_accent(accent)};
@@ -458,7 +530,7 @@ def gtk4_titlebuttons(mode=DEFAULT_MODE):
     """Title bar buttons of GTK 4 / libadwaita apps: exactly like the Pine window frames
     (libadwaita draws a round shade on the glyph; here the button itself is the grey
     5 px square and the glyph comes from the Pine icon theme)."""
-    p = PALETTES.get(mode, PALETTES["dark"])
+    p = colors(mode, DEFAULT_ACCENT)
     return f"""\
 windowcontrols > button, headerbar.default-decoration windowcontrols > button,
 windowcontrols > button:hover, windowcontrols > button:active {{

@@ -374,10 +374,31 @@ def build_sound():
     if out is None and inp is None:
         return c.page("Sound", c.group(rows=[c.row("Sound is not running", "No sound service was found",
                                                    "dialog-warning-symbolic")]))
-    return c.page("Sound", out, inp)
+    return c.page("Sound", out, inp, system_sounds_group())
+
+
+def system_sounds_group():
+    """Pine's start-up sound and notification sound (pine-sounds, /usr/share/sounds/pine)."""
+    s = dict(c.load_config().get("sounds") or {})
+
+    def set_(key, on):
+        s[key] = on
+        c.save_config(sounds=s)
+        if on:
+            c.run_async(["pine-sounds", "--test"] + (["startup"] if key == "startup" else []))
+        if key == "notify":     # the listener follows the setting by itself; make sure it runs
+            c.run_async(["pine-sounds"])
+
+    return c.group("System sounds", None, [
+        c.switch_row("Start-up sound", "A soft chime when the desktop is ready", bool(s.get("startup", True)),
+                     lambda on: set_("startup", on), "audio-volume-medium-symbolic"),
+        c.switch_row("Notification sound", "A short sound for new notifications (not in Do not disturb or Game mode)",
+                     bool(s.get("notify", True)), lambda on: set_("notify", on), "preferences-system-notifications-symbolic"),
+    ])
 
 
 register("sound", "Sound", build_sound, "system", [
+    ("Start-up sound", "Chime, system sounds, notification sound, beep"),
     ("Volume", "Sound, speakers, loudness"), ("Output device", "Speakers, headphones, HDMI"),
     ("Microphone", "Input device, recording"), ("Mute", "Sound off")])
 

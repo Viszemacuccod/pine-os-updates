@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pine sign-in screen note
+Comment=Tells you if the backup sign-in screen had to be used
+Exec=/usr/libexec/pine-greeter-note
+OnlyShowIn=XFCE;
+NoDisplay=true

@@ -41,6 +41,8 @@ def apply_input(cfg=None):
         setp("libinput Natural Scrolling Enabled", int(s["natural_touchpad"] if touchpad else s["natural_mouse"]))
         if touchpad:
             setp("libinput Tapping Enabled", int(s["tap"]))
+            if s.get("click_method") == "areas":      # Windows: press the bottom right corner = right click
+                setp("libinput Click Method Enabled", 1, 0)
             setp("libinput Disable While Typing Enabled", int(s["dwt"]))
 
 
@@ -145,6 +147,19 @@ def new_keys_087():
                 q("-p", f"/commands/custom/{key}", "-n", "-t", "string", "-s", cmd)
 
 
+def new_keys_0882():
+    """0.8.8.2: Win+. (and Win+;) open the emoji picker. Users who changed any shortcut have their
+    own list ("custom"), which new defaults don't reach; a key they use for something else stays."""
+    import subprocess
+    q = lambda *a: subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", *a],   # noqa: E731
+                                  capture_output=True, text=True)
+    if q("-p", "/commands/custom/override").returncode != 0:
+        return
+    for key in ("<Super>period", "<Super>semicolon"):
+        if q("-p", f"/commands/custom/{key}").returncode != 0:
+            q("-p", f"/commands/custom/{key}", "-n", "-t", "string", "-s", "pine-emoji")
+
+
 def refresh_user_themes():
     """A user's own accent color lives in their own copy of the Pine themes
     (~/.local/share/themes), and switching animations writes an own compositor file
@@ -223,6 +238,7 @@ def main():
     migrate_once("middle-click-new-window", middle_click_new_window)
     migrate_once("new-keys-0.8.7", new_keys_087)
     migrate_once("power-button", power_button)
+    migrate_once("new-keys-0.8.8.2", new_keys_0882)
     try:
         import theme
         migrate_once(f"themes-v{theme.THEME_VERSION}", refresh_user_themes)

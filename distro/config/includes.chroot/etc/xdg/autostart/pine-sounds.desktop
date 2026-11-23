@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pine sounds
+Comment=Start-up sound and notification sound
+Exec=/usr/bin/pine-sounds --login
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-Delay=2

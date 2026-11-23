@@ -1,6 +1,14 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.8.3
+- A Win+. (vagy Win+;) hangulatjel-választót nyit: keress, kattints, és a hangulatjel oda kerül, ahol voltál
+- Beállítások > Eszközök > Egér és érintőpad > Windows-érzet: a görgetés, az érintés és a jobb kattintás úgy működik, mint egy Windows-laptopon
+- Beállítások > Testreszabás > Színek: választhatsz saját ablakszínt és szövegszínt a sötét és a világos módhoz; minden más (kártyák, menük, vonalak, a tálca) ehhez igazodik. A „Visszaállítás” a Pine színeit hozza vissza
+- Élő háttér: a Pine háttérkép hullámai lassan úsznak (Beállítások > Testreszabás). Akkumulátoron, Játékmódban és teljes képernyős alkalmazásnál megáll, és egy processzormag kb. 1%-át használja
+- Halk indulási csengő és rövid értesítési hang a Pine saját stílusában (a Beállítások > Rendszer > Hang kikapcsolja)
+- Ha a Pine bejelentkező képernyője elromlik vagy lefagy, azonnal a tartalék indul; két egymás utáni hiba után rögtön azt használja, és bejelentkezés után egy üzenet szól. Egy frissítés újra a Pine képernyőjét próbálja
+
 ## 0.8.8.2
 - Javítva: a Pine Update nem tudta telepíteni a frissítéseket („A Pine OS nem frissült”); mostantól úgy telepít, mint a „sudo apt upgrade”, és egyszer kéri a jelszavadat
 

@@ -8,12 +8,9 @@ from gi.repository import Adw, Gdk, Gtk  # noqa: E402
 import theme  # noqa: E402
 
 
-LOOK = theme.ADW
-
-
 def theme_css(accent, mode="dark"):
 
-    v = LOOK.get(mode, LOOK["dark"])
+    v = theme.adw(mode)
     mix = v["mix"]
     return f"""
 :root {{
@@ -58,6 +55,6 @@ def apply(provider=None, mode=None, accent=None):
     if provider is None:
         provider = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
     provider.load_from_string(theme_css(accent, mode))
     return provider

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Pine OS system sounds (/usr/lib/pine-tools/sounds.py): start-up sound and notification sound.
+# Started at sign-in; "pine-sounds --test" plays the notification sound, "--test startup" the other.
+if [ "$1" != "--test" ]; then
+    pgrep -f /usr/lib/pine-tools/sounds.py >/dev/null && exit 0
+fi
+exec python3 /usr/lib/pine-tools/sounds.py "$@"

@@ -147,6 +147,8 @@ for t in /usr/share/icons/Pine /usr/share/icons/Pine-Light; do
         gtk-update-icon-cache -q -f "$t" 2>/dev/null || true
     fi
 done
+# An update may have fixed Pine's sign-in screen: try it again (see pine-greeter-session)
+rm -f /var/lib/lightdm/pine-greeter.fails 2>/dev/null || true
 # Settings defaults, menus, fonts
 glib-compile-schemas /usr/share/glib-2.0/schemas || true
 update-desktop-database -q /usr/share/applications 2>/dev/null || true

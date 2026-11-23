@@ -1,16 +1,40 @@
 #!/bin/sh
 # Pine OS sign-in screen, started by LightDM (/usr/share/xgreeters/pine-greeter.desktop).
-# Safety net: if Pine's greeter can't start (an error, a missing library), slick-greeter
-# takes over, so nobody is locked out of their computer. LightDM ends the greeter with
-# SIGTERM after signing in; that is passed on and is not an error.
-start=$(date +%s)
-python3 /usr/lib/pine-greeter/greeter.py "$@" &
+# Safety net, so nobody is locked out of their computer:
+#  - if Pine's greeter stops with an error, crashes, or its window is not up within 30 s
+#    (a black screen), slick-greeter takes over right away;
+#  - after two failures in a row slick-greeter is used straight away, until a Pine update
+#    (postinst) or a working start of Pine's greeter resets the count;
+#  - /usr/libexec/pine-greeter-note tells the person after signing in.
+# LightDM ends the greeter with SIGTERM after signing in; that is passed on and is not an error.
+DIR=/var/lib/lightdm
+FAILS=$DIR/pine-greeter.fails
+READY=$DIR/pine-greeter.ready
+SAFE=$DIR/pine-greeter.safe          # when the backup screen was last used (for the note)
+
+fallback() {
+    echo "pine-greeter-session: $1; starting slick-greeter instead" >&2
+    # (the note after signing in reads $SAFE as the person: the folder may be entered, not listed)
+    date +%s > "$SAFE" 2>/dev/null && chmod 644 "$SAFE" 2>/dev/null; chmod 751 "$DIR" 2>/dev/null
+    exec /usr/sbin/slick-greeter
+}
+
+n=$(cat "$FAILS" 2>/dev/null)
+case "$n" in ''|*[!0-9]*) n=0 ;; esac
+[ "$n" -ge 2 ] && fallback "Pine's greeter failed $n times in a row"
+
+rm -f "$READY"
+PINE_GREETER_READY="$READY" python3 /usr/lib/pine-greeter/greeter.py "$@" &
 pid=$!
-trap 'kill -TERM $pid 2>/dev/null; wait $pid; exit 0' TERM INT HUP
+trap 'kill "$wd" 2>/dev/null; kill -TERM $pid 2>/dev/null; wait $pid; echo 0 > "$FAILS" 2>/dev/null; exit 0' TERM INT HUP
+# the window must be up in time; a greeter that hangs on a black screen is stopped
+( sleep 30; [ -e "$READY" ] || kill -KILL "$pid" 2>/dev/null ) &
+wd=$!
 wait $pid
 rc=$?
-if [ "$rc" -ge 1 ] && [ "$rc" -lt 128 ] && [ $(( $(date +%s) - start )) -lt 60 ]; then
-    echo "pine-greeter-session: Pine's greeter stopped with error $rc; starting slick-greeter instead" >&2
-    exec /usr/sbin/slick-greeter
+kill "$wd" 2>/dev/null
+if [ "$rc" -ne 0 ]; then
+    echo $((n + 1)) > "$FAILS" 2>/dev/null
+    fallback "Pine's greeter stopped with error $rc"
 fi
-exit "$rc"
+exit 0

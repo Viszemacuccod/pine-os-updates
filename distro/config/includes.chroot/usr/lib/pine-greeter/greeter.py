@@ -688,6 +688,12 @@ class Greeter(Gtk.Window):
         self.anim = GLib.timeout_add(16, step)
 
     def after_show(self):
+        ready = os.environ.get("PINE_GREETER_READY")      # tells pine-greeter-session the window is up
+        if ready:
+            try:
+                open(ready, "w").close()
+            except OSError:
+                pass
         self.set_t(0.0)
         self.who.set_sensitive(False)
         self.present()

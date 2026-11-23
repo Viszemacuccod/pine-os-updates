@@ -267,8 +267,10 @@ class App(Adw.Application):
         Adw.Application.do_startup(self)
         Gtk.Window.set_default_icon_name("org.xfce.settings.manager")
         self.apply_look()
+        # above the user's ~/.config/gtk-4.0/gtk.css (Pine writes it for other apps, which read it
+        # only at start): the colors chosen just now show in this window right away
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.css,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
         quit_action = Gio.SimpleAction.new("quit", None)
         quit_action.connect("activate", lambda *_: self.quit())
         self.add_action(quit_action)

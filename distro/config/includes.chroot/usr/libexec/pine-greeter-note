@@ -1,0 +1,13 @@
+#!/bin/sh
+# After signing in: if Pine's own sign-in screen had a problem and the backup one was used
+# (see /usr/libexec/pine-greeter-session), say so once for each time it happened.
+SAFE=/var/lib/lightdm/pine-greeter.safe
+SEEN="${XDG_CONFIG_HOME:-$HOME/.config}/pine/greeter-note-seen"
+[ -r "$SAFE" ] || exit 0
+when=$(cat "$SAFE" 2>/dev/null)
+[ -n "$when" ] || exit 0
+[ "$(cat "$SEEN" 2>/dev/null)" = "$when" ] && exit 0
+mkdir -p "$(dirname "$SEEN")" && echo "$when" > "$SEEN"
+sleep 8
+notify-send -a "Pine OS" -i dialog-warning "Pine's sign-in screen had a problem" \
+    "A simpler sign-in screen was used this time. Open Settings > Pine Update: an update may fix it."

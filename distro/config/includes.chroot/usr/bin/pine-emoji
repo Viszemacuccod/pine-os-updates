@@ -1,0 +1,4 @@
+#!/bin/sh
+# Pine OS emoji picker (/usr/lib/pine-tools/emoji.py), Win+. like on Windows. A second press closes it.
+if pkill -f /usr/lib/pine-tools/emoji.py 2>/dev/null; then exit 0; fi
+exec python3 /usr/lib/pine-tools/emoji.py "$@"

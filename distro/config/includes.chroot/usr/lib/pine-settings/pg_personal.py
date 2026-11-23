@@ -140,6 +140,52 @@ def accent_row():
     return r
 
 
+def hex_of(rgba):
+    return "#{:02x}{:02x}{:02x}".format(round(rgba.red * 255), round(rgba.green * 255), round(rgba.blue * 255))
+
+
+def set_custom(mode, key, value):
+    """Save the person's own window / text color for this mode (None: back to Pine's)."""
+    cfg = c.load_config()
+    custom = {m: dict(v) for m, v in (cfg.get("custom") or {}).items()}
+    if key is None:
+        custom.pop(mode, None)
+    elif value is None:
+        custom.get(mode, {}).pop(key, None)
+    else:
+        custom.setdefault(mode, {})[key] = value
+    c.save_config(custom=custom)
+    apply_look()
+
+
+def custom_rows():
+    """Window color and text color of the current mode (everything else follows from them)."""
+    import theme
+    mode = c.load_config().get("mode", "dark")
+    own = theme.saved_custom(mode)
+    base = theme.PALETTES.get(mode, theme.PALETTES["dark"])
+    rows = []
+    for key, title, sub, default in (
+            ("window", "Window color", "Background of windows, the taskbar and the start menu", base["bg"]),
+            ("text", "Text color", "Letters and icons; cards, lines and menus are matched to your colors", base["fg"])):
+        cur = own.get(key, default)
+        pick = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(title=c._(title), with_alpha=False), valign=Gtk.Align.CENTER)
+        rgba = Gdk.RGBA()
+        rgba.parse(cur)
+        pick.set_rgba(rgba)
+
+        def picked(btn, _p, key=key, cur=cur):
+            col = hex_of(btn.get_rgba())
+            if col != cur:
+                set_custom(mode, key, col)
+        pick.connect("notify::rgba", picked)
+        rows.append(c.row(title, sub, "preferences-color-symbolic", pick))
+    if own:
+        rows.append(c.row("Back to Pine's colors", f"Window and text colors of {mode} mode", "edit-undo-symbolic",
+                          c.button("Reset", lambda: set_custom(mode, None, None))))
+    return rows
+
+
 # ================================================================ background
 def wallpapers():
     found = []
@@ -178,6 +224,8 @@ def set_wallpaper(path):
         c.xset(DESK, p, path, "string")
         c.xset(DESK, p.replace("last-image", "image-style"), 5, "int")
     c.toast("Background changed")
+    if (c.load_config().get("live_wallpaper") or {}).get("on") and "pine-wallpaper" in path:
+        c.run_async(["pine-livewall"])           # the live background goes on with the Pine wallpaper
     c.WINDOW.refresh()
 
 
@@ -242,6 +290,39 @@ def background_group():
     return g
 
 
+def set_live(**changes):
+    live = dict(c.load_config().get("live_wallpaper") or {})
+    live.update(changes)
+    c.save_config(live_wallpaper=live)
+    if "on" in changes:
+        if changes["on"]:
+            c.run_async(["pine-livewall"])
+            c.toast("The waves drift")
+        else:
+            c.run_async(["pkill", "-f", "/usr/lib/pine-tools/livewall.py"])
+        if glob.glob("/sys/class/power_supply/BAT*"):     # the "Only when plugged in" row comes or goes
+            c.WINDOW.refresh()
+
+
+def live_group():
+    """Live background: only for the Pine wallpaper (the waves are part of that picture)."""
+    cur = current_wallpaper() or ""
+    if "pine-wallpaper" not in cur:
+        return None
+    live = c.load_config().get("live_wallpaper") or {}
+    on = bool(live.get("on", False))
+    rows = [c.switch_row("Live background",
+                         "The waves of the Pine wallpaper drift slowly (they stand still in Game mode and in full screen)",
+                         on, lambda v: set_live(on=v), "weather-windy-symbolic")]
+    if on:
+        has_battery = bool(glob.glob("/sys/class/power_supply/BAT*"))
+        if has_battery:
+            rows.append(c.switch_row("Only when plugged in", "Saves battery: on battery the waves stand still",
+                                     bool(live.get("plugged_in_only", True)),
+                                     lambda v: set_live(plugged_in_only=v), "battery-symbolic"))
+    return c.group(None, None, rows)
+
+
 # ================================================================ desktop and font
 NEMO_DESK = "org.nemo.desktop"
 
@@ -303,13 +384,15 @@ def effects_group():
 
 
 def build_personal():
-    return c.page("Personalization", c.group("Colors", None, [mode_row(), accent_row()]), effects_group(),
-                  background_group(), desktop_group())
+    return c.page("Personalization", c.group("Colors", None, [mode_row(), accent_row(), *custom_rows()]), effects_group(),
+                  background_group(), live_group(), desktop_group())
 
 
 PAGES["personal"] = {"title": "Personalization", "build": build_personal, "parent": None}
 SEARCH += [(t, s, "personal") for t, s in (
     ("Mode", "Dark mode, light mode, night, theme"),
     ("Animation effects", "Animations, transitions, motion, effects, smooth"),
-    ("Accent color", "Color, theme, highlight"), ("Background", "Wallpaper, desktop picture"),
+    ("Live background", "Moving wallpaper, animated waves, battery"),
+    ("Accent color", "Color, theme, highlight"),
+    ("Window color", "Custom colors, background color, own theme, text color"), ("Background", "Wallpaper, desktop picture"),
     ("Desktop icons", "Home, trash on desktop, icons, grid, move icons"), ("Font", "Typeface, letters"))]

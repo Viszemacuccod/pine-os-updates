@@ -194,7 +194,22 @@ def build_mouse():
         c.save_config(input=s)
         apply.apply_input({"input": s})
 
-    groups = [c.group("Mouse", None, [
+    def windows_feel(on):
+        # Windows' way: scroll like a mouse wheel (not "natural"), tap to click, the bottom right
+        # corner of the touchpad is the right button. Off: back to Pine's own defaults.
+        s.update(natural_mouse=False, natural_touchpad=not on, tap=True if on else s["tap"])
+        if on:
+            s["click_method"] = "areas"
+        else:
+            s.pop("click_method", None)
+        c.save_config(input=s)
+        apply.apply_input({"input": s})
+        c.WINDOW.refresh()
+
+    feel = (not s["natural_mouse"] and not s["natural_touchpad"] and s["tap"] and s.get("click_method") == "areas")
+    groups = [c.group(None, None, [
+        c.switch_row("Windows feel", "Scroll direction, tapping and right-click work like on a Windows laptop",
+                     feel, windows_feel, "input-touchpad-symbolic")]), c.group("Mouse", None, [
         c.slider_row("Pointer speed", None, -1, 1, 0.05, float(s["accel"]), lambda v: set_("accel", round(v, 2)),
                      "input-mouse-symbolic", delay=120),
         c.combo_row("Primary mouse button", None, ["Left", "Right"], int(bool(s["left_handed"])),
@@ -219,7 +234,8 @@ def build_mouse():
 
 register("mouse", "Mouse & touchpad", build_mouse, "devices", [
     ("Pointer speed", "Mouse speed, sensitivity"), ("Primary mouse button", "Left-handed mouse"),
-    ("Natural scrolling", "Scroll direction, reverse"), ("Tap to click", "Touchpad, laptop")])
+    ("Natural scrolling", "Scroll direction, reverse"), ("Tap to click", "Touchpad, laptop"),
+    ("Windows feel", "Windows laptop touchpad, scrolling, right-click")])
 
 
 # ================================================================ Keyboard

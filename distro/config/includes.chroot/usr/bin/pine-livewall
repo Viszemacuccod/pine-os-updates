@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pine OS live background (/usr/lib/pine-tools/livewall.py): the waves of the wallpaper drift.
+# Started at sign-in when Settings > Personalization > Live background is on; one copy only.
+pgrep -f /usr/lib/pine-tools/livewall.py >/dev/null && exit 0
+exec python3 /usr/lib/pine-tools/livewall.py "$@"
