@@ -7,6 +7,9 @@
 - Beállítások > Testreszabás > Színek: választhatsz saját ablakszínt és szövegszínt a sötét és a világos módhoz; minden más (kártyák, menük, vonalak, a tálca) ehhez igazodik. A „Visszaállítás” a Pine színeit hozza vissza
 - Élő háttér: a Pine háttérkép hullámai lassan úsznak (Beállítások > Testreszabás). Akkumulátoron, Játékmódban és teljes képernyős alkalmazásnál megáll, és egy processzormag kb. 1%-át használja
 - Halk indulási csengő és rövid értesítési hang a Pine saját stílusában (a Beállítások > Rendszer > Hang kikapcsolja)
+- Gyorsabb, nyugodtabb mozgás mindenhol: az ablakok, menük, a Gyorsbeállítások, az értesítési központ, a kikapcsolás menü és a bejelentkező képernyő mostantól 70-160 ms alatt mozog 150-420 ms helyett
+- Az értesítési központ Ne zavarjanak kapcsolója úgy néz ki, mint a Beállítások kapcsolói (sáv, világos gomb, bekapcsolva színes), a Beállítások soraihoz hasonló kártyában
+- A telepítő nem mutat forgó kört és „Loading...” feliratot, amíg az utolsó oldala készül
 - Ha a Pine bejelentkező képernyője elromlik vagy lefagy, azonnal a tartalék indul; két egymás utáni hiba után rögtön azt használja, és bejelentkezés után egy üzenet szól. Egy frissítés újra a Pine képernyőjét próbálja
 
 ## 0.8.8.2

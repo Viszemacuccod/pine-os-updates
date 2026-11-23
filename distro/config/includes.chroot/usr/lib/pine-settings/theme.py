@@ -296,21 +296,22 @@ rules = (
 $animations
 """)
 
+# Motion: 70-90 ms for menus and hovers, 100-160 ms for windows, panels and pages; ease-out.
 ANIM_ON = {
     "animations": """animations = (
-  { triggers = ["open", "show"]; preset = "appear"; duration = 0.2; scale = 0.94; },
-  { triggers = ["close", "hide"]; preset = "disappear"; duration = 0.15; scale = 0.95; },
-  { triggers = ["geometry"]; preset = "geometry-change"; duration = 0.22; },
+  { triggers = ["open", "show"]; preset = "appear"; duration = 0.14; scale = 0.97; },
+  { triggers = ["close", "hide"]; preset = "disappear"; duration = 0.09; scale = 0.97; },
+  { triggers = ["geometry"]; preset = "geometry-change"; duration = 0.14; },
 );""",
     "menu_anim": """
-    animations = ( { triggers = ["open", "show"]; preset = "appear"; duration = 0.12; scale = 0.97; },
-                   { triggers = ["close", "hide"]; preset = "disappear"; duration = 0.1; scale = 0.97; } );""",
+    animations = ( { triggers = ["open", "show"]; preset = "appear"; duration = 0.09; scale = 0.98; },
+                   { triggers = ["close", "hide"]; preset = "disappear"; duration = 0.07; scale = 0.98; } );""",
     "notify_anim": """
-    animations = ( { triggers = ["open", "show"]; preset = "slide-in"; direction = "right"; duration = 0.25; },
-                   { triggers = ["close", "hide"]; preset = "slide-out"; direction = "right"; duration = 0.2; } );""",
+    animations = ( { triggers = ["open", "show"]; preset = "slide-in"; direction = "right"; duration = 0.16; },
+                   { triggers = ["close", "hide"]; preset = "slide-out"; direction = "right"; duration = 0.12; } );""",
     "start_anim": """
-    animations = ( { triggers = ["open", "show"]; preset = "slide-in"; direction = "down"; duration = 0.2; },
-                   { triggers = ["close", "hide"]; preset = "slide-out"; direction = "down"; duration = 0.15; } );""",
+    animations = ( { triggers = ["open", "show"]; preset = "slide-in"; direction = "down"; duration = 0.14; },
+                   { triggers = ["close", "hide"]; preset = "slide-out"; direction = "down"; duration = 0.1; } );""",
 }
 ANIM_OFF = {"animations": "animations = ();", "menu_anim": "", "notify_anim": "", "start_anim": ""}
 

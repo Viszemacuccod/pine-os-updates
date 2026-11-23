@@ -8,6 +8,9 @@
 - Settings > Personalization > Colors: choose your own window color and text color for dark and for light mode; everything else (cards, menus, lines, the taskbar) follows. "Reset" goes back to Pine's colors
 - Live background: the waves of the Pine wallpaper drift slowly (Settings > Personalization). It stands still on battery, in Game mode and when an app is full screen, and uses about 1% of one processor core
 - A soft start-up chime and a short notification sound in Pine's own style (Settings > System > Sound turns them off)
+- Quicker, calmer motion everywhere: windows, menus, Quick Settings, the notification center, the power menu and the sign-in screen now take 70-160 ms instead of 150-420 ms
+- The notification center's Do not disturb switch looks like the switches in Settings (track, light knob, accent when on), in a card like the rows in Settings
+- The installer shows no spinner and no "Loading..." while its last page is getting ready
 - If Pine's sign-in screen fails or hangs, the backup screen starts at once; after two failures in a row it is used straight away, and a note tells you after signing in. An update tries Pine's screen again
 
 ## 0.8.8.2

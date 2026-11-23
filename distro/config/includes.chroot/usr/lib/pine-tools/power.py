@@ -60,7 +60,7 @@ def css():
 #pine-power .avatar label {{ color: {p['on_accent']}; }}
 #pine-power button.tile {{ min-width: 124px; min-height: 124px; padding: 0; border-radius: 5px;
   border: 1px solid transparent; background-image: none; background-color: {tile}; box-shadow: none;
-  outline: none; transition: background-color 120ms ease-out; }}
+  outline: none; transition: background-color 90ms ease-out; }}
 #pine-power button.tile:hover, #pine-power button.tile:focus {{ background-color: {tile_h};
   border-color: {p['accent_line']}; }}
 #pine-power button.tile:focus {{ box-shadow: 0 0 0 2px {p['accent']}; }}
@@ -203,7 +203,7 @@ class PowerMenu(Gtk.Window):
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
         self.connect("focus-out-event", lambda *a: False)
 
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=180)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
         self.add(self.stack)
         self.stack.add_named(self.menu(), "menu")
         self.stack.add_named(self.busy_page(), "busy")

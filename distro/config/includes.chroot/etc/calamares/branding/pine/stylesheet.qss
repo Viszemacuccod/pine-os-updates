@@ -106,3 +106,8 @@ QSplitter::handle { background-color: #22312F; }
     background: transparent; color: transparent;
     qproperty-iconSize: 0px 0px;
 }
+
+/* No spinner and no "Loading..." while a page's QML is still loading (Calamares' wait screen): the page stays
+   the quiet window color until the real page appears. Shrunk to nothing, like the About button. */
+WaitingWidget QLabel { color: #0B1215; }
+WaitingSpinnerWidget { color: #0B1215; max-width: 0px; max-height: 0px; }

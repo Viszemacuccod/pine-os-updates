@@ -43,7 +43,7 @@ _ = gettext.translation("pine", fallback=True).gettext
 WALLPAPER = "/usr/share/backgrounds/pine/pine-wallpaper.png"
 ACCENT, ON_ACCENT = "#3ccf7d", "#04130b"
 IDLE_SECONDS = 30
-ANIM_MS = 420
+ANIM_MS = 260
 
 
 # ---------------------------------------------------------------- look

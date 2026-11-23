@@ -86,7 +86,7 @@ class Window(Adw.ApplicationWindow):
         self.split.set_sidebar(self._build_sidebar())
         # Pages inside a section slide (NavigationView); switching sections cross-fades
         # (the stack). Both follow the "Animation effects" setting through GTK.
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=180)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
         self.nav = Adw.NavigationView()
         self.stack.add_child(self.nav)
         self.content = Adw.NavigationPage(title="Settings", child=self.stack)

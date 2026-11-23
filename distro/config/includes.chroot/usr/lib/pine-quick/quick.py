@@ -267,14 +267,25 @@ def css():
 #pine-quick .panel {{ background-color: {p['surface']}; border-top: 1px solid {p['line']};
   border-left: 1px solid {p['line']}; border-radius: 5px 0 0 0; }}
 #pine-quick .panel > .foot:last-child {{ border-radius: 0; }}
-#pine-quick scale trough, #pine-quick scale highlight, #pine-quick scale slider,
-#pine-quick switch, #pine-quick switch slider {{ border-radius: 5px; }}
+#pine-quick scale trough, #pine-quick scale highlight, #pine-quick scale slider {{ border-radius: 5px; }}
+/* switch: the same as in Pine Settings (a 5 px track, a light square knob; accent track when on) */
+#pine-quick switch {{ min-width: 46px; min-height: 26px; border-radius: 5px; border: none; box-shadow: none;
+  background-image: none; background-color: {p['slider']}; color: transparent; font-size: 0; text-shadow: none;
+  transition: background-color 90ms ease-out; }}
+#pine-quick switch slider {{ min-width: 20px; min-height: 20px; margin: 3px; border-radius: 4px; border: none;
+  transition: all 110ms ease-out;
+  box-shadow: none; background-image: none; background-color: {'#e6eae8' if p['mode'] == 'dark' else '#ffffff'}; }}
+#pine-quick switch:checked {{ background-color: {accent}; }}
+#pine-quick switch:checked slider {{ background-color: #ffffff; }}
+#pine-quick switch label, #pine-quick switch image {{ color: transparent; font-size: 0; opacity: 0; }}
+#pine-quick .dnd-card {{ background-color: {p['card']}; border-radius: 5px; }}
+#pine-quick image.dnd-icon {{ color: {p['row_icon']}; }}
 #pine-quick label {{ color: {p['fg']}; }}
 #pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
 #pine-quick .tile-title {{ color: {p['fg']}; font-size: 0.92em; }}
 #pine-quick .tilebtn {{ background-color: {p['card']}; border: none; border-radius: 5px; }}
 #pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 46px; padding: 0;
-  color: {p['row_icon']}; border-radius: 5px; transition: background-color 120ms ease-out; }}
+  color: {p['row_icon']}; border-radius: 5px; transition: background-color 90ms ease-out; }}
 #pine-quick .tilebtn button image {{ color: {p['row_icon']}; }}
 #pine-quick .tilebtn button.left {{ border-radius: 5px 0 0 5px; }}
 #pine-quick .tilebtn button.more {{ border-radius: 0 5px 5px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
@@ -362,8 +373,8 @@ def flat_button(child, on_click, *classes):
     return b
 
 
-OPEN_MS, CLOSE_MS = 190, 130      # open: fade in and rise; close: fade out and sink a little
-RISE, SINK = 18, 10               # px
+OPEN_MS, CLOSE_MS = 140, 90      # open: fade in and rise; close: fade out and sink a little
+RISE, SINK = 10, 6               # px
 
 
 class Popup(Gtk.Window):
@@ -558,7 +569,7 @@ class QuickSettings(Popup):
         outer = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "panel")
         self.add(outer)
         # each page as tall as it needs (no empty space under fewer tiles); the window follows
-        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, interpolate_size=True, transition_duration=220)
+        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, interpolate_size=True, transition_duration=140)
         outer.pack_start(self.stack, True, True, 0)
 
         # ---- main page: tiles and sliders
@@ -1016,7 +1027,7 @@ class NoteCard(Gtk.Revealer):
     """One notification. Leaves by fading and sliding right, then the gap closes smoothly."""
 
     def __init__(self, nc, n):
-        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=220)
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=140)
         self.nc, self.n, self.nid, self.leaving = nc, n, n["id"], False
         box = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2), "note")
         self.box = box
@@ -1056,7 +1067,7 @@ class NoteCard(Gtk.Revealer):
         def collapse():
             self.set_reveal_child(False)
             GLib.timeout_add(self.get_transition_duration() + 30, lambda: (self.nc.card_gone(self), then and then(), False)[2])
-        animate(self.box, 170, slide, collapse)
+        animate(self.box, 110, slide, collapse)
 
 
 class NoteGroup(Gtk.Revealer):
@@ -1064,7 +1075,7 @@ class NoteGroup(Gtk.Revealer):
     With more than one, only the newest shows until "Show all"."""
 
     def __init__(self, nc, app):
-        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=240)
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=150)
         self.nc, self.app_name, self.cards, self.expanded = nc, app, [], False
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, margin_top=4)
         head = Gtk.Box(spacing=6, margin_start=4, margin_end=2, margin_bottom=4)
@@ -1157,7 +1168,7 @@ class NotificationCenter(Popup):
         self.scroll.add(self.list)
         outer.pack_start(self.scroll, False, False, 0)
 
-        self.empty = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=220)
+        self.empty = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=140)
         e = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=22, margin_bottom=20)
         bell = icon("notifications-symbolic", 30)
         bell.set_opacity(0.55)
@@ -1166,10 +1177,11 @@ class NotificationCenter(Popup):
         self.empty.add(e)
         outer.pack_start(self.empty, False, False, 0)
 
-        dnd = Gtk.Box(spacing=10, margin_start=16, margin_end=14, margin_top=8, margin_bottom=8)
-        dndwrap = styled(Gtk.Box(), "sep")
+        # a card like the rows in Pine Settings: tinted icon, title, quiet subtitle, the switch
+        dnd = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=9, margin_bottom=9)
+        dndwrap = styled(Gtk.Box(margin_start=12, margin_end=12, margin_top=2, margin_bottom=10), "dnd-card")
         dndwrap.pack_start(dnd, True, True, 0)
-        dnd.pack_start(icon("notifications-disabled-symbolic", 17), False, False, 0)
+        dnd.pack_start(styled(icon("notifications-disabled-symbolic", 18), "dnd-icon"), False, False, 0)
         txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         txt.pack_start(label("Do not disturb"), False, False, 0)
         self.dnd_sub = label("", "muted")
@@ -1189,7 +1201,7 @@ class NotificationCenter(Popup):
         cal_btn.set_tooltip_text(_("Show or hide the calendar"))
         top.pack_end(cal_btn, False, False, 0)
         cal.pack_start(top, False, False, 0)
-        self.cal_rev = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=260,
+        self.cal_rev = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=160,
                                     reveal_child=True)
         self.calendar = Gtk.Calendar(margin_start=10, margin_end=10, margin_bottom=8)
         self.calendar.set_display_options(Gtk.CalendarDisplayOptions.SHOW_HEADING | Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES)
