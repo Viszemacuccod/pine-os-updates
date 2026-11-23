@@ -46,8 +46,8 @@ def css():
     p = theme.colors(mode, accent)
     dark = mode != "light"
     veil = "rgba(6, 9, 12, 0.86)" if dark else "rgba(238, 242, 240, 0.88)"
-    tile = "rgba(255,255,255,0.05)" if dark else "rgba(255,255,255,0.75)"
-    tile_h = "rgba(255,255,255,0.09)" if dark else "#ffffff"
+    # cards, badges and buttons like Pine Settings (theme.SETTINGS_LOOK)
+    tile, tile_h = p["card"], p["card_hover"]
     soft = p["accent_soft"]
     return f"""
 #pine-power {{ background-color: {veil}; color: {p['fg']}; font-family: Inter, sans-serif; }}
@@ -59,30 +59,30 @@ def css():
   font-size: 20pt; font-weight: 600; min-width: 64px; min-height: 64px; }}
 #pine-power .avatar label {{ color: {p['on_accent']}; }}
 #pine-power button.tile {{ min-width: 124px; min-height: 124px; padding: 0; border-radius: 5px;
-  border: 1px solid {p['line']}; background-image: none; background-color: {tile}; box-shadow: none;
-  outline: none; transition: none; }}
+  border: 1px solid transparent; background-image: none; background-color: {tile}; box-shadow: none;
+  outline: none; transition: background-color 120ms ease-out; }}
 #pine-power button.tile:hover, #pine-power button.tile:focus {{ background-color: {tile_h};
   border-color: {p['accent_line']}; }}
 #pine-power button.tile:focus {{ box-shadow: 0 0 0 2px {p['accent']}; }}
 #pine-power button.tile .ring {{ min-width: 54px; min-height: 54px; border-radius: 5px;
-  background-color: {soft}; color: {p['accent']}; }}
-#pine-power button.tile .ring image {{ color: {p['accent']}; }}
+  background-color: {soft}; color: {p['badge_fg']}; }}
+#pine-power button.tile .ring image {{ color: {p['badge_fg']}; }}
 #pine-power button.tile:hover .ring, #pine-power button.tile:focus .ring {{ background-color: {p['accent']}; }}
 #pine-power button.tile:hover .ring image, #pine-power button.tile:focus .ring image {{ color: {p['on_accent']}; }}
 #pine-power button.tile .name {{ font-weight: 500; }}
 #pine-power button.tile:disabled {{ opacity: 0.45; }}
 #pine-power button.tile .small {{ color: {p['muted']}; font-size: 0.82em; }}
 #pine-power .sep {{ background-color: {p['line']}; min-width: 1px; margin: 12px 4px; }}
-#pine-power button.ghost {{ border-radius: 5px; border: 1px solid {p['line']}; background-image: none;
-  background-color: transparent; box-shadow: none; padding: 6px 14px; outline: none; }}
-#pine-power button.ghost:hover, #pine-power button.ghost:focus {{ background-color: {tile_h}; border-color: {p['accent_line']}; }}
+#pine-power button.ghost {{ border-radius: 5px; border: none; background-image: none;
+  background-color: {p['btn']}; box-shadow: none; padding: 6px 14px; outline: none; }}
+#pine-power button.ghost:hover, #pine-power button.ghost:focus {{ background-color: {p['btn_hover']}; }}
 #pine-power button.ghost image {{ color: {p['muted']}; }}
 #pine-power .note {{ border-radius: 5px; padding: 10px 14px; background-color: rgba(255, 179, 92, 0.10);
   border: 1px solid rgba(255, 179, 92, 0.30); }}
 #pine-power .note image {{ color: {'#ffb35c' if dark else '#b86a00'}; }}
 #pine-power button.cancel {{ border-radius: 5px; border: none; background-image: none; box-shadow: none;
-  background-color: {p['hover']}; padding: 8px 24px; font-weight: 500; outline: none; }}
-#pine-power button.cancel:hover, #pine-power button.cancel:focus {{ background-color: {p['titlebtn_hover']}; }}
+  background-color: {p['btn']}; padding: 8px 24px; font-weight: 500; outline: none; }}
+#pine-power button.cancel:hover, #pine-power button.cancel:focus {{ background-color: {p['btn_hover']}; }}
 #pine-power spinner {{ color: {p['accent']}; }}
 """
 

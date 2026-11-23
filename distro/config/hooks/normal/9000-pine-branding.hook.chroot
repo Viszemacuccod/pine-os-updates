@@ -78,6 +78,15 @@ chmod 755 /usr/libexec/pine-update-notify
 chmod 755 /usr/bin/pine-switcher /usr/bin/pine-screenshot /usr/libexec/pine-disk-check
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
+# 0.8.8: Drivers, Firewall, Recovery (Pine Settings' helpers, run through pkexec:
+# /usr/share/polkit-1/actions/org.pineos.admin.policy)
+chmod 755 /usr/libexec/pine-drivers /usr/libexec/pine-drivers-scan /usr/libexec/pine-firewall \
+    /usr/libexec/pine-firewall-status /usr/libexec/pine-recovery /usr/libexec/pine-recovery-status \
+    /usr/libexec/pine-reset-finish
+# The firewall goes on at the first start of a new installation (incoming blocked, outgoing
+# allowed, Phone Link allowed); Reset this PC finishes at the start after it
+systemctl enable pine-firewall-setup.service pine-reset.service
+
 # Icon and font caches (for the Pine logo and Inter)
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
 fc-cache -f >/dev/null 2>&1 || true

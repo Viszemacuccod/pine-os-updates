@@ -1,0 +1,222 @@
+#!/usr/bin/python3
+"""Pine OS: restore points and Reset this PC, for Settings > System > Recovery.
+Run through pkexec (administrator password, remembered for a few minutes).
+
+  pine-recovery setup UUID        restore points on this disk (Timeshift, copies of the system;
+                                  personal files in /home are not part of them)
+  pine-recovery create [TEXT]     make a restore point now
+  pine-recovery delete NAME       delete one
+  pine-recovery restore NAME      go back to one (the computer restarts)
+  pine-recovery auto on|off       a restore point before updates (at most once a day)
+  pine-recovery reset keep|all    Reset this PC. keep: apps and settings go, personal files stay.
+                                  all: personal files go too. Accounts and passwords stay.
+                                  Now: the apps added after installing are removed and Pine's
+                                  settings come back; the accounts' settings and files are
+                                  cleaned at the next start (pine-reset-finish), then it restarts.
+Progress lines on stdout: "PROGRESS <0-100 or -1> <what>" (-1: can't tell how far).
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive",
+       "APT_LISTCHANGES_FRONTEND": "none"}
+APT = ["apt-get", "-y", "-q", "-o", "APT::Status-Fd=1", "-o", "Dpkg::Options::=--force-confdef",
+       "-o", "Dpkg::Options::=--force-confold"]
+CFG = "/etc/timeshift/timeshift.json"
+SNAP = re.compile(r"^\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d$")
+PENDING = "/var/lib/pine/reset-pending"
+# Never removed by Reset this PC, even when installed by hand: the system must still start and
+# reach the internet (kernels, firmware, drivers, processor updates)
+KEEP = re.compile(r"^(linux-|firmware-|nvidia|.*-dkms$|.*microcode$|pine-|grub|shim|efibootmgr|cryptsetup|lvm2|btrfs-progs)")
+
+
+def say(pct, text):
+    print(f"PROGRESS {int(pct)} {text}", flush=True)
+
+
+def fail(msg):
+    print(msg, file=sys.stderr, flush=True)
+    raise SystemExit(1)
+
+
+def run(cmd, timeout=None, ok=(0,)):
+    p = subprocess.run(cmd, capture_output=True, text=True, env=ENV, timeout=timeout)
+    if p.returncode not in ok:
+        fail((p.stderr or p.stdout).strip()[-800:] or f"{cmd[0]} failed")
+    return p.stdout
+
+
+def apt(args, lo, hi, what, must=True):
+    p = subprocess.Popen(APT + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV)
+    tail = []
+    for line in p.stdout:
+        m = re.match(r"^(dlstatus|pmstatus):[^:]*:([\d.]+):(.*)$", line.strip())
+        if m:
+            share = float(m.group(2)) / 100
+            share = share / 2 if m.group(1) == "dlstatus" else 0.5 + share / 2
+            say(lo + (hi - lo) * share, what)
+        else:
+            tail = (tail + [line.rstrip()])[-10:]
+    rc = p.wait()
+    if rc != 0 and must:
+        fail("\n".join(l for l in tail if l.startswith(("E:", "dpkg"))) or "\n".join(tail[-4:]))
+    return rc == 0
+
+
+def reboot_soon():
+    """Restart a few seconds from now: Pine Settings holds a "don't shut down" lock while this runs and lets
+    go when it ends. Asking at once would need the administrator password again (override a lock)."""
+    subprocess.Popen(["sh", "-c", "sleep 6; systemctl reboot || systemctl reboot --check-inhibitors=no"],
+                     env=ENV, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL)
+
+
+def live_session():
+    try:
+        with open("/proc/cmdline") as f:
+            return "boot=live" in f.read()
+    except OSError:
+        return False
+
+
+def timeshift(*args, timeout=None):
+    """Timeshift with its output passed on as progress (it prints percentages while copying)."""
+    p = subprocess.Popen(["timeshift", *args, "--scripted"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, env=ENV)
+    tail = []
+    for line in p.stdout:
+        line = line.strip()
+        m = re.search(r"(\d+(?:\.\d+)?)\s*%\s*complete", line)
+        say(float(m.group(1)) if m else -1, line[:120] if line else "")
+        tail = (tail + [line])[-8:]
+    if p.wait() != 0:
+        fail("\n".join(tail[-4:]) or "Timeshift failed")
+
+
+def setup(uuid):
+    if not re.fullmatch(r"[0-9A-Fa-f-]{4,64}", uuid):
+        fail("not a disk")
+    if not os.path.exists(f"/dev/disk/by-uuid/{uuid}"):
+        fail("That disk is not connected")
+    try:
+        with open(CFG) as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        cfg = {}
+    # rsync copies (they work on every Linux file system); no schedule: Pine makes one before
+    # updates, and the user makes them by hand. Personal files are not copied.
+    cfg.update({"backup_device_uuid": uuid, "parent_device_uuid": "", "do_first_run": "false",
+                "btrfs_mode": "false", "include_btrfs_home_for_backup": "false",
+                "include_btrfs_home_for_restore": "false", "stop_cron_emails": "true",
+                "schedule_monthly": "false", "schedule_weekly": "false", "schedule_daily": "false",
+                "schedule_hourly": "false", "schedule_boot": "false"})
+    cfg.setdefault("count_daily", "5")
+    cfg.setdefault("exclude", ["/home/*/**", "/root/**", "/var/lib/flatpak/**"])
+    cfg.setdefault("exclude-apps", [])
+    os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    with open(CFG + ".tmp", "w") as f:
+        json.dump(cfg, f, indent=2)
+    os.replace(CFG + ".tmp", CFG)
+
+
+def read_list(*paths):
+    for p in paths:
+        try:
+            with open(p) as f:
+                return {l.strip() for l in f if l.strip()}
+        except OSError:
+            continue
+    return None
+
+
+def reset(mode):
+    if live_session():
+        fail("Reset this PC works on an installed Pine OS, not on the USB stick")
+    say(1, "Getting ready")
+    base = read_list("/usr/share/pine/base-packages", "/var/lib/pine/base-packages")
+    drivers = read_list("/var/lib/pine/drivers.list") or set()
+    # 1. apps added after installing
+    if base is not None:
+        manual = set(run(["apt-mark", "showmanual"]).split())
+        remove = sorted(p for p in manual - base - drivers if not KEEP.match(p))
+        # a package Pine itself needs (added by a later Pine update and also installed by hand)
+        # stays: try first, and drop whatever would take pine-desktop with it
+        while remove:
+            sim = subprocess.run(["apt-get", "-s", "purge"] + remove, capture_output=True, text=True, env=ENV).stdout
+            if not re.search(r"^(Purg|Remv) pine-desktop\b", sim, re.M):
+                break
+            deps = run(["dpkg-query", "-W", "-f=${Depends},${Pre-Depends}", "pine-desktop"])
+            needed = {re.split(r"[\s(:]", d.strip())[0] for d in re.split(r"[,|]", deps) if d.strip()}
+            keep = [p for p in remove if p in needed]
+            if not keep:
+                remove = []
+                break
+            remove = [p for p in remove if p not in keep]
+        if remove:
+            say(5, "Removing the apps you added")
+            apt(["purge"] + remove, 5, 35, "Removing the apps you added")
+        apt(["autoremove", "--purge"], 35, 45, "Tidying up")
+    flat_base = read_list("/usr/share/pine/base-flatpaks", "/var/lib/pine/base-flatpaks")
+    if flat_base is not None and os.path.exists("/usr/bin/flatpak"):
+        apps = set(run(["flatpak", "list", "--system", "--app", "--columns=application"], ok=(0, 1)).split())
+        for a in sorted(apps - flat_base):
+            say(48, f"Removing {a}")
+            subprocess.run(["flatpak", "uninstall", "--system", "-y", "--noninteractive", a], env=ENV,
+                           capture_output=True)
+        subprocess.run(["flatpak", "uninstall", "--system", "-y", "--noninteractive", "--unused"], env=ENV,
+                       capture_output=True)
+    # 2. Pine's own system settings (every /etc file Pine ships comes back as it was)
+    say(55, "Bringing back Pine OS's settings")
+    apt(["install", "--reinstall", "pine-desktop"], 55, 85, "Bringing back Pine OS's settings", must=False)
+    if os.path.exists("/usr/libexec/pine-firewall") and os.path.exists("/usr/sbin/ufw"):
+        say(88, "Resetting the firewall")
+        subprocess.run(["ufw", "--force", "reset"], env=ENV, capture_output=True)
+        subprocess.run(["/usr/libexec/pine-firewall", "defaults"], env=ENV, capture_output=True)
+    for f in ("/etc/pine/no-auto-restore-point", "/etc/pine/show-boot-menu"):
+        if os.path.exists(f):
+            os.remove(f)
+    # 3. the accounts: at the next start, before anyone signs in
+    os.makedirs(os.path.dirname(PENDING), exist_ok=True)
+    with open(PENDING, "w") as f:
+        f.write(mode + "\n")
+    subprocess.run(["systemctl", "enable", "pine-reset.service"], env=ENV, capture_output=True)
+    say(100, "Restarting")
+    reboot_soon()
+
+
+def main():
+    os.umask(0o022)
+    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    if cmd == "setup" and len(args) == 1:
+        setup(args[0])
+    elif cmd == "create" and len(args) <= 1:
+        text = (args[0] if args else "Made by hand").replace("\n", " ")[:80]
+        say(-1, "Making a restore point")
+        timeshift("--create", "--comments", text)     # (no --tags: on demand is its default)
+    elif cmd == "delete" and len(args) == 1 and SNAP.match(args[0]):
+        timeshift("--delete", "--snapshot", args[0])
+    elif cmd == "restore" and len(args) == 1 and SNAP.match(args[0]):
+        if live_session():
+            fail("Restore points work on an installed Pine OS")
+        say(-1, "Going back to the restore point")
+        timeshift("--restore", "--snapshot", args[0], "--yes", "--skip-grub")
+        say(100, "Restarting")
+        reboot_soon()
+    elif cmd == "auto" and args in (["on"], ["off"]):
+        os.makedirs("/etc/pine", exist_ok=True)
+        if args[0] == "off":
+            open("/etc/pine/no-auto-restore-point", "w").close()
+        elif os.path.exists("/etc/pine/no-auto-restore-point"):
+            os.remove("/etc/pine/no-auto-restore-point")
+    elif cmd == "reset" and args in (["keep"], ["all"]):
+        reset(args[0])
+    else:
+        fail("usage: pine-recovery setup UUID | create [TEXT] | delete NAME | restore NAME | auto on|off | reset keep|all")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

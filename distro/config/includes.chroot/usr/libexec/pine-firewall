@@ -1,0 +1,130 @@
+#!/usr/bin/python3
+"""Pine OS: changes the firewall (ufw) for Settings > Network & internet > Firewall.
+Run through pkexec (administrator password, remembered for a few minutes).
+
+  pine-firewall              reads {"ops": [[op, args...], ...]} on stdin and runs them in order:
+      ["enable"] ["disable"]
+      ["default", "incoming"|"outgoing"|"routed", "allow"|"deny"|"reject"]
+      ["logging", "off"|"low"|"medium"|"high"|"full"]
+      ["add", <ufw rule words>]      e.g. ["add", "allow", "in", "proto", "tcp", "from", "any",
+                                           "to", "any", "port", "8080", "comment", "Web server"]
+      ["delete", <ufw rule words>]   the words "ufw show added" prints for the rule
+      ["reset"]                      every rule removed, Pine's defaults back (firewall on)
+  pine-firewall defaults     Pine's defaults (first start of a new installation)
+
+Pine's defaults: incoming connections blocked, outgoing allowed, Phone Link (KDE Connect,
+ports 1714-1764) allowed so phones can pair, firewall on.
+Stops at the first step that fails (exit code 1, ufw's message on stderr).
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}
+ACTIONS = {"allow", "deny", "reject", "limit"}
+KEYWORDS = {"in", "out", "on", "log", "log-all", "proto", "from", "to", "port", "app", "comment"}
+# a value in a rule: address, port list / range, protocol, interface name (no spaces, no options)
+VALUE = re.compile(r"^[A-Za-z0-9_.:/,%@+][A-Za-z0-9_.:/,%@+\-]{0,99}$")   # never "-..." (an option)
+PINE_RULES = [
+    ["allow", "in", "proto", "tcp", "from", "any", "to", "any", "port", "1714:1764", "comment", "Phone Link"],
+    ["allow", "in", "proto", "udp", "from", "any", "to", "any", "port", "1714:1764", "comment", "Phone Link"],
+]
+
+
+def fail(msg):
+    print(msg, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def ufw(*args):
+    p = subprocess.run(["ufw", *args], capture_output=True, text=True, env=ENV, timeout=120)
+    if p.returncode != 0:
+        fail((p.stderr or p.stdout).strip() or f"ufw {' '.join(args)} failed")
+    return p.stdout
+
+
+def check_rule(words):
+    """A rule as separate words: an action first, then keywords and plain values. The text
+    after "comment" may be anything on one line (it is one word: ufw stores it as a label)."""
+    if not words or words[0] not in ACTIONS or len(words) > 40:
+        fail("not a firewall rule")
+    i = 1
+    while i < len(words):
+        w = words[i]
+        if not isinstance(w, str) or "\n" in w or "\0" in w:
+            fail("not a firewall rule")
+        if w == "comment":
+            if i + 1 >= len(words) or len(words[i + 1]) > 200 or "'" in words[i + 1]:
+                fail("the rule's name may not contain ' and must be shorter than 200 letters")
+            i += 2
+            continue
+        if w not in KEYWORDS and not VALUE.match(w):
+            fail(f"not allowed in a rule: {w!r}")
+        i += 1
+    return words
+
+
+def without_comment(words):
+    out, skip = [], False
+    for w in words:
+        if skip:
+            skip = False
+        elif w == "comment":
+            skip = True
+        else:
+            out.append(w)
+    return out
+
+
+def pine_defaults():
+    ufw("default", "deny", "incoming")
+    ufw("default", "allow", "outgoing")
+    ufw("default", "deny", "routed")
+    ufw("logging", "low")
+    for r in PINE_RULES:
+        ufw(*r)
+    ufw("--force", "enable")
+
+
+def run(op):
+    if not isinstance(op, list) or not op:
+        fail("unknown step")
+    name, args = op[0], op[1:]
+    if name == "enable" and not args:
+        ufw("--force", "enable")
+    elif name == "disable" and not args:
+        ufw("disable")
+    elif name == "default" and len(args) == 2 and args[0] in ("incoming", "outgoing", "routed") \
+            and args[1] in ("allow", "deny", "reject"):
+        ufw("default", args[1], args[0])
+    elif name == "logging" and len(args) == 1 and args[0] in ("off", "low", "medium", "high", "full"):
+        ufw("logging", args[0])
+    elif name == "add":
+        ufw(*check_rule(args))
+    elif name == "delete":
+        ufw("delete", *without_comment(check_rule(args)))
+    elif name == "reset" and not args:
+        ufw("--force", "reset")
+        pine_defaults()
+    else:
+        fail(f"unknown step: {name}")
+
+
+def main():
+    os.umask(0o022)
+    if sys.argv[1:] == ["defaults"]:
+        pine_defaults()
+        return 0
+    try:
+        ops = json.loads(sys.stdin.read() or "{}").get("ops", [])
+    except (ValueError, AttributeError):
+        fail("bad request")
+    for op in ops:
+        run(op)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

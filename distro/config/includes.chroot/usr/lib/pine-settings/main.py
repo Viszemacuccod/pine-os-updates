@@ -22,8 +22,10 @@ APP_ID = "org.pineos.Settings"
 
 # ---------------------------------------------------------------- pages
 import pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update  # noqa
+import pg_drivers, pg_firewall, pg_recovery  # noqa
 
-MODULES = [pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update]
+MODULES = [pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update,
+           pg_drivers, pg_firewall, pg_recovery]
 
 # Sidebar order: (page id, label, icon)
 NAV = [
@@ -54,7 +56,8 @@ SEARCH[:] = [(common._(t), common._(s), p) for t, s, p in SEARCH]
 # Names that may be given on the command line
 ALIASES = {"bluetooth": "devices", "wifi": "network", "background": "personal",
            "wallpaper": "personal", "language": "time", "users": "accounts",
-           "updates": "update", "mouse": "mouse", "printers": "printers", "autostart": "startup"}
+           "updates": "update", "mouse": "mouse", "printers": "printers", "autostart": "startup",
+           "reset": "recovery", "restore": "recovery", "ufw": "firewall"}
 
 
 from look import theme_css  # noqa: E402  (Pine colors, shared with Welcome)

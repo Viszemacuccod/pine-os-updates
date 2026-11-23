@@ -1,6 +1,16 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.8
+- Illesztőprogramok a Beállítások > Eszközök > Illesztőprogramok oldalon: a Pine OS megkeresi, mire van szüksége a gépnek (grafika, Wi-Fi, hang, nyomtatók és szkennerek, ujjlenyomat-olvasók, játékvezérlők, virtuális gépek, hiányzó firmware), és egy kattintással telepíti. Bekapcsolt Biztonságos rendszerindításnál végigvezet az olyan illesztőprogramok jóváhagyásán, mint az NVIDIA-é
+- Tűzfal a Beállítások > Hálózat és internet > Tűzfal oldalon: új telepítésen alapból bekapcsolva; bármely port megnyitható vagy tiltható (TCP, UDP vagy mindkettő), bejövő vagy kimenő kapcsolatokra, bármely címről
+- Helyreállítás a Beállítások > Rendszer > Helyreállítás oldalon: saját visszaállítási pontok, visszatérés egy korábbira, vagy a gép alaphelyzetbe állítása (a fájljaid megmaradnak, vagy minden törlődik)
+- A Pine Update mutatja a meglévő és az új verziót (például 0.8.7-stable, jelenlegi verzió, és 0.8.8-beta, új verzió)
+- A Gyorsbeállítások és az értesítési központ simán nyílik és záródik: beúsznak és felemelkednek a tálcáról
+- A Gyorsbeállítások, az értesítési központ, a kikapcsolás menü, az Alt+Tab és a felugró értesítések a Pine Beállításokhoz illő kinézetet kaptak
+- Több laptopon szól a hang (benne van az Intel SOF hangfirmware)
+- Az asztali ikonok bármelyik dobozba húzhatók az asztalon, és ott maradnak, mint a Windowsban (korábban visszaugrottak)
+
 ## 0.8.7
 - Új bejelentkező és zárolási képernyő: nagy óra, majd középen a képed és a jelszó, bal alul a gép felhasználói, jobb alul billentyűzetkiosztás, hálózat, akadálymentesítés és kikapcsolás
 - Egy főkapcsoló gomb a Start menüben: a Zárolás, az Alvó mód, a Kijelentkezés, az Újraindítás és a Leállítás a képernyő közepén jelenik meg. A Ctrl+Alt+Delete és a gép bekapcsológombja is ezt nyitja

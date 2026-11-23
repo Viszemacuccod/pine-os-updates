@@ -166,11 +166,16 @@ def ip_dialog(con_name):
     d.present(c.WINDOW)
 
 
+def firewall_group():
+    return c.group(rows=[c.row("Firewall", "Block or allow connections, open ports for programs and games",
+                               "security-high-symbolic", nav="firewall")])
+
+
 def build_network():
     rc, out, _ = nm("-t", "-f", "RUNNING", "general")
     if rc != 0 or "running" not in out:
         return c.page("Network", c.group(rows=[c.row("Networking is not running", "The network service was not found",
-                                                     "network-offline-symbolic")]))
+                                                     "network-offline-symbolic")]), firewall_group())
     devs = devices()
     wifi = next((d for d in devs if d["type"] == "wifi"), None)
     eth = next((d for d in devs if d["type"] == "ethernet"), None)
@@ -272,6 +277,7 @@ def build_network():
                 r.set_subtitle_selectable(True)
                 g.add(r)
         groups.append(g)
+    groups.append(firewall_group())
     return c.page("Network & internet", *groups)
 
 

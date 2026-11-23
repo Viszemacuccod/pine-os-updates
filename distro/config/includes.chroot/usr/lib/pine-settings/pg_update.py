@@ -22,6 +22,7 @@ import subprocess
 from gi.repository import Adw, Gio, GLib, Gtk
 
 import common as c
+import pg_drivers
 
 PAGES, SEARCH = {}, []
 AUTO_FILE = "/etc/apt/apt.conf.d/20auto-upgrades"
@@ -54,19 +55,24 @@ def available(pkg):
     return re.search(r"Candidate: (?!\(none\))\S+", out) is not None
 
 
+def vname(text):
+    """A version as people see it: "0.8.7 stable" -> "0.8.7-stable"."""
+    return "-".join(text.split())
+
+
 def pine_version():
-    """The Pine OS version this computer runs (os-release)."""
+    """The Pine OS version this computer runs (os-release), e.g. "0.8.7-stable"."""
     try:
         with open("/etc/os-release") as f:
-            m = re.search(r'^VERSION_ID="?([^"\n]+)', f.read(), re.M)
-            return m.group(1) if m else ""
+            text = f.read()
     except OSError:
         return ""
+    m = re.search(r'^VERSION="?([^"\n]+)', text, re.M) or re.search(r'^VERSION_ID="?([^"\n]+)', text, re.M)
+    return vname(m.group(1)) if m else ""
 
 
-def pine_news(version):
-    """What's new in that version, in the user's language if there is a text for it:
-    the "- " lines of the package's Pine-News(-<lang>) field."""
+def pine_fields(version):
+    """The control fields of that pine-desktop version: {name: [lines]}."""
     _, out, _ = c.run(["apt-cache", "show", f"{PINE_PKG}={version}"])
     fields, cur = {}, None
     for line in out.split("\n\n")[0].splitlines():
@@ -77,6 +83,12 @@ def pine_news(version):
             fields[cur] = [val.strip()] if val.strip() else []
         else:
             cur = None
+    return fields
+
+
+def pine_news(fields):
+    """What's new in that version, in the user's language if there is a text for it:
+    the "- " lines of the package's Pine-News(-<lang>) field."""
     for lang in [l.split(".")[0] for l in GLib.get_language_names()] + [""]:
         key = f"Pine-News-{lang}" if lang else "Pine-News"
         if key in fields:
@@ -85,36 +97,17 @@ def pine_news(version):
 
 
 def find_pine(system):
-    """Takes pine-desktop out of the system updates: {"old", "new", "news"} or None."""
+    """Takes pine-desktop out of the system updates: {"old", "new", "news"} or None.
+    "new" is the full name (e.g. "0.8.8-beta") when the package says it (Pine-Version-Name,
+    since 0.8.8), else the bare number."""
     for p in system:
         if p["name"] == PINE_PKG:
             system.remove(p)
-            return {"old": pine_version() or p["old"], "new": p["new"], "news": pine_news(p["new"])}
+            fields = pine_fields(p["new"])
+            name = (fields.get("Pine-Version-Name") or [""])[0]
+            return {"old": pine_version() or p["old"], "new": vname(name) if name else p["new"],
+                    "number": p["new"], "news": pine_news(fields)}
     return None
-
-
-def find_drivers():
-    """Driver packages this computer could use and doesn't have yet."""
-    found = []
-    _, lspci, _ = c.run(["lspci", "-nn"])
-    # NVIDIA graphics: Debian's NVIDIA driver (built for the running kernel)
-    if re.search(r"(VGA|3D|Display)[^\n]*\[10de:", lspci) and not installed("nvidia-driver"):
-        if available("nvidia-driver"):
-            found.append({"title": "NVIDIA graphics driver", "pkgs": ["nvidia-driver", "linux-headers-amd64"],
-                          "sub": "Faster graphics and games on NVIDIA graphics cards"})
-    # Broadcom Wi-Fi chips that need the "wl" driver
-    if re.search(r"Network controller[^\n]*\[14e4:(4311|4312|4313|4315|4328|4329|432a|432b|432c|432d|4353|4357|4358|4359|4365|43a0|43b1)\]", lspci) \
-            and not installed("broadcom-sta-dkms") and available("broadcom-sta-dkms"):
-        found.append({"title": "Broadcom Wi-Fi driver", "pkgs": ["broadcom-sta-dkms", "linux-headers-amd64"],
-                      "sub": "Needed for the Wi-Fi of this computer"})
-    # Anything else Debian knows for this hardware (firmware, drivers)
-    rc, out, _ = c.run(["isenkram-lookup"], timeout=60)
-    if rc == 0:
-        extra = [p for p in out.split() if p.startswith(("firmware-", "nvidia-", "intel-", "amd64-", "bluez-firmware"))
-                 and not installed(p) and available(p)]
-        for p in extra:
-            found.append({"title": p, "pkgs": [p], "sub": "Firmware or driver for a part of this computer"})
-    return found
 
 
 def find_firmware():
@@ -158,7 +151,7 @@ def check():
         apps = [{"name": l.split("\t")[0], "id": (l.split("\t") + [""])[1]} for l in fp.splitlines() if l.strip()]
         system = parse_debs(out)
         pine = find_pine(system)
-        return ok, system, pine, apps, find_drivers(), find_firmware()
+        return ok, system, pine, apps, pg_drivers.missing_recommended(), find_firmware()
 
     def done(res):
         if isinstance(res, Exception):
@@ -266,9 +259,6 @@ def install(what):
             elif what == "pine":
                 ok = run_step(["pkcon", "update", "-y", "--plain", PINE_PKG],
                               "Updating Pine OS") in (0, 5)
-            elif what[0] == "driver":
-                ok = run_step(["pkcon", "install", "-y", "--plain"] + what[1]["pkgs"],
-                              f"Installing {what[1]['title']}") == 0
             elif what[0] == "firmware":
                 ok = run_step(["fwupdmgr", "update", what[1]["id"], "-y", "--no-reboot-check"],
                               f"Updating firmware: {what[1]['name']}") == 0
@@ -359,40 +349,38 @@ def progress_hero():
     return c.hero(widget=box)
 
 
-# ================================================================ restore points (Timeshift)
-TIMESHIFT_CFG = "/etc/timeshift/timeshift.json"
-
-
+# ================================================================ restore points (Settings > System > Recovery)
 def restore_group():
-    """Restore points: Timeshift copies of the system. Once it is set up, apt makes one before
-    updates (at most once a day, /usr/libexec/pine-restore-point)."""
-    try:
-        with open(TIMESHIFT_CFG) as f:
-            ready = bool(json.load(f).get("backup_device_uuid"))
-    except (OSError, ValueError, AttributeError):
-        ready = False
-    if ready:
-        sub = "A restore point is made before updates (at most once a day). Something broke? Go back to one."
-        btn = c.button("Open", lambda: c.run_async(["timeshift-launcher"]), icon="document-revert-symbolic")
-    else:
-        sub = "Not set up yet. Choose a disk once, then Pine OS makes a restore point before updates."
-        btn = c.button("Set up", lambda: c.run_async(["timeshift-launcher"]), "suggested-action")
-    btn.set_valign(Gtk.Align.CENTER)
-    return c.group("Restore points", None, [c.row("Restore points", sub, "document-revert-symbolic", btn)])
+    """Restore points live on the Recovery page; apt makes one before updates once they are
+    set up (at most once a day, /usr/libexec/pine-restore-point)."""
+    return c.group("Restore points", None, [c.row(
+        "Restore points", "Made before updates once set up. Something broke? Go back to one, or reset this PC.",
+        "document-revert-symbolic", nav="recovery")])
 
 
 def confirm_pine(p):
     c.confirm(c._("Update to Pine OS {new}?").format(new=p["new"]),
-              "Your files and apps stay as they are. Restart afterwards to see every change.",
+              c._("You have Pine OS {old}. Your files and apps stay as they are. "
+                  "Restart afterwards to see every change.").format(old=p["old"]),
               "Update now", lambda: install("pine"))
 
 
+def version_pill(text, new=False):
+    """ "current version" / "new version" next to a version number."""
+    p = c.pill(text)
+    if not new:
+        p.add_css_class("pine-pill-dim")
+    return p
+
+
 def pine_group(p):
-    """The new Pine OS version: its own card, with what's new."""
+    """The new Pine OS version: its own card (the version you have and the new one), with what's new."""
     g = c.group("System update")
-    sub = c._("Pine OS {old} is installed. Your files and apps stay as they are.").format(old=p["old"])
     btn = c.button("Update now", lambda: confirm_pine(p), "suggested-action", "software-update-available-symbolic")
-    g.add(c.row(f"Pine OS {p['new']}", sub, "pine-logo", btn))
+    g.add(c.row(c._("Pine OS {v}").format(v=p["new"]), "Your files and apps stay as they are.", "pine-logo",
+                [version_pill("new version", True), btn]))
+    g.add(c.row(c._("Pine OS {v}").format(v=p["old"]), "Installed on this computer", "computer-symbolic",
+                version_pill("current version")))
     if p["news"]:
         ex = Adw.ExpanderRow(title=GLib.markup_escape_text(c._("What's new")),
                              subtitle=GLib.markup_escape_text(c._("{n} changes").format(n=len(p["news"]))))
@@ -412,25 +400,34 @@ def build_update():
     busy = s["phase"] in ("checking", "installing")
     n_updates = len(s["system"]) + len(s["apps"])
     checked = f"Last checked: {s['checked'].strftime('%H:%M')}" if s["checked"] else "Press Check for updates to see what's new"
+    current = pine_version()
 
     if s["phase"] == "installing":
         hero = progress_hero()
     elif s["phase"] == "checking":
         hero = c.hero(widget=c.spinner(), title="Checking for updates…", subtitle=s["task"])
     elif s["pine"] and not n_updates:
-        hero = c.hero("software-update-available-symbolic", c._("Pine OS {new} is available").format(new=s["pine"]["new"]),
-                      checked, c.button("Update now", lambda: confirm_pine(s["pine"]), "suggested-action",
-                                        "software-update-available-symbolic"))
+        hero = c.hero("software-update-available-symbolic",
+                      c._("Pine OS {new} (new version) is available").format(new=s["pine"]["new"]),
+                      c._("You have {old} (current version)").format(old=s["pine"]["old"]) + " · " + c._(checked),
+                      c.button("Update now", lambda: confirm_pine(s["pine"]), "suggested-action",
+                               "software-update-available-symbolic"))
     elif n_updates:
         sec = sum(1 for p in s["system"] if p["security"])
         hero = c.hero("software-update-available-symbolic", f"{n_updates} update{'s' if n_updates != 1 else ''} available",
-                      (f"{sec} security · " if sec else "") + checked,
+                      s["error"] or (f"{sec} security · " if sec else "") + checked,
                       c.button("Install", lambda: install("all"), "suggested-action", "folder-download-symbolic"))
     else:
         title = "You're up to date" if s["checked"] and not s["error"] else "Pine Update"
         hero = c.hero("security-high-symbolic", title, s["error"] or checked,
                       c.button("Check for updates", check, "suggested-action", "view-refresh-symbolic"))
     groups = [hero]
+    # The version this computer has, always visible (the new one, if any, is in its own card)
+    if current and not (s["pine"] and not busy):
+        groups.append(c.group(rows=[c.row(c._("Pine OS {v}").format(v=current),
+                                          "No new Pine OS version" if s["checked"] and not s["pine"] and not s["error"]
+                                          else "Installed on this computer",
+                                          "pine-logo", version_pill("current version"))]))
     if s["pine"] and not busy:
         groups.append(pine_group(s["pine"]))
 
@@ -454,12 +451,16 @@ def build_update():
         groups.append(g)
 
     if s["checked"] and not busy:
-        dg = c.group("Drivers", "Drivers and firmware packages for the parts of this computer")
-        if not s["drivers"]:
-            dg.add(c.row("No extra drivers needed", None, "emblem-ok-symbolic"))
-        for d in s["drivers"]:
-            dg.add(c.row(d["title"], d["sub"], "application-x-firmware-symbolic",
-                         c.button("Install", lambda d=d: install(("driver", d)))))
+        n = len(s["drivers"])
+        dg = c.group("Drivers", "Drivers and firmware for the parts of this computer")
+        if n:
+            dg.add(c.row(c._("{n} recommended drivers are not installed").format(n=n) if n > 1
+                         else c._("1 recommended driver is not installed"),
+                         ", ".join(d["title"] for d in s["drivers"][:3]) + ("…" if n > 3 else ""),
+                         "application-x-firmware-symbolic", nav="drivers"))
+        else:
+            dg.add(c.row("Every recommended driver is installed", "Open Drivers to see all of them",
+                         "emblem-ok-symbolic", nav="drivers"))
         groups.append(dg)
 
         fg = c.group("Firmware", "Updates from the maker of this computer and its devices (via LVFS)")
@@ -501,6 +502,6 @@ def build_update():
 
 PAGES["update"] = {"title": "Pine Update", "build": build_update, "parent": None}
 SEARCH += [(t, s, "update") for t, s in (
-    ("Check for updates", "Update, upgrade, apt, security"), ("Drivers", "NVIDIA, Wi-Fi, graphics driver, firmware"),
+    ("Check for updates", "Update, upgrade, apt, security"), ("Pine OS version", "Current version, new version, beta, stable"),
     ("Firmware", "BIOS, UEFI, device firmware, LVFS"), ("Automatic security updates", "Unattended upgrades"),
     ("Update history", "Installed updates"))]

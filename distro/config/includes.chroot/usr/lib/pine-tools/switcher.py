@@ -36,17 +36,22 @@ THUMB_W, THUMB_H = 216, 136
 ICON_W, ICON_H = 132, 84  # Game mode: app icons only, smaller cards
 SHOW_DELAY = 130          # ms: a quicker Alt+Tab switches without showing anything
 
-CSS = b"""
-#pine-switcher { background-color: alpha(@theme_bg_color, 0.97); border: 1px solid alpha(@theme_fg_color, 0.10);
-  border-radius: 5px; }
-#pine-switcher .card { padding: 8px; border-radius: 5px; border: 2px solid transparent; }
-#pine-switcher .card:hover { background-color: alpha(@theme_fg_color, 0.05); }
-#pine-switcher .card.selected { background-color: alpha(@theme_selected_bg_color, 0.16);
-  border-color: @theme_selected_bg_color; }
-#pine-switcher .thumb { background-color: alpha(@theme_fg_color, 0.05); border-radius: 5px; }
-#pine-switcher .name { font-weight: 600; }
-#pine-switcher .empty { opacity: 0.7; padding: 18px 28px; }
-"""
+import theme  # noqa: E402  (Pine colors: the same look as Pine Settings)
+
+
+def css():
+    """Like Pine Settings: its window color, cards, and the accent for the chosen window."""
+    p = theme.colors(*theme.saved())
+    return f"""
+#pine-switcher {{ background-color: alpha({p['surface']}, 0.97); border: 1px solid {p['line']}; border-radius: 5px; }}
+#pine-switcher label {{ color: {p['fg']}; }}
+#pine-switcher .card {{ padding: 8px; border-radius: 5px; border: 2px solid transparent; }}
+#pine-switcher .card:hover {{ background-color: {p['card_hover']}; }}
+#pine-switcher .card.selected {{ background-color: {p['accent_soft']}; border-color: {p['accent']}; }}
+#pine-switcher .thumb {{ background-color: {p['card']}; border-radius: 5px; }}
+#pine-switcher .name {{ font-weight: 600; }}
+#pine-switcher .empty {{ color: {p['muted']}; padding: 18px 28px; }}
+""".encode()
 
 
 def thumbnail(xid, minimized):
@@ -154,9 +159,9 @@ class Switcher(Gtk.Application):
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
-        prov = Gtk.CssProvider()
-        prov.load_from_data(CSS)
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov,
+        self.css = Gtk.CssProvider()
+        self.css.load_from_data(css())
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), self.css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.hold()                                 # stay in the background between uses
 
@@ -226,6 +231,10 @@ class Switcher(Gtk.Application):
         self.show_id = 0
         if not self.active:
             return False
+        try:
+            self.css.load_from_data(css())          # dark / light or the accent may have changed
+        except GLib.Error:
+            pass
         mon = Gdk.Display.get_default().get_monitor_at_point(*self.pointer()) \
             or Gdk.Display.get_default().get_primary_monitor()
         wa = mon.get_workarea()

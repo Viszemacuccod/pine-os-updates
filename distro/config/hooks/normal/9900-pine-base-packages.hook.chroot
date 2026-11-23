@@ -1,0 +1,13 @@
+#!/bin/sh
+# Pine OS: what comes with Pine OS (runs last, after every hook that installs something).
+# Reset this PC (Settings > System > Recovery) removes what was added after installing and
+# keeps these: the packages installed by hand here, and the App Store apps (Flatpak).
+set -e
+mkdir -p /usr/share/pine
+apt-mark showmanual | sort > /usr/share/pine/base-packages
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak list --system --app --columns=application 2>/dev/null | sort > /usr/share/pine/base-flatpaks || true
+else
+    : > /usr/share/pine/base-flatpaks
+fi
+echo "pine-base-packages: $(wc -l < /usr/share/pine/base-packages) packages, $(wc -l < /usr/share/pine/base-flatpaks) apps"

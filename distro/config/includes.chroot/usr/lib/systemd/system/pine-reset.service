@@ -1,0 +1,15 @@
+[Unit]
+Description=Pine OS: finish resetting this PC
+# Only after Settings > System > Recovery > Reset this PC (it writes the file below)
+ConditionPathExists=/var/lib/pine/reset-pending
+After=local-fs.target home.mount
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/pine-reset-finish
+TimeoutSec=0
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

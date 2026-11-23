@@ -256,52 +256,64 @@ def panel_plugins():
 def css():
     mode, accent, _ = S.look()
     p = S.theme.colors(mode, accent)
-    dark = mode != "light"
-    tile = "rgba(255,255,255,0.07)" if dark else "rgba(0,0,0,0.05)"
-    tile_h = "rgba(255,255,255,0.11)" if dark else "rgba(0,0,0,0.09)"
     return f"""
-/* The pop-ups sit in the bottom right corner, on the taskbar and the screen edge: the free
+/* Like Pine Settings (theme.SETTINGS_LOOK): the Settings window color, cards without frames,
+   buttons, accent-tinted icons, bold headings, the same switches and sliders.
+   The pop-ups sit in the bottom right corner, on the taskbar and the screen edge: the free
    top left corner is rounded (5 px), the corners on the edges are square. The window itself
    is see-through so the rounded corner shows (solid when there is no compositor). */
 #pine-quick {{ background-color: transparent; color: {p['fg']}; border: none; }}
-#pine-quick.solid {{ background-color: {p['raised']}; }}
-#pine-quick .panel {{ background-color: {p['raised']}; border-top: 1px solid {p['line']};
+#pine-quick.solid {{ background-color: {p['surface']}; }}
+#pine-quick .panel {{ background-color: {p['surface']}; border-top: 1px solid {p['line']};
   border-left: 1px solid {p['line']}; border-radius: 5px 0 0 0; }}
 #pine-quick .panel > .foot:last-child {{ border-radius: 0; }}
 #pine-quick scale trough, #pine-quick scale highlight, #pine-quick scale slider,
 #pine-quick switch, #pine-quick switch slider {{ border-radius: 5px; }}
 #pine-quick label {{ color: {p['fg']}; }}
 #pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
-#pine-quick .tile-title {{ color: {p['fg2']}; font-size: 0.92em; }}
-#pine-quick .tilebtn {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 5px; }}
-#pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 44px; padding: 0;
-  color: {p['fg']}; border-radius: 5px; }}
+#pine-quick .tile-title {{ color: {p['fg']}; font-size: 0.92em; }}
+#pine-quick .tilebtn {{ background-color: {p['card']}; border: none; border-radius: 5px; }}
+#pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 46px; padding: 0;
+  color: {p['row_icon']}; border-radius: 5px; transition: background-color 120ms ease-out; }}
+#pine-quick .tilebtn button image {{ color: {p['row_icon']}; }}
 #pine-quick .tilebtn button.left {{ border-radius: 5px 0 0 5px; }}
 #pine-quick .tilebtn button.more {{ border-radius: 0 5px 5px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
-#pine-quick .tilebtn button:hover {{ background-color: {tile_h}; }}
-#pine-quick .tile.on .tilebtn {{ background-color: {accent}; border-color: transparent; }}
-#pine-quick .tile.on .tilebtn button {{ color: {p['on_accent']}; }}
+#pine-quick .tilebtn button.more image {{ color: {p['muted']}; }}
+#pine-quick .tilebtn button:hover {{ background-color: {p['card_hover']}; }}
+#pine-quick .tile.on .tilebtn {{ background-color: {accent}; }}
+#pine-quick .tile.on .tilebtn button, #pine-quick .tile.on .tilebtn button image {{ color: {p['on_accent']}; }}
 #pine-quick .tile.on .tilebtn button.more {{ border-left-color: rgba(0,0,0,0.15); }}
 #pine-quick .tile.on .tilebtn button:hover {{ background-color: rgba(255,255,255,0.14); }}
-#pine-quick button.flat, #pine-quick button.icon {{ background: none; border: none; box-shadow: none; border-radius: 5px;
-  color: {p['fg']}; min-height: 34px; min-width: 34px; padding: 0 6px; }}
-#pine-quick button.flat:hover, #pine-quick button.icon:hover {{ background-color: {tile}; }}
-#pine-quick button.link {{ color: {p['link']}; }}
-#pine-quick .foot {{ background-color: {p['bg']}; border-top: 1px solid {p['line']}; }}
-#pine-quick .heading {{ font-weight: bold; font-size: 1.05em; }}
-#pine-quick list, #pine-quick list row {{ background: none; }}
-#pine-quick list row {{ border-radius: 5px; padding: 8px 10px; }}
-#pine-quick list row:hover {{ background-color: {tile}; }}
+#pine-quick button {{ background-image: none; background-color: {p['btn']}; border: none; box-shadow: none;
+  border-radius: 5px; color: {p['fg']}; text-shadow: none; -gtk-icon-shadow: none; }}
+#pine-quick button:hover {{ background-color: {p['btn_hover']}; }}
+#pine-quick button:active {{ background-color: {p['btn_press']}; }}
+#pine-quick button.suggested-action {{ background-color: {accent}; color: {p['on_accent']}; }}
+#pine-quick button.suggested-action label {{ color: {p['on_accent']}; }}
+#pine-quick button.flat, #pine-quick button.icon {{ background: none; min-height: 34px; min-width: 34px; padding: 0 6px; }}
+#pine-quick button.flat:hover, #pine-quick button.icon:hover {{ background-color: {p['hover']}; }}
+#pine-quick button.link, #pine-quick button.link label {{ color: {p['link']}; }}
+#pine-quick .foot {{ background-color: {p['sidebar']}; border-top: 1px solid {p['line']}; }}
+#pine-quick .heading {{ font-weight: bold; }}
+#pine-quick list {{ background: none; }}
+#pine-quick list row {{ background-color: {p['card']}; border-radius: 0; padding: 9px 12px; margin-bottom: 1px; }}
+#pine-quick list row:first-child {{ border-radius: 5px 5px 0 0; }}
+#pine-quick list row:last-child {{ border-radius: 0 0 5px 5px; margin-bottom: 0; }}
+#pine-quick list row:only-child {{ border-radius: 5px; }}
+#pine-quick list row:hover {{ background-color: {p['card_hover']}; }}
 #pine-quick list row.sel {{ background-color: {p['accent_soft']}; }}
+#pine-quick list row image {{ color: {p['row_icon']}; }}
 #pine-quick .act {{ color: {p['link']}; font-weight: 600; font-size: 0.88em; }}
-#pine-quick .note {{ background-color: {tile}; border: 1px solid {p['line']}; border-radius: 5px; padding: 9px 10px 10px 12px; }}
-#pine-quick .note:hover {{ background-color: {tile_h}; }}
+#pine-quick .note {{ background-color: {p['card']}; border: none; border-radius: 5px; padding: 10px 10px 11px 12px; }}
+#pine-quick .note:hover {{ background-color: {p['card_hover']}; }}
 #pine-quick button.note-x {{ min-height: 22px; min-width: 22px; padding: 0; opacity: 0.55; }}
 #pine-quick button.note-x:hover {{ opacity: 1; }}
-#pine-quick .grp-name {{ font-weight: 600; font-size: 0.86em; color: {p['fg2']}; }}
-#pine-quick .grp-count {{ background-color: {tile}; border-radius: 5px; padding: 0 6px; font-size: 0.78em; font-weight: 700; color: {p['fg2']}; }}
+#pine-quick .grp-name {{ font-weight: bold; font-size: 0.9em; color: {p['fg']}; }}
+#pine-quick .grp-count {{ background-color: {p['accent_soft']}; border-radius: 5px; padding: 0 7px; font-size: 0.8em;
+  font-weight: 600; color: {p['badge_fg']}; }}
 #pine-quick button.grp-btn {{ min-height: 22px; min-width: 22px; padding: 0 6px; font-size: 0.82em; color: {p['muted']}; }}
-#pine-quick button.grp-btn:hover {{ color: {p['fg']}; }}
+#pine-quick button.grp-btn label {{ color: {p['muted']}; }}
+#pine-quick button.grp-btn:hover label, #pine-quick button.grp-btn:hover {{ color: {p['fg']}; }}
 #pine-quick .note-summary {{ font-weight: bold; }}
 #pine-quick .note-body {{ color: {p['fg2']}; font-size: 0.92em; }}
 #pine-quick .sep {{ border-top: 1px solid {p['line']}; }}
@@ -311,7 +323,9 @@ def css():
 #pine-quick calendar.button {{ color: {p['muted']}; }}
 #pine-quick calendar:indeterminate {{ color: alpha({p['fg']}, 0.35); }}
 #pine-quick scale highlight {{ background-color: {accent}; }}
-#pine-quick entry {{ min-height: 36px; border-radius: 5px; }}
+#pine-quick entry {{ min-height: 36px; border-radius: 5px; background-color: {p['card']}; border: 1px solid {p['line']};
+  box-shadow: none; color: {p['fg']}; }}
+#pine-quick entry:focus {{ border-color: {accent}; box-shadow: inset 0 0 0 1px {accent}; }}
 #pine-quick .menu-item {{ padding: 6px 10px; }}
 """
 
@@ -348,9 +362,18 @@ def flat_button(child, on_click, *classes):
     return b
 
 
+OPEN_MS, CLOSE_MS = 190, 130      # open: fade in and rise; close: fade out and sink a little
+RISE, SINK = 18, 10               # px
+
+
 class Popup(Gtk.Window):
     """A borderless window in the bottom right corner, on the taskbar and the screen edge;
-    closes when it loses focus."""
+    closes when it loses focus.
+
+    Animations are drawn here, not by the compositor: the window fades in while it rises from
+    the taskbar, and fades out while it sinks back. On every frame the bottom edge stays on the
+    taskbar while the content grows or shrinks (page changes, notifications), so nothing jumps.
+    picom leaves these windows alone (theme.py: class Pine-quick, animations = ())."""
 
     def __init__(self, app, width):
         super().__init__(application=app)
@@ -374,18 +397,17 @@ class Popup(Gtk.Window):
         self.set_default_size(width, -1)
         self.set_size_request(width, -1)
         self.hidden_at = 0.0
+        self.dy = 0                  # how far below its place the window is (animations)
+        self.last_h = 0
+        self.closing = False
+        self.anim = 0                # the running animation (a newer one stops it)
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("key-press-event", self.on_key)
         self.connect("delete-event", lambda *_: (self.close_popup(), True)[1])
 
     def fit(self):
-        """Shrink or grow to the content (after a page change), keeping the bottom right corner."""
-        def do():
-            if self.get_visible():
-                self.resize(self.get_size_request()[0], 1)
-                self.place()
-            return False
-        GLib.timeout_add(240, do)     # after the page's slide
+        """Grow or shrink to the content on the next frame (keep_anchored does it)."""
+        self.last_h = 0
 
     @staticmethod
     def corner(w, h):
@@ -396,25 +418,86 @@ class Popup(Gtk.Window):
         wa = mon.get_workarea()
         return wa.x + wa.width - w, wa.y + wa.height - h
 
-    def place(self):
+    def place(self, resize=False):
         _, nat = self.get_preferred_size()
         w = max(nat.width, self.get_size_request()[0])
-        self.move(*self.corner(w, nat.height))
+        if resize:
+            self.resize(w, nat.height)
+        x, y = self.corner(w, nat.height)
+        self.move(x, y + self.dy)
+        return nat.height
+
+    def keep_anchored(self, *_):
+        """Every frame while open: the window is as tall as its content, bottom on the taskbar."""
+        if not self.get_visible():
+            return False
+        _, nat = self.get_preferred_size()
+        if nat.height != self.last_h:
+            self.last_h = self.place(resize=True)
+        return True
+
+    def animated(self):
+        return bool(S.look()[2]) and self.get_screen().is_composited()
+
+    def slide(self, target, ms, dist, done=None):
+        """Fade to opacity target (0 or 1) in ms, the window dist px below its place at
+        opacity 0; the bottom stays anchored meanwhile."""
+        self.anim += 1
+        token, start_op, t0 = self.anim, self.get_opacity(), []
+
+        def tick(_w, clock):
+            if token != self.anim:
+                return False
+            now = clock.get_frame_time() / 1000.0
+            if not t0:
+                t0.append(now)
+            t = min(1.0, (now - t0[0]) / ms)
+            e = 1 - (1 - t) ** 3 if target > start_op else t * t       # ease out / ease in
+            op = start_op + (target - start_op) * e
+            self.set_opacity(op)
+            self.dy = round(dist * (1 - op))
+            self.place()
+            if t >= 1.0:
+                if done:
+                    done()
+                return False
+            return True
+        self.add_tick_callback(tick)
 
     def open_popup(self):
+        self.anim += 1               # stops a closing animation
+        self.closing = False
         self.refresh()
-        self.place()
+        anim = self.animated()
+        self.dy = RISE if anim else 0
+        self.set_opacity(0.0 if anim else 1.0)
+        self.last_h = 0
+        self.place(resize=True)
         self.show()
         self.present_with_time(Gtk.get_current_event_time() or GLib.get_monotonic_time() // 1000)
-        GLib.idle_add(lambda: (self.place(), False)[1])
+        self.add_tick_callback(lambda *_: self.keep_anchored())
+        if anim:
+            self.slide(1.0, OPEN_MS, RISE)
 
     def close_popup(self):
-        if self.get_visible():
-            self.hide()
-            self.hidden_at = time.monotonic()
+        if not self.get_visible() or self.closing:
+            return
+        self.hidden_at = time.monotonic()
+        if self.animated():
+            self.closing = True
+            self.slide(0.0, CLOSE_MS, SINK, self.hide_now)
+        else:
+            self.hide_now()
+
+    def hide_now(self):
+        self.closing = False
+        self.anim += 1
+        self.hide()
+        self.dy = 0
+        self.set_opacity(1.0)
 
     def toggle(self):
-        if self.get_visible():
+        if self.get_visible() and not self.closing:
             self.close_popup()
         elif time.monotonic() - self.hidden_at > 0.4:   # the click that took the focus away closed it
             self.open_popup()
@@ -615,7 +698,11 @@ class QuickSettings(Popup):
                     "bright": S.brightness(), "bat": S.battery(), "bat_text": S.battery_text(),
                     "dark": S.look()[0] != "light", "night": S.night_light(), "dnd": S.dnd(),
                     "game": S.game_mode()}
-        bg(gather, self.apply_state)
+        if not self.state:
+            # the first time: the tiles are known before the window shows (no jump after opening)
+            self.apply_state(gather())
+        else:
+            bg(gather, self.apply_state)
 
     def apply_state(self, st):
         if not st:
@@ -1110,25 +1197,10 @@ class NotificationCenter(Popup):
         cal.pack_start(self.cal_rev, False, False, 0)
         outer.pack_start(cal, False, False, 0)
         outer.show_all()
-        self.last_h = 0
-
-    # ---- the bottom edge stays on the taskbar ----
-    def keep_anchored(self, *_):
-        if not self.get_visible():
-            return False
-        _, nat = self.get_preferred_size()
-        if nat.height != self.last_h:
-            self.last_h = nat.height
-            w = max(nat.width, self.get_size_request()[0])
-            self.resize(w, nat.height)
-            self.move(*self.corner(w, nat.height))
-        return True
 
     def open_popup(self):
-        super().open_popup()
+        super().open_popup()          # (the bottom edge stays on the taskbar: Popup.keep_anchored)
         self.set_focus(None)          # no focus ring on "Clear all" when it opens
-        self.last_h = 0
-        self.add_tick_callback(lambda *_: self.keep_anchored())
 
     # ---- content ----
     def refresh(self):
@@ -1147,11 +1219,10 @@ class NotificationCenter(Popup):
             g.destroy()
         self.groups = {}
         items = S.notifications()
+        # Opening: everything is in place at once (the window itself fades in and rises);
+        # only notifications that arrive while it is open slide in (sync)
         for n in items:
             self.card_for(n, animate_in=False)
-        for i, g in enumerate(self.groups.values()):     # the groups drop in one after another
-            g.set_reveal_child(False)
-            GLib.timeout_add(1 + 40 * i, lambda g=g: (g.set_reveal_child(True), False)[1])
         self.update_counts()
         if any(not n["read"] for n in items):
             bg(S.mark_all_read, lambda _r: self.app.update_clock())

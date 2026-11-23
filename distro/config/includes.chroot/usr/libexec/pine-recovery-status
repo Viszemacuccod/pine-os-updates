@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+"""Pine OS: restore points (Timeshift) for Settings > System > Recovery, as JSON.
+Run through pkexec (no password: org.pineos.recovery.status). Changes nothing.
+
+{"timeshift": true, "uuid": "...", "status": "OK", "free": "15.2 GB",
+ "snapshots": [{"name": "2026-11-22_10-00-00", "tags": "O", "comment": "Before updates"}, ...],
+ "auto": true, "reset_pending": null}
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}
+CFG = "/etc/timeshift/timeshift.json"
+
+
+def main():
+    res = {"timeshift": bool(shutil.which("timeshift", path=ENV["PATH"])), "uuid": "", "status": "", "free": "",
+           "snapshots": [], "auto": not os.path.exists("/etc/pine/no-auto-restore-point"),
+           "reset_pending": None, "error": ""}
+    try:
+        with open("/var/lib/pine/reset-pending") as f:
+            res["reset_pending"] = f.read().strip() or "keep"
+    except OSError:
+        pass
+    try:
+        with open(CFG) as f:
+            res["uuid"] = json.load(f).get("backup_device_uuid", "") or ""
+    except (OSError, ValueError, AttributeError):
+        pass
+    if res["timeshift"] and res["uuid"]:
+        try:
+            p = subprocess.run(["timeshift", "--list", "--scripted"], capture_output=True, text=True, env=ENV,
+                               timeout=180)
+            out, err = p.stdout, p.stderr
+        except (OSError, subprocess.TimeoutExpired) as ex:
+            out, err, res["error"] = "", "", str(ex)
+        m = re.search(r"^Status\s*:\s*(.+)$", out, re.M)
+        res["status"] = m.group(1).strip() if m else ""
+        m = re.search(r"snapshots?,\s*(.+?)\s+free", out)
+        res["free"] = m.group(1).strip() if m else ""
+        for line in out.splitlines():
+            m = re.match(r"^\s*\d+\s+>\s+(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d)\s+([OBHDWM]*)\s*(.*)$", line)
+            if m:
+                res["snapshots"].append({"name": m.group(1), "tags": m.group(2), "comment": m.group(3).strip()})
+        if not res["status"] and re.search(r"not (found|mounted|available)", (out + err).lower()):
+            res["status"] = "Device not found"
+    print(json.dumps(res))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,49 @@
+#!/usr/bin/python3
+"""Pine OS: the firewall's state as JSON, for Settings > Network & internet > Firewall.
+Run through pkexec (no password: org.pineos.firewall.status). Changes nothing.
+
+{"installed": true, "enabled": true, "incoming": "deny", "outgoing": "allow", "routed": "deny",
+ "logging": "low", "rules": ["ufw allow 1714:1764/tcp comment 'Phone Link'", ...]}
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}
+POLICY = {"DROP": "deny", "ACCEPT": "allow", "REJECT": "reject"}
+
+
+def conf(path, key, default=""):
+    try:
+        with open(path) as f:
+            m = re.search(rf'^{key}="?([^"\n]*)"?', f.read(), re.M)
+            return m.group(1).strip() if m else default
+    except OSError:
+        return default
+
+
+def main():
+    if not shutil.which("ufw", path=ENV["PATH"]):
+        print(json.dumps({"installed": False}))
+        return 0
+    p = subprocess.run(["ufw", "show", "added"], capture_output=True, text=True, env=ENV, timeout=60)
+    rules = [l.strip() for l in p.stdout.splitlines() if l.strip().startswith("ufw ")]
+    st = subprocess.run(["ufw", "status"], capture_output=True, text=True, env=ENV, timeout=60).stdout
+    print(json.dumps({
+        "installed": True,
+        "enabled": "Status: active" in st,
+        "incoming": POLICY.get(conf("/etc/default/ufw", "DEFAULT_INPUT_POLICY", "DROP"), "deny"),
+        "outgoing": POLICY.get(conf("/etc/default/ufw", "DEFAULT_OUTPUT_POLICY", "ACCEPT"), "allow"),
+        "routed": POLICY.get(conf("/etc/default/ufw", "DEFAULT_FORWARD_POLICY", "DROP"), "deny"),
+        "logging": conf("/etc/ufw/ufw.conf", "LOGLEVEL", "low") or "off",
+        "rules": rules,
+        "error": p.stderr.strip() if p.returncode else "",
+    }))
+    return 0
+
+
+if __name__ == "__main__":
+    os.umask(0o022)
+    raise SystemExit(main())

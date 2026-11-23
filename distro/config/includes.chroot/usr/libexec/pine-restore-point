@@ -1,11 +1,15 @@
 #!/bin/sh
 # Pine OS: a restore point (Timeshift) before packages change, at most once a day.
 # apt runs this before installing (Pine Update, App installs, "sudo apt upgrade"):
-# /etc/apt/apt.conf.d/80pine-restore-point. Only when Timeshift has been set up
-# (Settings > Pine Update > Restore points); never stops the update.
+# /etc/apt/apt.conf.d/80pine-restore-point. Only when restore points are set up
+# (Settings > System > Recovery) and "before updates" is on; never stops the update.
+# Disk space matters: only the newest 3 of these automatic restore points are kept
+# (the ones made by hand stay until the user deletes them).
 CFG=/etc/timeshift/timeshift.json
 STAMP=/var/lib/pine/last-restore-point
+KEEP=3
 [ -f "$CFG" ] || exit 0
+[ -f /etc/pine/no-auto-restore-point ] && exit 0
 command -v timeshift >/dev/null 2>&1 || exit 0
 # Timeshift set up but without a backup disk chosen: nothing to do
 grep -q '"backup_device_uuid" *: *"[^"]' "$CFG" || exit 0
@@ -16,6 +20,13 @@ mkdir -p /var/lib/pine
 echo "Pine OS: making a restore point before the update (Timeshift)..."
 if timeshift --create --comments "Before updates" --tags D --scripted >/var/log/pine-restore-point.log 2>&1; then
     touch "$STAMP"
+    # automatic ones ("Before updates", tag D), oldest first: delete all but the newest $KEEP
+    timeshift --list --scripted 2>/dev/null \
+        | awk '$2 == ">" && $4 ~ /D/ && /Before updates/ {print $3}' \
+        | head -n -$KEEP \
+        | while read -r snap; do
+              timeshift --delete --snapshot "$snap" --scripted >>/var/log/pine-restore-point.log 2>&1 || true
+          done
 else
     echo "Pine OS: no restore point this time (see /var/log/pine-restore-point.log)"
 fi

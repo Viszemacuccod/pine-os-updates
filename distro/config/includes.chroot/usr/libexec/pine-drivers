@@ -1,0 +1,119 @@
+#!/usr/bin/python3
+"""Pine OS: installs and removes drivers for Settings > Devices > Drivers.
+Run through pkexec (administrator password, remembered for a few minutes).
+
+  pine-drivers install PKG...   apt-get install (after refreshing the package lists)
+  pine-drivers remove PKG...    apt-get purge, then the packages nothing needs any more
+  pine-drivers mok-enroll       Secure Boot: asks the firmware to approve the key that signs
+                                drivers built on this computer (DKMS). The one-time code comes
+                                on stdin; it is typed once more in the blue screen at the next start.
+
+Progress lines on stdout: "PROGRESS <0-100> <what>". "MOK_NEEDED" when a driver was built and
+Secure Boot needs its key approved. Driver packages installed here are listed in
+/var/lib/pine/drivers.list (Reset this PC keeps them).
+"""
+import os
+import re
+import subprocess
+import sys
+
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive",
+       "APT_LISTCHANGES_FRONTEND": "none"}
+APT = ["apt-get", "-y", "-q", "-o", "APT::Status-Fd=1", "-o", "Dpkg::Options::=--force-confdef",
+       "-o", "Dpkg::Options::=--force-confold"]
+NAME = re.compile(r"^[a-z0-9][a-z0-9+.\-]{0,100}(:i386|:amd64)?$")
+LIST = "/var/lib/pine/drivers.list"
+MOK = "/var/lib/dkms/mok.pub"
+
+
+def say(pct, text):
+    print(f"PROGRESS {int(pct)} {text}", flush=True)
+
+
+def fail(msg):
+    print(msg, file=sys.stderr, flush=True)
+    raise SystemExit(1)
+
+
+def apt(args, lo, hi, what):
+    """Run apt-get, turning its status lines into progress between lo and hi."""
+    p = subprocess.Popen(APT + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV)
+    tail = []
+    for line in p.stdout:
+        m = re.match(r"^(dlstatus|pmstatus):[^:]*:([\d.]+):(.*)$", line.strip())
+        if m:
+            share = float(m.group(2)) / 100
+            # downloading is the first half, installing the second
+            share = share / 2 if m.group(1) == "dlstatus" else 0.5 + share / 2
+            say(lo + (hi - lo) * share, m.group(3).strip() or what)
+        else:
+            tail = (tail + [line.rstrip()])[-15:]
+    if p.wait() != 0:
+        fail("\n".join(l for l in tail if l.startswith(("E:", "W:", "dpkg"))) or "\n".join(tail[-5:]))
+
+
+def names(args):
+    if not args or len(args) > 40 or not all(NAME.match(a) for a in args):
+        fail("not a list of package names")
+    return args
+
+
+def remember(pkgs, add):
+    os.makedirs(os.path.dirname(LIST), exist_ok=True)
+    try:
+        with open(LIST) as f:
+            have = [l.strip() for l in f if l.strip()]
+    except OSError:
+        have = []
+    have = sorted(set(have) | set(pkgs)) if add else [p for p in have if p not in pkgs]
+    with open(LIST, "w") as f:
+        f.write("".join(p + "\n" for p in have))
+
+
+def secure_boot_needs_key():
+    try:
+        sb = subprocess.run(["mokutil", "--sb-state"], capture_output=True, text=True, env=ENV, timeout=30).stdout
+        if "SecureBoot enabled" not in sb or not os.path.exists(MOK):
+            return False
+        t = subprocess.run(["mokutil", "--test-key", MOK], capture_output=True, text=True, env=ENV, timeout=30)
+        return "already enrolled" not in (t.stdout + t.stderr)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def main():
+    os.umask(0o022)
+    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    if cmd == "install":
+        pkgs = names(args)
+        if any(p.endswith(":i386") for p in pkgs):
+            subprocess.run(["dpkg", "--add-architecture", "i386"], env=ENV)
+        say(2, "Refreshing the package lists")
+        apt(["update"], 2, 12, "Refreshing the package lists")
+        apt(["install", "--no-install-recommends"] + pkgs, 12, 100, "Installing")
+        remember(pkgs, True)
+        if any("dkms" in p or p.startswith("nvidia") for p in pkgs) and secure_boot_needs_key():
+            print("MOK_NEEDED", flush=True)
+    elif cmd == "remove":
+        pkgs = names(args)
+        say(5, "Removing")
+        apt(["purge"] + pkgs, 5, 70, "Removing")
+        apt(["autoremove", "--purge"], 70, 100, "Tidying up")
+        remember(pkgs, False)
+    elif cmd == "mok-enroll":
+        code = sys.stdin.readline().strip()
+        if not re.fullmatch(r"\d{4,16}", code):
+            fail("The code must be 4 to 16 digits")
+        if not os.path.exists(MOK):
+            fail("There is no driver key on this computer yet")
+        p = subprocess.run(["mokutil", "--import", MOK], input=f"{code}\n{code}\n", capture_output=True,
+                           text=True, env=ENV, timeout=60)
+        if p.returncode != 0:
+            fail((p.stderr or p.stdout).strip() or "mokutil failed")
+    else:
+        fail("usage: pine-drivers install|remove PKG... | mok-enroll")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

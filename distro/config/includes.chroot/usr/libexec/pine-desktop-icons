@@ -7,4 +7,27 @@ xfconf-query -c xfce4-desktop -p /desktop-icons/style -n -t int -s 0 2>/dev/null
 # Settings > Personalization > Desktop icons turns this off
 [ "$(gsettings get org.nemo.desktop show-desktop-icons 2>/dev/null)" = "false" ] && exit 0
 pgrep -u "$(id -u)" -x nemo-desktop >/dev/null && exit 0
+
+# Like Windows: icons stay where they are dragged, snapped to the grid (Auto-arrange off,
+# Keep aligned on). Once per account, so a later choice in the desktop's right-click menu stays.
+# shortcut: assumes Nemo's "desktop-monitor-N" groups in ~/.config/nemo/desktop-metadata; check on a live system
+STAMP="${XDG_CONFIG_HOME:-$HOME/.config}/pine/desktop-free-placement"
+if [ ! -e "$STAMP" ]; then
+    python3 - <<'EOF' && mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+import os
+from gi.repository import GLib
+path = os.path.join(GLib.get_user_config_dir(), "nemo", "desktop-metadata")
+kf = GLib.KeyFile()
+try:
+    kf.load_from_file(path, GLib.KeyFileFlags.KEEP_COMMENTS)
+except GLib.Error:
+    pass
+for n in range(4):
+    group = f"desktop-monitor-{n}"
+    kf.set_string(group, "nemo-icon-view-auto-layout", "false")
+    kf.set_string(group, "nemo-icon-view-keep-aligned", "true")
+os.makedirs(os.path.dirname(path), exist_ok=True)
+kf.save_to_file(path)
+EOF
+fi
 exec nemo-desktop

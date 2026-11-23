@@ -1,0 +1,100 @@
+#!/usr/bin/python3
+"""Pine OS: the second half of Reset this PC, at the start after it (pine-reset.service,
+before the sign-in screen). Settings > System > Recovery did the first half (apps, system
+settings) and wrote /var/lib/pine/reset-pending:
+
+  keep   every account loses its settings and app data (the hidden files and folders in its
+         home folder); Documents, Pictures, Desktop... stay
+  all    every account's home folder is emptied
+Then each home gets Pine's fresh defaults (/etc/skel). Accounts and passwords stay.
+Never follows links and never goes into another drive mounted inside a home folder.
+"""
+import os
+import pwd
+import shutil
+import stat
+import subprocess
+import sys
+
+PENDING = "/var/lib/pine/reset-pending"
+
+
+def message(text):
+    print(text, flush=True)
+    subprocess.run(["plymouth", "display-message", f"--text={text}"], capture_output=True)
+
+
+def remove(path, dev):
+    """Delete path (file, link or folder) without leaving its file system."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return
+    if stat.S_ISDIR(st.st_mode):
+        if st.st_dev != dev:          # a drive mounted here: not ours to delete
+            print(f"pine-reset: skipped {path} (another drive)", flush=True)
+            return
+        for name in os.listdir(path):
+            remove(os.path.join(path, name), dev)
+        try:
+            os.rmdir(path)
+        except OSError as ex:
+            print(f"pine-reset: {path}: {ex}", flush=True)
+    else:
+        try:
+            os.unlink(path)
+        except OSError as ex:
+            print(f"pine-reset: {path}: {ex}", flush=True)
+
+
+def copy_skel(home, uid, gid):
+    for root, dirs, files in os.walk("/etc/skel"):
+        rel = os.path.relpath(root, "/etc/skel")
+        target = os.path.normpath(os.path.join(home, rel))
+        os.makedirs(target, exist_ok=True)
+        os.chown(target, uid, gid)
+        for f in files:
+            dst = os.path.join(target, f)
+            if os.path.lexists(dst):
+                continue
+            shutil.copy2(os.path.join(root, f), dst, follow_symlinks=False)
+            os.lchown(dst, uid, gid)
+
+
+def people():
+    for u in pwd.getpwall():
+        if 1000 <= u.pw_uid < 60000 and u.pw_dir.startswith("/home/") and os.path.isdir(u.pw_dir) \
+                and not os.path.islink(u.pw_dir):
+            yield u
+
+
+def main():
+    try:
+        with open(PENDING) as f:
+            mode = f.read().strip()
+    except OSError:
+        return 0
+    if mode not in ("keep", "all"):
+        os.remove(PENDING)
+        return 0
+    message("Resetting this PC… Please wait.")
+    for u in people():
+        home = u.pw_dir
+        dev = os.lstat(home).st_dev
+        for name in os.listdir(home):
+            if mode == "all" or name.startswith("."):
+                remove(os.path.join(home, name), dev)
+        copy_skel(home, u.pw_uid, u.pw_gid)
+        if mode == "all":
+            for p in (f"/var/lib/AccountsService/icons/{u.pw_name}",):
+                if os.path.lexists(p) and not os.path.isdir(p):
+                    os.unlink(p)
+        print(f"pine-reset: {u.pw_name} done ({mode})", flush=True)
+    os.remove(PENDING)
+    subprocess.run(["systemctl", "disable", "pine-reset.service"], capture_output=True)
+    message("This PC is reset.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

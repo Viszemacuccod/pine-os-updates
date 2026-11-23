@@ -2,6 +2,16 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.8
+- Drivers in Settings > Devices > Drivers: Pine OS finds what this computer needs (graphics, Wi-Fi, sound, printers and scanners, fingerprint readers, game controllers, virtual machines, missing firmware) and installs it with one click. With Secure Boot on, it guides you through approving drivers like NVIDIA's
+- Firewall in Settings > Network & internet > Firewall: on by default on new installs; open or block any port (TCP, UDP or both), for incoming or outgoing connections, from any address
+- Recovery in Settings > System > Recovery: make your own restore points, go back to one, or reset this PC (keep your files, or remove everything)
+- Pine Update shows the version you have and the new one (for example 0.8.7-stable, current version, and 0.8.8-beta, new version)
+- Quick Settings and the notification center open and close smoothly: they fade in and rise from the taskbar
+- Quick Settings, the notification center, the power menu, Alt+Tab and pop-up notifications look like Pine Settings
+- Sound works on more laptops (Intel SOF sound firmware is included)
+- Desktop icons can be dragged to any box on the desktop and stay there, like on Windows (before, they jumped back)
+
 ## 0.8.7
 - A new sign-in and lock screen: a big clock, then your picture and password in the middle, the people on this computer at the bottom left, keyboard layout, network, accessibility and power at the bottom right
 - One power button in the Start menu: Lock, Sleep, Sign out, Restart and Shut down appear in the middle of the screen. Ctrl+Alt+Delete and the computer's own power button open it too

@@ -312,4 +312,4 @@ SEARCH += [(t, s, "personal") for t, s in (
     ("Mode", "Dark mode, light mode, night, theme"),
     ("Animation effects", "Animations, transitions, motion, effects, smooth"),
     ("Accent color", "Color, theme, highlight"), ("Background", "Wallpaper, desktop picture"),
-    ("Desktop icons", "Home, trash on desktop"), ("Font", "Typeface, letters"))]
+    ("Desktop icons", "Home, trash on desktop, icons, grid, move icons"), ("Font", "Typeface, letters"))]

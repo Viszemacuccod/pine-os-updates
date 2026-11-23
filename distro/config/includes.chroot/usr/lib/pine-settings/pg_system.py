@@ -50,6 +50,7 @@ def build_system():
         c.row("Notifications", "Do not disturb, where alerts appear", "preferences-system-notifications-symbolic", nav="notifications"),
         c.row("Power" + (" & battery" if has_battery() else ""), "Screen off, sleep, power button", "system-shutdown-symbolic", nav="power"),
         c.row("Storage", "Free space, clean up, USB drives", "drive-harddisk-symbolic", nav="storage"),
+        c.row("Recovery", "Restore points, reset this PC", "document-revert-symbolic", nav="recovery"),
         c.row("About", "Device specifications, Pine OS version", "help-about-symbolic", nav="about"),
     ]
     return c.page("System", c.hero("computer-symbolic", host, device_model(), rename), c.group(rows=rows))

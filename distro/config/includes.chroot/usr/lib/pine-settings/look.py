@@ -25,6 +25,9 @@ def theme_css(accent, mode="dark"):
 .pine-pill {{ background-color: color-mix(in srgb, {accent} 18%, transparent);
              color: color-mix(in srgb, {accent} {80 if mode == 'dark' else 60}%, {mix}); border-radius: 5px;
              padding: 2px 10px; font-size: 0.85em; font-weight: 600; }}
+.pine-pill.pine-pill-dim {{ background-color: color-mix(in srgb, currentColor 10%, transparent); color: inherit; opacity: 0.75; }}
+.pine-pill.pine-warn {{ background-color: rgba(255, 179, 92, 0.16); color: {'#ffb35c' if mode == 'dark' else '#9a5a00'}; }}
+.pine-mono {{ font-family: monospace; font-size: 0.9em; }}
 .pine-usercard {{ padding: 10px 8px; border-radius: 5px; }}
 .pine-swatch {{ min-width: 30px; min-height: 30px; padding: 0; border-radius: 5px; }}
 .pine-swatch.selected {{ box-shadow: 0 0 0 2px {v['window']}, 0 0 0 4px {v['fg']}; }}

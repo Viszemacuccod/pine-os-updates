@@ -1,0 +1,13 @@
+[Unit]
+Description=Pine OS: turn the firewall on (first start of a new installation)
+# Only new installations: the ISO build enables this unit, Pine updates don't.
+After=ufw.service
+ConditionPathExists=!/var/lib/pine/firewall-setup-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/pine-firewall defaults
+ExecStartPost=/bin/sh -c 'mkdir -p /var/lib/pine && touch /var/lib/pine/firewall-setup-done'
+
+[Install]
+WantedBy=multi-user.target

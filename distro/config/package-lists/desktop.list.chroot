@@ -160,6 +160,13 @@ unattended-upgrades
 fwupd
 isenkram-cli
 
+# --- Drivers (Settings > Devices > Drivers) ---
+# which NVIDIA driver a graphics card needs; mokutil approves drivers built here for Secure Boot
+nvidia-detect
+mokutil
+# --- Firewall (Settings > Network & internet > Firewall): on by default, incoming blocked ---
+ufw
+
 # --- Installer (live session only; removed from the installed system) ---
 calamares
 calamares-settings-debian
@@ -205,5 +212,7 @@ firmware-iwlwifi
 firmware-realtek
 firmware-atheros
 firmware-brcm80211
+# sound on most laptops from 2019 on (Intel SOF)
+firmware-sof-signed
 intel-microcode
 amd64-microcode

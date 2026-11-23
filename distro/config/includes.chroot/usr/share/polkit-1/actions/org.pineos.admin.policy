@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Pine Settings' helpers (pkexec). Looking costs no password (firewall rules, restore
+     points, missing firmware); changing something asks for the administrator password once
+     and is remembered for a few minutes, so several changes in a row ask only once. -->
+<policyconfig>
+  <vendor>Pine OS</vendor>
+
+  <action id="org.pineos.firewall.status">
+    <description>Show the firewall rules</description>
+    <message>Showing the firewall rules needs no password</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-firewall-status</annotate>
+  </action>
+  <action id="org.pineos.firewall">
+    <description>Change the firewall</description>
+    <message>Changing the firewall needs the administrator password</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-firewall</annotate>
+  </action>
+
+  <action id="org.pineos.drivers.scan">
+    <description>Look for missing drivers and firmware</description>
+    <message>Looking for missing firmware needs no password</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-drivers-scan</annotate>
+  </action>
+  <action id="org.pineos.drivers">
+    <description>Install or remove drivers</description>
+    <message>Installing or removing drivers needs the administrator password</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-drivers</annotate>
+  </action>
+
+  <action id="org.pineos.recovery.status">
+    <description>Show restore points</description>
+    <message>Showing restore points needs no password</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-recovery-status</annotate>
+  </action>
+  <action id="org.pineos.recovery">
+    <description>Make or use restore points, reset this PC</description>
+    <message>Restore points and resetting this PC need the administrator password</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-recovery</annotate>
+  </action>
+</policyconfig>

@@ -148,6 +148,8 @@ DEVICES_TITLE = "Bluetooth & devices" if has_bluetooth() else "Devices"
 
 def build_devices():
     others = c.group("Other devices" if has_bluetooth() else None, None, [
+        c.row("Drivers", "Graphics, Wi-Fi, sound, printers and everything else this computer needs",
+              "application-x-firmware-symbolic", nav="drivers"),
         c.row("Printers & scanners", "Add, remove, set the default printer", "printer-symbolic", nav="printers"),
         c.row("Mouse & touchpad", "Pointer speed, scrolling, primary button, taps", "input-mouse-symbolic", nav="mouse"),
         c.row("Keyboard", "Key repeat, Num Lock, layouts", "input-keyboard-symbolic", nav="keyboard"),

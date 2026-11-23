@@ -35,6 +35,19 @@ tar -C "$SRC" --exclude='__pycache__' \
     --exclude=./usr/lib/systemd/system/pine-installer-mode.service \
     --exclude=./usr/lib/os-release \
     -cf - . | tar -C "$PKG" -xf -
+# The Pine update source and its key. tools/build.sh makes these two files for the ISO as well,
+# but only after this package is built, and they are not in git: the package must ALWAYS carry them.
+# Without them an update would delete them (the older package owns them) and stop every later update.
+if [ -n "$PINE_REPO_URL" ] && [ -n "$PINE_REPO_KEY" ]; then
+    mkdir -p "$PKG/etc/apt/sources.list.d" "$PKG/usr/share/keyrings"
+    printf 'Types: deb\nURIs: %s\nSuites: pine\nComponents: main\nSigned-By: /usr/share/keyrings/pine-archive-keyring.gpg\n' \
+        "$PINE_REPO_URL" > "$PKG/etc/apt/sources.list.d/pine.sources"
+    gpg --export "$PINE_REPO_KEY" > "$PKG/usr/share/keyrings/pine-archive-keyring.gpg" 2>/dev/null || true
+    if [ ! -s "$PKG/usr/share/keyrings/pine-archive-keyring.gpg" ]; then
+        echo "error: the public key $PINE_REPO_KEY is not in gpg. Import it: gpg --import keys/pine-os-archive-key-PUBLIC.asc"
+        exit 1
+    fi
+fi
 mkdir -p "$PKG/usr/share/pine"
 cp "$SRC/usr/lib/os-release" "$PKG/usr/share/pine/os-release"
 sed -i -E \
@@ -93,7 +106,9 @@ Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo
  file-roller, nemo-fileroller, 7zip, unar, zip, unzip, wmctrl, xdotool, fonts-inter, gettext-base, libglib2.0-bin,
  7zip-rar, unrar, bzip2, xz-utils, zstd, lzip, lz4, lzop, lrzip, brotli, ncompress, cabextract,
  arj, lhasa, unace, unalz, rpm2cpio, binutils, wine, wine64, fonts-wine, wine-binfmt, binfmt-support,
- winetricks, zenity, icoextract-thumbnailer, gamemode, timeshift, gir1.2-lightdm-1, slick-greeter
+ winetricks, zenity, icoextract-thumbnailer, gamemode, timeshift, gir1.2-lightdm-1, slick-greeter,
+ ufw, mokutil, pciutils, usbutils, isenkram-cli
+Recommends: nvidia-detect, firmware-sof-signed
 Section: x11
 Priority: optional
 Description: Pine OS desktop: settings, Quick Settings, themes and setup
@@ -101,6 +116,7 @@ Description: Pine OS desktop: settings, Quick Settings, themes and setup
  window frames and boot screens, and how the Pine desktop is set up (taskbar, Files,
  Windows programs, archives, updates). Updating this package brings the changes of a
  new Pine OS version to an installed system.
+Pine-Version-Name: $FULL
 $NEWS_FIELDS
 EOF
 
@@ -148,6 +164,16 @@ Name=org.xfce.FileManager
 Exec=/usr/libexec/pine-filemanager-bridge
 SVC
 systemctl --global mask thunar.service 2>/dev/null || true
+# Reset this PC (Settings > System > Recovery) finishes at the next start. The firewall is
+# installed on updated systems but stays as it was (only new installs have it on by default).
+systemctl enable pine-reset.service 2>/dev/null || true
+# Apps that came with Pine OS: Reset this PC keeps them. Systems installed before 0.8.8 have
+# no list from the ISO: what is installed now counts as Pine's (nothing is removed by mistake).
+mkdir -p /var/lib/pine
+if [ ! -f /usr/share/pine/base-packages ] && [ ! -f /var/lib/pine/base-packages ]; then
+    apt-mark showmanual > /var/lib/pine/base-packages 2>/dev/null || true
+    flatpak list --system --app --columns=application > /var/lib/pine/base-flatpaks 2>/dev/null || true
+fi
 # Boot menu settings (hidden menu, restart into Windows)
 if [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
     update-grub 2>/dev/null || true

@@ -1,0 +1,54 @@
+#!/usr/bin/python3
+"""Pine OS: what Settings > Devices > Drivers can't see as a normal user, as JSON.
+Run through pkexec (no password: org.pineos.drivers.scan). Changes nothing.
+
+  missing_firmware  firmware files the kernel asked for and didn't find (this start)
+  secure_boot       Secure Boot is on
+  mok_enrolled      the key that signs drivers built here (DKMS) is approved (None: no key yet)
+  mok_pending       a key waits for approval at the next start
+"""
+import json
+import os
+import re
+import subprocess
+
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}
+MOK = "/var/lib/dkms/mok.pub"
+PATTERNS = [re.compile(r"Direct firmware load for (\S+) failed"),
+            re.compile(r"firmware: failed to load (\S+)"),
+            re.compile(r"[Ff]ailed to load firmware[: ]+\"?([\w./+-]+\.(?:bin|ucode|fw|sbin|hcd|pnvm|zst|xz))")]
+
+
+def run(cmd):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, env=ENV, timeout=60)
+        return p.returncode, p.stdout + p.stderr
+    except (OSError, subprocess.TimeoutExpired):
+        return 127, ""
+
+
+def main():
+    _, log = run(["journalctl", "-k", "-b", "-o", "cat", "--no-pager"])
+    missing = []
+    for line in log.splitlines():
+        for p in PATTERNS:
+            m = p.search(line)
+            if m:
+                f = m.group(1).rstrip(".,:)\"'")
+                # the kernel tries several versions of some files and is fine with one of them
+                if f not in missing and not os.path.exists("/lib/firmware/" + f):
+                    missing.append(f)
+                break
+    _, sb = run(["mokutil", "--sb-state"])
+    enrolled = None
+    if os.path.exists(MOK):
+        _, t = run(["mokutil", "--test-key", MOK])
+        enrolled = "already enrolled" in t
+    _, new = run(["mokutil", "--list-new"])
+    print(json.dumps({"missing_firmware": missing[:60], "secure_boot": "SecureBoot enabled" in sb,
+                      "mok_enrolled": enrolled, "mok_pending": "Subject" in new or "SHA1" in new}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

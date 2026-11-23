@@ -36,9 +36,13 @@ HELPERS = {
     "label": ([0], []), "Tile": ([1], []), "flat_button": ([0], []), "sub_page": ([0, 2], []),
     "set_tooltip_text": ([0], []), "_": ([0], []), "Label": ([], ["label"]), "Button": ([], ["label"]),
     "set": ([1], []),       # Quick Settings tiles: tile.set(on, "Connected", ...)
+    # 0.8.8: Drivers (drivers_db.option, N_ marks plain text), Firewall's rule dialog, Pine Update
+    "option": ([1, 2], []), "N_": ([0], []), "combo": ([0, 1, 4], []), "entry": ([0], []),
+    "caption": ([0], []), "policy_row": ([0, 1], []), "version_pill": ([0], []),
 }
 # module-level lists and names whose strings are shown (sidebar, page titles, default apps)
-NAMES = {"NAV", "DEVICES_TITLE", "DEFAULTS", "LAYOUTS"}
+NAMES = {"NAV", "DEVICES_TITLE", "DEFAULTS", "LAYOUTS",
+         "CATEGORIES", "POLICIES", "LOGGING", "ACTION_LABELS", "PROTO_LABELS"}
 
 
 def is_icon_name(s):
