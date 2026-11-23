@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""Pine OS: installs updates for Settings > Pine Update. Run through pkexec (administrator
+password, remembered for a few minutes). It is plain apt, like "sudo apt upgrade":
+PackageKit refused to ask for the password on some systems ("Failed to obtain authentication").
+
+  pine-apt upgrade             every update (also the ones that need new packages)
+  pine-apt upgrade PKG...      only these packages (and what they newly need)
+
+Progress goes to stdout as apt's status lines (dlstatus / pmstatus: percentage). Exit code
+is apt's own.
+"""
+import os
+import re
+import subprocess
+import sys
+
+NAME = re.compile(r"^[a-z0-9][a-z0-9+.\-]*(:[a-z0-9\-]+)?$")   # never "-..." (an option)
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
+APT = ["apt-get", "-y", "-o", "APT::Status-Fd=1", "-o", "DPkg::Lock::Timeout=120",
+       "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] != "upgrade":
+        print("usage: pine-apt upgrade [PACKAGE...]", file=sys.stderr)
+        return 2
+    names = sys.argv[2:]
+    if not all(NAME.match(n) for n in names):
+        print("E: bad package name", file=sys.stderr)
+        return 2
+    # finish what an interrupted install left half done
+    subprocess.run(["dpkg", "--configure", "-a", "--force-confdef", "--force-confold"], env=ENV,
+                   stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    cmd = APT + (["install", "--only-upgrade"] + names if names else ["--with-new-pkgs", "upgrade"])
+    return subprocess.run(cmd, env=ENV, stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

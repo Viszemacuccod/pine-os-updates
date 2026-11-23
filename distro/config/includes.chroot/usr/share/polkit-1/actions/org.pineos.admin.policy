@@ -33,6 +33,13 @@
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-drivers</annotate>
   </action>
 
+  <action id="org.pineos.update">
+    <description>Install updates</description>
+    <message>Installing updates needs the administrator password</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pine-apt</annotate>
+  </action>
+
   <action id="org.pineos.recovery.status">
     <description>Show restore points</description>
     <message>Showing restore points needs no password</message>

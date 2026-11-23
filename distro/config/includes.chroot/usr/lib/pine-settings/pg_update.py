@@ -29,6 +29,9 @@ AUTO_FILE = "/etc/apt/apt.conf.d/20auto-upgrades"
 WHY = "Updates are being installed. Please wait until they finish."
 
 PINE_PKG = "pine-desktop"
+# Installing goes through plain apt as root (pkexec): PackageKit's own password request failed
+# on installed systems ("Failed to obtain authentication"), "sudo apt upgrade" never did
+UPDATE_HELPER = "/usr/libexec/pine-apt"
 STATE = {"phase": "idle", "checked": None, "error": None,
          "system": [], "apps": [], "drivers": [], "firmware": [], "pine": None,
          "task": "", "fraction": None, "ui": None}
@@ -209,8 +212,6 @@ def run_step(cmd, task, share=(0.0, 1.0)):
     """Run one install command, turning its output into progress. Returns the exit code."""
     set_progress(task, share[0])
     try:
-        # (no --noninteractive for pkcon: it would also stop the password dialog, and installing
-        # needs the administrator password; -y answers pkcon's own questions)
         p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              text=True, env=dict(os.environ, LC_ALL="C.UTF-8"))
     except OSError:
@@ -219,16 +220,17 @@ def run_step(cmd, task, share=(0.0, 1.0)):
     output = []
     for line in p.stdout:
         output.append(line)
-        m = re.search(r"Percentage:\s*(\d+)", line) or re.search(r"(\d+)%", line)
+        # apt's status lines ("dlstatus:1:23.5:Downloading", "pmstatus:pkg:80:Installing pkg")
+        m = re.match(r"^(?:dl|pm)status:[^:]*:(\d+)(?:\.\d+)?:(.*)", line) or re.search(r"Percentage:\s*(\d+)", line)
         if m:
             set_progress(None, lo + (hi - lo) * int(m.group(1)) / 100)
-        s = re.search(r"Status:\s*(.+)", line)
-        if s:
-            set_progress(f"{task} ({s.group(1).strip().lower()})", STATE["fraction"])
+            if m.lastindex and m.lastindex > 1 and m.group(2).strip():
+                set_progress(f"{task} ({m.group(2).strip().lower()})", STATE["fraction"])
     rc = p.wait()
     text = "".join(output)
-    if "authentication" in text.lower() and FAILED.search(text):
+    if rc in (126, 127) and cmd[0] == "pkexec":       # pkexec: password refused / cancelled
         STATE["why"] = c._("The administrator password was not given.")
+        return 1
     return rc if pk_ok(rc, text) else 1
 
 
@@ -246,7 +248,7 @@ def install(what):
             if what == "all":
                 steps = []
                 if STATE["system"]:
-                    cmd = ["pkcon", "update", "-y", "--plain"]
+                    cmd = ["pkexec", UPDATE_HELPER, "upgrade"]
                     if STATE["pine"]:
                         # by name, so the new Pine OS version waits for its own button
                         cmd += [p["name"] for p in STATE["system"]]
@@ -257,7 +259,7 @@ def install(what):
                     share = (i / len(steps), (i + 1) / len(steps))
                     ok = run_step(cmd, task, share) in (0, 5) and ok   # 5 = nothing to do
             elif what == "pine":
-                ok = run_step(["pkcon", "update", "-y", "--plain", PINE_PKG],
+                ok = run_step(["pkexec", UPDATE_HELPER, "upgrade", PINE_PKG],
                               "Updating Pine OS") in (0, 5)
             elif what[0] == "firmware":
                 ok = run_step(["fwupdmgr", "update", what[1]["id"], "-y", "--no-reboot-check"],

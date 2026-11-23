@@ -2,6 +2,9 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.8.2
+- Fixed: Pine Update could not install updates ("Pine OS was not updated"); it now installs them the same way "sudo apt upgrade" does and asks for your password once
+
 ## 0.8.8.1
 - Fixed: on the sign-in screen the password box did nothing (Enter and the arrow button were ignored) because the list of people was empty
 - The sign-in screen's background blur is smooth now, and the lock screen clock sits bottom left, no longer over the logo

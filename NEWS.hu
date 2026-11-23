@@ -1,6 +1,9 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.8.2
+- Javítva: a Pine Update nem tudta telepíteni a frissítéseket („A Pine OS nem frissült”); mostantól úgy telepít, mint a „sudo apt upgrade”, és egyszer kéri a jelszavadat
+
 ## 0.8.8.1
 - Javítva: a bejelentkező képernyőn a jelszómező nem csinált semmit (az Enter és a nyíl gomb hatástalan volt), mert üres volt a felhasználók listája
 - A bejelentkező képernyő háttérelmosása sima lett, a zárolt képernyő órája pedig balra lent van, nem a logó fölött
