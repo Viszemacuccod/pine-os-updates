@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Media Player
+Name[hu]=Médialejátszó
+Name[de]=Medienwiedergabe
+Comment=Play videos and music
+Keywords=video;audio;music;movie;player;mp4;mp3;
+Exec=pine-mediaplayer %U
+Icon=applications-multimedia
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.MediaPlayer
+MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/mpeg;audio/mpeg;audio/flac;audio/ogg;audio/x-vorbis+ogg;audio/x-wav;audio/mp4;
+Categories=AudioVideo;Player;

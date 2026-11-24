@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Name[hu]=Feladatkezelő
+Name[de]=Task-Manager
+Comment=See what is running, how busy the computer is, and close apps that do not respond
+Keywords=task manager;processes;cpu;memory;kill;end task;performance;
+Exec=pine-taskmgr %u
+Icon=utilities-system-monitor
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.TaskManager
+Categories=System;Monitor;

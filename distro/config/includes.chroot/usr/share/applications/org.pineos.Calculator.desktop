@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Name[hu]=Számológép
+Name[de]=Taschenrechner
+Comment=Standard calculator
+Keywords=calculator;math;calc;
+Exec=pine-calculator
+Icon=accessories-calculator
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Calculator
+Categories=Utility;

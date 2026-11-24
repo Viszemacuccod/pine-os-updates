@@ -1,5 +1,5 @@
 [user]
-pinned=/usr/share/applications/nemo.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/pine/xdg/applications/io.github.kolunmi.Bazaar.desktop;/usr/share/applications/org.pineos.Settings.desktop;/usr/share/applications/xfce4-terminal.desktop;
+pinned=/usr/share/applications/org.pineos.Files.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/applications/org.pineos.AppStore.desktop;/usr/share/applications/org.pineos.Settings.desktop;/usr/share/applications/xfce4-terminal.desktop;
 forceIconSize=true
 iconSize=26
 indicatorColorFromTheme=false

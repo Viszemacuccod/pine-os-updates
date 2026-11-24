@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+Name[hu]=Jegyzetek
+Name[de]=Notizen
+Comment=Quick notes that save themselves
+Keywords=notes;memo;sticky;text;
+Exec=pine-notes
+Icon=accessories-text-editor
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Notes
+Categories=Utility;

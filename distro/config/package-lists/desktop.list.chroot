@@ -217,3 +217,10 @@ firmware-brcm80211
 firmware-sof-signed
 intel-microcode
 amd64-microcode
+# Pine Task Manager draws its graphs with cairo
+python3-gi-cairo
+# Media Player (Gtk.Video) plays through GStreamer
+libgtk-4-media-gstreamer
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-libav

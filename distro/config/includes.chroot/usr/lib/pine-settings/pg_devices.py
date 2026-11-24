@@ -169,8 +169,7 @@ def phone_group():
         btn = c.button("Open", lambda: c.run_async(["flatpak", "run", PHONE_APP]))
         sub = "Send files, see your phone's notifications and texts here"
     else:
-        btn = c.button("Get it", lambda: c.run_async(["flatpak", "run", "io.github.kolunmi.Bazaar",
-                                                       f"appstream://{PHONE_APP}"]), "suggested-action")
+        btn = c.button("Get it", lambda: c.run_async(["pine-appstore", PHONE_APP]), "suggested-action")
         sub = "Install Phone Link from the App Store, then get KDE Connect on your Android phone"
     btn.set_valign(Gtk.Align.CENTER)
     return c.group("Your phone", None, [c.row("Phone Link", sub, "phone-symbolic", btn)])

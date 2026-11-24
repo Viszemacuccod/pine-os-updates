@@ -45,7 +45,8 @@ for l in lines:
         continue
     out.append(l)
     if l == "[Desktop Entry]":
-        out.append("Name=App Store")
+        out.append("NoDisplay=true")   # hidden: Pine's own App Store (pine-appstore) is the menu entry
+        out.append("Name=Bazaar")
         out += [f"Name[{lang}]={name}" for lang, name in generic]
         out.append("Comment=Find and install apps")
         # Bazaar's window says "bazaar" (WM_CLASS), not its app id: without this the

@@ -1,6 +1,13 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.9
+- Új fájlkezelő a Fájlok: elrendezése olyan, mint a Windows Fájlkezelőé: lapok, útvonalsáv, parancssáv (Új, kivágás, másolás, beillesztés, átnevezés, törlés, Rendezés, Nézet), balra a Gyors elérés és a Ez a gép, jobbra Részletek panel, alul állapotsor
+- Új a Feladatkezelő (Ctrl+Shift+Esc): Folyamatok csoportosított alkalmazásokkal és Feladat befejezése / Kényszerített bezárás, Teljesítmény grafikonok a processzorról, memóriáról, lemezről és hálózatról, Alkalmazások előzményei, Indítási alkalmazások, Felhasználók, Részletek és Szolgáltatások
+- Új az Alkalmazásbolt: ajánlatok és kategóriák, keresés az összes alkalmazás között, Telepítés / Megnyitás / Eltávolítás, valamint Telepítve és Frissítések oldal
+- Új alkalmazások: Számológép, Jegyzetek, Képnézegető és Médialejátszó
+- A Hálózat és Wi-Fi, a Bluetooth és eszközök, a Hang, a Nyomtatók és szkennerek, a Visszaállítási pontok, a Frissítések és a Kijelző a Start menüből külön ablakban is megnyílik, ugyanazokkal az oldalakkal, mint a Beállításokban
+- A Terminál Pine színeiben, a Szövegszerkesztő menüsor és eszköztár nélkül, a régebbi alkalmazásokban pedig nyugodtabb lapok, menüsorok és eszköztárak
 ## 0.8.8.5
 - Az asztalháttér megmarad a képernyéret vagy a felbontás változtatása után (előfordult, hogy fehér lett)
 - A felbontás változtatásakor a képfrissítési gyakoriság megmarad, ha az új felbontás támogatja, nem ugrik vissza 60 Hz-re

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Image Viewer
+Name[hu]=Képnézegető
+Name[de]=Bildbetrachter
+Comment=View pictures
+Keywords=image;picture;photo;viewer;png;jpg;
+Exec=pine-imageviewer %U
+Icon=image-x-generic
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.ImageViewer
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/tiff;image/svg+xml;image/x-icon;
+Categories=Graphics;Viewer;

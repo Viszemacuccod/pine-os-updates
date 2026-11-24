@@ -1,0 +1,10 @@
+[Configuration]
+MiscMenubarDefault=FALSE
+MiscAlwaysShowTabs=FALSE
+MiscDefaultGeometry=100x30
+MiscConfirmClose=TRUE
+ScrollingBar=TERMINAL_SCROLLBAR_NONE
+ColorForeground=#f2f4f3
+ColorBackground=#0b1215
+ColorCursor=#3ccf7d
+ColorPalette=#1b2429;#ff6b6b;#3ccf7d;#ffd166;#5aa9ff;#c792ea;#4fd6d6;#c9d3ce;#3b474d;#ff8a8a;#6be39b;#ffe08a;#82c0ff;#d9b0f5;#7ee8e8;#f2f4f3

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Restore points
+Name[hu]=Visszaállítási pontok
+Name[de]=Wiederherstellungspunkte
+Comment=Make restore points, go back to one, reset this PC
+Keywords=restore;recovery;backup;reset;snapshot;
+Exec=pine-page recovery
+Icon=document-revert
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.recovery
+Categories=Settings;System;

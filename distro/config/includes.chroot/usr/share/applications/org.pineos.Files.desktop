@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[hu]=Fájlok
+Name[de]=Dateien
+Comment=Browse files and folders
+Keywords=files;folders;explorer;file manager;documents;
+Exec=pine-files %U
+Icon=system-file-manager
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Files
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;

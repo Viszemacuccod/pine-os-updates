@@ -20,11 +20,11 @@
       <property name="XF86WWW" type="string" value="exo-open --launch WebBrowser" />
       <property name="HomePage" type="string" value="exo-open --launch WebBrowser" />
       <property name="XF86Mail" type="string" value="exo-open --launch MailReader" />
-      <property name="&lt;Primary&gt;&lt;Alt&gt;f" type="string" value="nemo" />
+      <property name="&lt;Primary&gt;&lt;Alt&gt;f" type="string" value="pine-files" />
       <property name="&lt;Primary&gt;&lt;Alt&gt;Escape" type="string" value="xkill" />
       <property name="&lt;Alt&gt;&lt;Super&gt;s" type="string" value="orca" />
       <property name="Super_L" type="string" value="/usr/libexec/pine-startguard popup" />
-      <property name="&lt;Super&gt;e" type="string" value="nemo">
+      <property name="&lt;Super&gt;e" type="string" value="pine-files">
         <property name="startup-notify" type="bool" value="true" />
       </property>
       <property name="&lt;Super&gt;l" type="string" value="xflock4">
@@ -36,7 +36,7 @@
       <property name="&lt;Super&gt;r" type="string" value="xfce4-appfinder --collapsed">
         <property name="startup-notify" type="bool" value="true" />
       </property>
-      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="xfce4-taskmanager">
+      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="pine-taskmgr">
         <property name="startup-notify" type="bool" value="true" />
       </property>
       <property name="&lt;Super&gt;&lt;Shift&gt;s" type="string" value="pine-screenshot region" />

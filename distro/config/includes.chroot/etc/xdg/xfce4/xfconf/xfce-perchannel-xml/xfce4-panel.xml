@@ -70,13 +70,13 @@
       <property name="show-command-profile" type="bool" value="false"/>
       <property name="favorites" type="array">
         <value type="string" value="firefox-esr.desktop"/>
-        <value type="string" value="nemo.desktop"/>
-        <value type="string" value="io.github.kolunmi.Bazaar.desktop"/>
+        <value type="string" value="org.pineos.Files.desktop"/>
+        <value type="string" value="org.pineos.AppStore.desktop"/>
         <value type="string" value="org.pineos.Settings.desktop"/>
         <value type="string" value="org.xfce.mousepad.desktop"/>
-        <value type="string" value="org.xfce.ristretto.desktop"/>
+        <value type="string" value="org.pineos.ImageViewer.desktop"/>
         <value type="string" value="atril.desktop"/>
-        <value type="string" value="org.xfce.Parole.desktop"/>
+        <value type="string" value="org.pineos.MediaPlayer.desktop"/>
         <value type="string" value="xfce4-screenshooter.desktop"/>
         <value type="string" value="xfce4-taskmanager.desktop"/>
         <value type="string" value="org.gnome.FileRoller.desktop"/>

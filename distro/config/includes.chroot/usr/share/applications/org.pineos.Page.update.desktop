@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Name[hu]=Frissítések
+Name[de]=Updates
+Comment=Check for and install Pine OS updates
+Keywords=update;upgrade;pine update;
+Exec=pine-page update
+Icon=software-update-available
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.update
+Categories=Settings;System;

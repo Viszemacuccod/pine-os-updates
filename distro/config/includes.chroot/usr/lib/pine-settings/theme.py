@@ -31,7 +31,7 @@ DEFAULT_ACCENT = "#3ccf7d"
 DEFAULT_MODE = "dark"
 # Raise when the generated themes change: users with their own accent color have their own
 # copy (~/.local/share/themes), which sign-in then writes again (pine-settings --apply)
-THEME_VERSION = 4       # 2: see-through selection box, title bar buttons like the frames
+THEME_VERSION = 6     # 2: see-through selection box, title bar buttons like the frames
                         # 3: picom: corner pop-ups, no desktop search box
                         # 4: notifications like Pine Settings; picom: Quick Settings animate themselves
 
@@ -225,6 +225,49 @@ headerbar .title { font-weight: bold; }
   border-radius: 5px;
   background-color: $slider;
 }
+
+/* ---------- GTK 3 apps (Document Viewer, Text Editor, Terminal): calm tabs, flat bars ---------- */
+notebook > header { background-color: @pine_bg; border: none; box-shadow: none; }
+notebook > header.top > tabs > tab { padding: 6px 14px; border: none; background: none; min-height: 0; color: $muted; }
+notebook > header.top > tabs > tab:hover { background-color: $hover_soft; color: $fg; }
+notebook > header.top > tabs > tab:checked { background-color: $hover_soft; color: $fg; box-shadow: inset 0 -2px 0 0 @pine_accent; }
+menubar, .menubar { background-color: @pine_bg; border: none; box-shadow: none; }
+menubar > menuitem, .menubar > menuitem { padding: 4px 10px; border-radius: 5px; }
+menubar > menuitem:hover { background-color: $hover; }
+toolbar, .toolbar, .primary-toolbar, toolbar.primary-toolbar, .inline-toolbar { background-color: @pine_bg; background-image: none; border: none; }
+toolbar button { border: none; background-image: none; background-color: transparent; box-shadow: none; }
+toolbar button:hover { background-color: $hover; }
+toolbar button:checked { background-color: $accent_soft; }
+scrolledwindow.frame, frame > border { border-color: $line; }
+statusbar { color: $muted; }
+
+/* ---------- Files (Nemo): like Windows Explorer ---------- */
+/* Tall, calm rows in the list and the sidebar; selection is a soft accent tint, not a block */
+.nemo-window treeview.view { color: $fg; }
+.nemo-window treeview.view:hover { background-color: $hover_soft; }
+.nemo-window treeview.view:selected, .nemo-window treeview.view:selected:focus,
+.nemo-window iconview:selected, .nemo-window .nemo-window-pane .view:selected {
+  background-color: $accent_soft; color: $fg;
+}
+.nemo-window treeview.view header button { padding: 8px 10px; background-image: none; background-color: @pine_base; border-color: $line; color: $muted; }
+.nemo-window .sidebar, .nemo-window placessidebar, .nemo-window placessidebar list { background-color: @pine_bg; }
+.nemo-window placessidebar row { min-height: 34px; padding: 0 6px; margin: 1px 6px; color: $fg2; }
+.nemo-window placessidebar row:hover { background-color: $hover_soft; }
+.nemo-window placessidebar row:selected, .nemo-window placessidebar row:selected:focus {
+  background-color: $accent_soft; color: $fg; box-shadow: inset 3px 0 0 0 @pine_accent;
+}
+/* Toolbar and path bar: flat buttons, hover tint, the path in a rounded box */
+.nemo-window toolbar, .nemo-window .primary-toolbar { background-color: @pine_bg; border: none; padding: 4px 6px; }
+.nemo-window toolbar button, .nemo-window .primary-toolbar button,
+.nemo-window .nemo-pathbar-button, .nemo-window widget#NemoPathbar button {
+  min-height: 30px; padding: 2px 10px; border: none; background-image: none;
+  background-color: transparent; box-shadow: none; color: $fg2;
+}
+.nemo-window toolbar button:hover, .nemo-window .nemo-pathbar-button:hover { background-color: $hover; color: $fg; }
+.nemo-window toolbar button:checked, .nemo-window .nemo-pathbar-button:checked { background-color: $accent_soft; color: $fg; }
+.nemo-window .nemo-pathbar-button:last-child { font-weight: 600; }
+.nemo-window entry { min-height: 30px; background-color: @pine_raised; border: 1px solid $line; box-shadow: none; }
+.nemo-window statusbar { color: $muted; }
 
 /* ---------- Shape: every corner minimally rounded (5 px), modern and calm ---------- */
 button, entry, spinbutton, combobox button, menubutton button, modelbutton, menuitem,

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Printers & scanners
+Name[hu]=Nyomtatók és szkennerek
+Name[de]=Drucker & Scanner
+Comment=Add and manage printers and scanners
+Keywords=printer;scanner;print;
+Exec=pine-page printers
+Icon=printer
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.printers
+Categories=Settings;System;

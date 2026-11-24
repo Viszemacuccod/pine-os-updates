@@ -124,7 +124,7 @@ def spawn(*argv):
 
 
 def files_open(*names):
-    spawn("nemo", *names)
+    spawn("pine-files", *names)
 
 
 def launch(f, args=()):

@@ -56,9 +56,16 @@ sed -i -E \
     -e "s/^VERSION=.*/VERSION=\"$FULL\"/" \
     "$PKG/usr/share/pine/os-release"
 
+# The Start menu part of hook 9010 (Pine's app names, old apps hidden), for installed systems:
+# postinst runs it. Only up to the line that updates the desktop database: the rest of the
+# hook (icon themes, Thunar services) has its own steps in postinst.
+sed '/^update-desktop-database -q "\$DST"/q' "$ROOT/distro/config/hooks/normal/9010-pine-menu.hook.chroot" \
+    > "$PKG/usr/share/pine/menu-hook.sh"
+
 # Permissions: everything readable, Pine's programs runnable
 find "$PKG" -type d -exec chmod 755 {} +
 find "$PKG" -type f -exec chmod 644 {} +
+chmod 755 "$PKG/usr/share/pine/menu-hook.sh"
 chmod 755 "$PKG"/usr/bin/pine-* "$PKG"/usr/libexec/pine-* "$PKG"/etc/grub.d/05_pine_safe_graphics 2>/dev/null || true
 
 # Settings files under /etc. Pine Update installs with pkcon, whose apt backend answers every
@@ -102,7 +109,7 @@ Version: $V
 Architecture: all
 Maintainer: Pine OS project <pine-os@localhost>
 Installed-Size: $SIZE
-Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom, xinput, x11-utils, mesa-utils,
+Depends: python3, python3-gi, python3-gi-cairo, libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, gstreamer1.0-libav, gir1.2-gdkpixbuf-2.0, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom, xinput, x11-utils, mesa-utils,
  file-roller, nemo-fileroller, 7zip, unar, zip, unzip, wmctrl, xdotool, fonts-inter, gettext-base, libglib2.0-bin,
  7zip-rar, unrar, bzip2, xz-utils, zstd, lzip, lz4, lzop, lrzip, brotli, ncompress, cabextract,
  arj, lhasa, unace, unalz, rpm2cpio, binutils, wine, wine64, fonts-wine, wine-binfmt, binfmt-support,
@@ -141,7 +148,9 @@ fi
 python3 /usr/lib/pine-settings/theme.py --write-themes /usr/share/themes || true
 python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf || true
 # Pre-compiled Python (the apps start faster; a user can't write /usr/lib, so it never happens by itself)
-python3 -m compileall -q /usr/lib/pine-settings /usr/lib/pine-tools /usr/lib/pine-quick /usr/lib/pine-greeter || true
+python3 -m compileall -q /usr/lib/pine-settings /usr/lib/pine-tools /usr/lib/pine-quick /usr/lib/pine-greeter \
+    /usr/lib/pine-files /usr/lib/pine-taskmgr /usr/lib/pine-appstore /usr/lib/pine-calculator /usr/lib/pine-notes \
+    /usr/lib/pine-imageviewer /usr/lib/pine-mediaplayer || true
 # Title bar glyphs in the Pine icon themes (the ISO build does this in hook 9010)
 for t in /usr/share/icons/Pine /usr/share/icons/Pine-Light; do
     if [ -d "$t/scalable/pine" ]; then
@@ -154,6 +163,15 @@ rm -f /var/lib/lightdm/pine-greeter.fails 2>/dev/null || true
 # Settings defaults, menus, fonts
 glib-compile-schemas /usr/share/glib-2.0/schemas || true
 update-desktop-database -q /usr/share/applications 2>/dev/null || true
+# Start menu: Pine's names and the old apps that Pine's own replace (Nemo, Ristretto, Parole,
+# Timeshift...) hidden: hook 9010 of the ISO build, shipped as a script
+[ -x /usr/share/pine/menu-hook.sh ] && /usr/share/pine/menu-hook.sh >/dev/null 2>&1 || true
+# The old App Store (Bazaar) stays installed but hidden: Pine's own App Store replaces its menu entry
+b=/usr/share/pine/xdg/applications/io.github.kolunmi.Bazaar.desktop
+if [ -f "$b" ] && ! grep -q '^NoDisplay=true' "$b"; then
+    sed -i 's/^Name=App Store$/Name=Bazaar/; /^\[Desktop Entry\]/a NoDisplay=true' "$b" || true
+fi
+update-desktop-database -q /usr/local/share/applications 2>/dev/null || true
 fc-cache -f >/dev/null 2>&1 || true
 # Files is Nemo: leftover calls for Thunar go to Pine's bridge
 for f in org.xfce.FileManager org.xfce.Thunar org.xfce.Thunar.FileManager1; do

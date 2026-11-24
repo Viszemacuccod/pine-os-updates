@@ -33,7 +33,8 @@ rename timeshift-gtk.desktop            "Restore Points"
 
 hide vim.desktop xfce4-appfinder.desktop python3.13.desktop \
      xfce4-terminal-emulator.desktop xfce4-file-manager.desktop xfce4-web-browser.desktop \
-     xfce4-mail-reader.desktop xfce4-about.desktop \
+     xfce4-mail-reader.desktop xfce4-about.desktop xfce4-taskmanager.desktop nemo.desktop org.xfce.ristretto.desktop org.xfce.Parole.desktop \
+     timeshift-gtk.desktop picom.desktop \
      wine.desktop
 
 # All settings live in one app (Pine Settings). Every separate settings window is hidden
@@ -41,7 +42,7 @@ hide vim.desktop xfce4-appfinder.desktop python3.13.desktop \
 # Bluetooth, printers and network connections. They stay installed (tray icons use some).
 for f in "$SRC"/*.desktop; do
     id=$(basename "$f")
-    case "$id" in org.pineos.Settings.desktop|pine-install.desktop) continue ;; esac
+    case "$id" in org.pineos.Settings.desktop|org.pineos.Page.*.desktop|pine-install.desktop) continue ;; esac
     if grep -qE '^Categories=.*(Settings|X-XFCE-SettingsDialog|X-XFCE-HardwareSettings|X-XFCE-PersonalSettings|X-XFCE-SystemSettings)' "$f"; then
         hide "$id"
     fi

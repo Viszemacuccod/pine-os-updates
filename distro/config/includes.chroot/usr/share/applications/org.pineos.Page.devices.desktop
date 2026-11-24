@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetooth & devices
+Name[hu]=Bluetooth és eszközök
+Name[de]=Bluetooth & Geräte
+Comment=Pair and manage Bluetooth devices, mouse, keyboard
+Keywords=bluetooth;devices;pair;mouse;keyboard;
+Exec=pine-page devices
+Icon=bluetooth
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.devices
+Categories=Settings;System;

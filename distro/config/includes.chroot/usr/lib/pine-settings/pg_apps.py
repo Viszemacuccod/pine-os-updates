@@ -216,7 +216,7 @@ def installed_group():
 
 def build_apps():
     store = c.group(rows=[c.row("Get more apps", "Browse thousands of free apps in the App Store", "system-software-install-symbolic",
-                                c.button("Open App Store", lambda: c.run_async(["flatpak", "run", STORE_ID]), "suggested-action"))])
+                                c.button("Open App Store", lambda: c.run_async(["pine-appstore"]), "suggested-action"))])
     defaults = c.group("Default apps", "Which app opens each kind of file", [default_row(*d) for d in DEFAULTS])
     # startup apps live on the Startup page now
     start = c.group(rows=[c.row("Startup apps", "Apps that start when you sign in", "system-run-symbolic", nav="startup")])

@@ -144,7 +144,7 @@ class Shot(Gtk.Application):
             if choice == "open":
                 subprocess.Popen(["xdg-open", path])
             elif choice == "folder":
-                subprocess.Popen(["nemo", path])
+                subprocess.Popen(["pine-files", path])
             self.done_one()
         GLib.child_watch_add(GLib.PRIORITY_DEFAULT, p.pid, answered)
 

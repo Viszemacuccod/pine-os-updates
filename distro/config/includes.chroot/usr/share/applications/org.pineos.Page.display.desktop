@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Display
+Name[hu]=Kijelző
+Name[de]=Anzeige
+Comment=Resolution, refresh rate, scale and night light
+Keywords=display;screen;resolution;brightness;night light;monitor;
+Exec=pine-page display
+Icon=video-display
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.display
+Categories=Settings;System;

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Sound
+Name[hu]=Hang
+Name[de]=Ton
+Comment=Volume, output and input devices
+Keywords=sound;volume;audio;speaker;microphone;
+Exec=pine-page sound
+Icon=audio-volume-high
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.sound
+Categories=Settings;System;

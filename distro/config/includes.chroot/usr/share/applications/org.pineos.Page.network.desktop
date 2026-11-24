@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Network & Wi-Fi
+Name[hu]=Hálózat és Wi-Fi
+Name[de]=Netzwerk & WLAN
+Comment=Wi-Fi, Ethernet, VPN, hotspot and proxy
+Keywords=network;wifi;wi-fi;internet;ethernet;vpn;connection;
+Exec=pine-page network
+Icon=network-wireless
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Page.network
+Categories=Settings;System;

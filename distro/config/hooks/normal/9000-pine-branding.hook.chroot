@@ -42,6 +42,10 @@ python3 -m compileall -q /usr/lib/pine-quick || true
 # Pine Settings: all settings in one app
 chmod 755 /usr/bin/pine-settings
 python3 -m compileall -q /usr/lib/pine-settings || true
+# Pine Task Manager (replaces xfce4-taskmanager; Ctrl+Shift+Esc)
+chmod 755 /usr/bin/pine-taskmgr /usr/bin/pine-files /usr/bin/pine-page /usr/bin/pine-calculator /usr/bin/pine-notes /usr/bin/pine-appstore /usr/bin/pine-imageviewer /usr/bin/pine-mediaplayer
+python3 -m compileall -q /usr/lib/pine-files /usr/lib/pine-calculator /usr/lib/pine-notes /usr/lib/pine-appstore /usr/lib/pine-imageviewer /usr/lib/pine-mediaplayer || true
+python3 -m compileall -q /usr/lib/pine-taskmgr || true
 
 # Language packs for the language chosen in the installer (installed system, first online start)
 chmod 755 /usr/libexec/pine-langpacks
