@@ -2,6 +2,12 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.8.5
+- The desktop wallpaper stays after changing the screen size or resolution (it could turn white)
+- Changing the resolution keeps your refresh rate when the new resolution supports it, instead of going back to 60 Hz
+- The Start button comes back by itself if it ever disappears from the taskbar, and the Windows key brings it back first
+- Dragging files on the desktop: the picture under the mouse no longer flies down off the screen when dropped
+
 ## 0.8.8.4
 - Settings > Personalization > Animations: Smooth (soft, like on a Mac), Minimalistic (short and subtle) or Off. Windows, menus, the start menu, Quick Settings and notifications follow it
 - The desktop is revealed when you sign in: the Pine splash picture fades away once the taskbar and the desktop are ready. Signing out, restarting and shutting down fade to the same picture first

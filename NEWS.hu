@@ -1,6 +1,12 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.8.5
+- Az asztalháttér megmarad a képernyéret vagy a felbontás változtatása után (előfordult, hogy fehér lett)
+- A felbontás változtatásakor a képfrissítési gyakoriság megmarad, ha az új felbontás támogatja, nem ugrik vissza 60 Hz-re
+- A Start gomb önműködően visszajön, ha eltűnne a tálcáról, a Windows billentyű pedig előbb visszahozza
+- Fájlok húzogatása az asztalon: az egér alatti kép elengedéskor már nem repül le a képernyő aljra
+
 ## 0.8.8.4
 - Beállítások > Testreszabás > Animációk: Sima (lágy, mint egy Macen), Minimalista (rövid és visszafogott) vagy Ki. Az ablakok, a menük, a Start menü, a Gyorsbeállítások és az értesítések ehhez igazodnak
 - Bejelentkezéskor az asztal „kibomlik”: a Pine nyitókép eltűnik, amint a tálca és az asztal kész. A kijelentkezés, az újraindítás és a leállítás előbb ugyanebbe a képbe áttnik

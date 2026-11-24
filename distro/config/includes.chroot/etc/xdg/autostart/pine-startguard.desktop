@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS start button guard
+Comment=Brings the Start button back if it disappears from the taskbar
+Exec=/usr/libexec/pine-startguard
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

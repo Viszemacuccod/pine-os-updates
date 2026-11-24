@@ -23,7 +23,7 @@
       <property name="&lt;Primary&gt;&lt;Alt&gt;f" type="string" value="nemo" />
       <property name="&lt;Primary&gt;&lt;Alt&gt;Escape" type="string" value="xkill" />
       <property name="&lt;Alt&gt;&lt;Super&gt;s" type="string" value="orca" />
-      <property name="Super_L" type="string" value="xfce4-popup-whiskermenu" />
+      <property name="Super_L" type="string" value="/usr/libexec/pine-startguard popup" />
       <property name="&lt;Super&gt;e" type="string" value="nemo">
         <property name="startup-notify" type="bool" value="true" />
       </property>

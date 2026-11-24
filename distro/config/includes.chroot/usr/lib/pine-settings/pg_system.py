@@ -165,6 +165,7 @@ def keep_or_revert(apply_args, revert_args, on_keep):
             on_keep()
         else:
             c.run(["xrandr"] + revert_args)
+        c.resync_wallpaper()
         GLib.idle_add(lambda: (c.WINDOW.refresh(), False)[1])
 
     def tick():
@@ -211,7 +212,7 @@ def display_group(index, o, many):
         size = size or (cur[0], cur[1])
         if rate is None:
             mr = next(m for m in modes if m["size"] == size)["rates"]
-            rate = cur[2] if size == (cur[0], cur[1]) else max(mr, key=lambda r: (abs(r - 60) < 1, r))
+            rate = min(mr, key=lambda r: abs(r - cur[2]))      # keep the refresh rate (nearest the new mode has)
         rotate = rotate or o["rotate"]
         keep_or_revert(xrandr_args(o["name"], size, rate, rotate), old,
                        lambda: save_display(o["name"], size, rate, rotate))

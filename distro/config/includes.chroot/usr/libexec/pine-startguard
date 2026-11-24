@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pine OS: keeps the Start button (Whisker Menu plugin) alive. If the plugin dies, the taskbar
+# loses the Pine logo and the Windows key stops working; the taskbar is restarted then.
+#   pine-startguard         watch (autostart)
+#   pine-startguard popup   Windows key: open the Start menu, restarting the taskbar first if the plugin is gone
+alive() { pgrep -u "$(id -u)" -f libwhiskermenu.so >/dev/null; }
+fix() {
+    pgrep -u "$(id -u)" -x xfce4-panel >/dev/null || return 1
+    xfce4-panel --restart >/dev/null 2>&1
+    for _ in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; alive && return 0; done
+    return 1
+}
+if [ "$1" = popup ]; then
+    alive || fix
+    exec xfce4-popup-whiskermenu
+fi
+sleep 20
+while :; do
+    alive || fix
+    sleep 4
+done

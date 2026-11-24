@@ -1,6 +1,7 @@
 """Pine Settings: shared helpers (running commands, xfconf, saved settings, row widgets)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -117,6 +118,31 @@ def set_font(font):
 def xlist(channel):
     rc, out, _ = run(["xfconf-query", "-c", channel, "-l"])
     return out.split() if rc == 0 else []
+
+
+def set_wallpaper_everywhere(path):
+    """xfdesktop reads a monitor's picture under several names (monitor0, monitoreDP-1,
+    monitoreDP1 ...) and after a resolution change may switch to one that has no picture (white
+    desktop): the picture is written under every name that exists or may be used."""
+    names = {"monitor0"}
+    _rc, out, _ = run(["xrandr", "--query"])
+    for n in re.findall(r"^(\S+) connected", out, re.M):
+        names |= {f"monitor{n}", f"monitor{n.replace('-', '')}"}
+    for p in xlist("xfce4-desktop"):
+        m = re.match(r"/backdrop/screen0/(monitor[^/]+)/workspace0/", p)
+        if m:
+            names.add(m.group(1))
+    for n in names:
+        base = f"/backdrop/screen0/{n}/workspace0"
+        xset("xfce4-desktop", f"{base}/last-image", path, "string")
+        xset("xfce4-desktop", f"{base}/image-style", 5, "int")
+
+
+def resync_wallpaper():
+    """After a display change: the person's picture again under every monitor name."""
+    path = load_config().get("wallpaper")
+    if path and os.path.exists(path):
+        set_wallpaper_everywhere(path)
 
 
 # ---------------------------------------------------------------- saved settings

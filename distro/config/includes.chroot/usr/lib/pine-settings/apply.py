@@ -160,6 +160,17 @@ def new_keys_0882():
             q("-p", f"/commands/custom/{key}", "-n", "-t", "string", "-s", "pine-emoji")
 
 
+def start_key_guard():
+    """0.8.8.5: the Windows key opens the Start menu through pine-startguard (it brings the
+    taskbar's Start button back first if it died). Users with their own shortcut list get it too."""
+    import subprocess
+    key = "/commands/custom/Super_L"
+    r = subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", "-p", key], capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip() == "xfce4-popup-whiskermenu":
+        subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", "-p", key, "-s",
+                        "/usr/libexec/pine-startguard popup"])
+
+
 def refresh_user_themes():
     """A user's own accent color lives in their own copy of the Pine themes
     (~/.local/share/themes), and switching animations writes an own compositor file
@@ -232,6 +243,7 @@ def game_mode_leftovers():
 def main():
     cfg = c.load_config()
     apply_displays(cfg)
+    c.resync_wallpaper()
     apply_input(cfg)
     refresh_gtk4_colors()
     game_mode_leftovers()
@@ -239,6 +251,7 @@ def main():
     migrate_once("new-keys-0.8.7", new_keys_087)
     migrate_once("power-button", power_button)
     migrate_once("new-keys-0.8.8.2", new_keys_0882)
+    migrate_once("start-key-guard", start_key_guard)
     try:
         import theme
         migrate_once(f"themes-v{theme.THEME_VERSION}", refresh_user_themes)

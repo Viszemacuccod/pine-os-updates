@@ -215,14 +215,8 @@ def current_wallpaper():
 
 
 def set_wallpaper(path):
-    props = wallpaper_props()
-    if not props:
-        rc, out, _ = c.run(["xrandr", "--query"])
-        outs = re.findall(r"^(\S+) connected", out, re.M) or ["0"]
-        props = [f"/backdrop/screen0/monitor{o}/workspace0/last-image" for o in outs]
-    for p in props:
-        c.xset(DESK, p, path, "string")
-        c.xset(DESK, p.replace("last-image", "image-style"), 5, "int")
+    c.save_config(wallpaper=path)
+    c.set_wallpaper_everywhere(path)
     c.toast("Background changed")
     if (c.load_config().get("live_wallpaper") or {}).get("on") and "pine-wallpaper" in path:
         c.run_async(["pine-livewall"])           # the live background goes on with the Pine wallpaper

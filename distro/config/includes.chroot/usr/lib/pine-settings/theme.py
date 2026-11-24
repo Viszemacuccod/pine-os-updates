@@ -274,6 +274,10 @@ fading = false;
 
 rules = (
   { match = "window_type = 'dock' || window_type = 'desktop'"; shadow = false; corner-radius = 0; },
+  # The picture that follows the mouse while dragging (a file on the desktop) is a window that
+  # closes on drop: it must not sink to the bottom of the screen like a closing window
+  { match = "window_type = 'dnd' || window_type = 'desktop'";
+    animations = ( { triggers = ["open", "show", "close", "hide"]; opacity = 1; } ); },
   { match = "_GTK_FRAME_EXTENTS@"; shadow = false; corner-radius = 0; },
   # Full screen and maximized windows fill the screen edge to edge: square corners there
   { match = "fullscreen"; corner-radius = 0; },
