@@ -368,18 +368,25 @@ def desktop_group():
     return c.group("Desktop", None, rows)
 
 
-def set_animations(on):
+ANIMATION_MODES = ("smooth", "fast", "off")
+
+
+def set_animations(index):
     import theme
-    c.save_config(animations=on)
-    c.call_async(lambda: theme.apply_animations(on))
-    c.toast("Animations are on" if on else "Animations are off")
+    mode = ANIMATION_MODES[index]
+    # ("animations" stays as on/off for programs that only know that)
+    c.save_config(motion=mode, animations=mode != "off")
+    c.call_async(lambda: theme.apply_animations(mode))
+    c.toast({"smooth": "Smooth animations", "fast": "Minimalistic animations", "off": "Animations are off"}[mode])
 
 
 def effects_group():
+    import theme
+    cur = theme.motion_mode(c.load_config())
     return c.group("Effects", None, [
-        c.switch_row("Animation effects",
-                     "Windows, menus, pages and the installer move smoothly. Turn off for a calmer, faster feel.",
-                     c.load_config().get("animations", True), set_animations, "view-dual-symbolic"),
+        c.combo_row("Animations",
+                    "Smooth is soft like a Mac, Minimalistic is short and subtle",
+                    ["Smooth", "Minimalistic", "Off"], ANIMATION_MODES.index(cur), set_animations, "view-dual-symbolic"),
     ])
 
 
@@ -391,7 +398,7 @@ def build_personal():
 PAGES["personal"] = {"title": "Personalization", "build": build_personal, "parent": None}
 SEARCH += [(t, s, "personal") for t, s in (
     ("Mode", "Dark mode, light mode, night, theme"),
-    ("Animation effects", "Animations, transitions, motion, effects, smooth"),
+    ("Animations", "Animation effects, transitions, motion, smooth, minimalistic, fast, off, effects"),
     ("Live background", "Moving wallpaper, animated waves, battery"),
     ("Accent color", "Color, theme, highlight"),
     ("Window color", "Custom colors, background color, own theme, text color"), ("Background", "Wallpaper, desktop picture"),

@@ -174,7 +174,7 @@ def refresh_user_themes():
     picom = os.path.join(theme._config_dir(), "picom", "picom.conf")
     if os.path.exists(picom):
         with open(picom, "w") as f:
-            f.write(theme.picom_conf(c.load_config().get("animations", True)))
+            f.write(theme.picom_conf(theme.motion_mode(c.load_config())))
 
 
 def power_button():

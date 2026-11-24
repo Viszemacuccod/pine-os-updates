@@ -1,6 +1,17 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.8.4
+- Beállítások > Testreszabás > Animációk: Sima (lágy, mint egy Macen), Minimalista (rövid és visszafogott) vagy Ki. Az ablakok, a menük, a Start menü, a Gyorsbeállítások és az értesítések ehhez igazodnak
+- Bejelentkezéskor az asztal „kibomlik”: a Pine nyitókép eltűnik, amint a tálca és az asztal kész. A kijelentkezés, az újraindítás és a leállítás előbb ugyanebbe a képbe áttnik
+- Ha egy ablakot a képernyő széléhez húzol, halk előnézet mutatja, hová kerül, és az előnézet odacsúsz
+- Az ablak kisállítása a tálca felé zsugorodik, a visszaállítás visszanöveszti
+- A sötét és a világos mód (vagy a kiemelő szín) váltása áttnik az ugrás helyett
+- Beállítások > Rendszer > Hang > Kattintási és bezárási hangok: nagyon halk koppanás minden kattintásra, és halk hang az ablak bezárásakor (alapból ki van kapcsolva)
+- A Gyorsbeállítások és az értesítési központ azonnal megnyílik, és a tálca gombjaira gyors kattintásokat is követ (az animáció közepén megfordúl)
+- Javítva: a tálca Ethernet / hangerő és dátum gombja lefagyhatott a Gyorsbeállítások újraindítása után
+- Javítva: az animáció beállításának váltása leállíthatta az ablakeffektusokat a következő bejelentkezésig
+
 ## 0.8.8.3
 - A Win+. (vagy Win+;) hangulatjel-választót nyit: keress, kattints, és a hangulatjel oda kerül, ahol voltál
 - Beállítások > Eszközök > Egér és érintőpad > Windows-érzet: a görgetés, az érintés és a jobb kattintás úgy működik, mint egy Windows-laptopon

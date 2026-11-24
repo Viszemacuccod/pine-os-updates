@@ -1,0 +1,16 @@
+#!/bin/sh
+# Window effects (picom). A real graphics card draws them with OpenGL: smooth and almost free.
+# Without one (virtual machine, very old PC) OpenGL is imitated by the processor and is far
+# slower than the plain X renderer, so that one is used. If OpenGL fails right away, same.
+# already running (the session starts it early for the login animation): nothing to do
+for p in $(pgrep -u "$(id -u)" -x picom); do
+    case "$(ps -o stat= -p "$p" 2>/dev/null)" in Z*|"") ;; *) exit 0 ;; esac    # (a dead one doesn't count)
+done
+case "$(timeout 5 glxinfo -B 2>/dev/null | grep -i 'renderer string')" in
+    *llvmpipe*|*softpipe*|*"Software Rasterizer"*|"") ;;
+    *)
+        start=$(date +%s)
+        picom --backend glx "$@" && exit 0
+        [ $(( $(date +%s) - start )) -ge 5 ] && exit 0 ;;
+esac
+exec picom --backend xrender "$@"

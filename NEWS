@@ -2,6 +2,17 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.8.4
+- Settings > Personalization > Animations: Smooth (soft, like on a Mac), Minimalistic (short and subtle) or Off. Windows, menus, the start menu, Quick Settings and notifications follow it
+- The desktop is revealed when you sign in: the Pine splash picture fades away once the taskbar and the desktop are ready. Signing out, restarting and shutting down fade to the same picture first
+- Dragging a window to the edge of the screen shows a soft preview of where it will land, and the preview glides there
+- Minimizing a window shrinks it towards the taskbar; restoring it grows it back
+- Switching between dark and light mode (or the accent color) fades instead of jumping
+- Settings > System > Sound > Click and close sounds: a very soft tap for every click and a soft blip when a window closes (off unless you turn it on)
+- Quick Settings and the notification center open at once, and fast clicks on the taskbar buttons are followed (they reverse in the middle of the animation)
+- Fixed: the Ethernet / volume and date buttons in the taskbar could freeze after Quick Settings was restarted
+- Fixed: changing the animation setting could stop the window effects until the next sign-in
+
 ## 0.8.8.3
 - Win+. (or Win+;) opens an emoji picker: search, click, and the emoji is typed where you were
 - Settings > Devices > Mouse & touchpad > Windows feel: scrolling, tapping and right-click work like on a Windows laptop

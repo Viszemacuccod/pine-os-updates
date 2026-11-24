@@ -9,7 +9,6 @@ PackageKit refused to ask for the password on some systems ("Failed to obtain au
 Progress goes to stdout as apt's status lines (dlstatus / pmstatus: percentage). Exit code
 is apt's own.
 """
-import os
 import re
 import subprocess
 import sys

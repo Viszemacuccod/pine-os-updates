@@ -3069,3 +3069,35 @@ msgstr ""
 msgid "A new version of Pine OS is ready. See what is new and update whenever it suits you."
 msgstr ""
 
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Smooth"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Minimalistic"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Animations"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Smooth is soft like a Mac, Minimalistic is short and subtle"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Smooth animations"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Minimalistic animations"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py
+msgid "Click and close sounds"
+msgstr ""
+
+#: usr/lib/pine-settings/pg_system.py
+msgid "A very soft tap for every click and a soft blip when a window closes"
+msgstr ""
+

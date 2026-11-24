@@ -385,8 +385,8 @@ def system_sounds_group():
         s[key] = on
         c.save_config(sounds=s)
         if on:
-            c.run_async(["pine-sounds", "--test"] + (["startup"] if key == "startup" else []))
-        if key == "notify":     # the listener follows the setting by itself; make sure it runs
+            c.run_async(["pine-sounds", "--test"] + {"startup": ["startup"], "ui": ["click"]}.get(key, []))
+        if key in ("notify", "ui"):     # the listener follows the setting by itself; make sure it runs
             c.run_async(["pine-sounds"])
 
     return c.group("System sounds", None, [
@@ -394,11 +394,14 @@ def system_sounds_group():
                      lambda on: set_("startup", on), "audio-volume-medium-symbolic"),
         c.switch_row("Notification sound", "A short sound for new notifications (not in Do not disturb or Game mode)",
                      bool(s.get("notify", True)), lambda on: set_("notify", on), "preferences-system-notifications-symbolic"),
+        c.switch_row("Click and close sounds", "A very soft tap for every click and a soft blip when a window closes",
+                     bool(s.get("ui", False)), lambda on: set_("ui", on), "input-mouse-symbolic"),
     ])
 
 
 register("sound", "Sound", build_sound, "system", [
     ("Start-up sound", "Chime, system sounds, notification sound, beep"),
+    ("Click and close sounds", "Mouse click sound, tap, window close sound, haptic, interface sounds"),
     ("Volume", "Sound, speakers, loudness"), ("Output device", "Speakers, headphones, HDMI"),
     ("Microphone", "Input device, recording"), ("Mute", "Sound off")])
 

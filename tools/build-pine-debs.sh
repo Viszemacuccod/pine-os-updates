@@ -102,7 +102,7 @@ Version: $V
 Architecture: all
 Maintainer: Pine OS project <pine-os@localhost>
 Installed-Size: $SIZE
-Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom,
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom, xinput, x11-utils, mesa-utils,
  file-roller, nemo-fileroller, 7zip, unar, zip, unzip, wmctrl, xdotool, fonts-inter, gettext-base, libglib2.0-bin,
  7zip-rar, unrar, bzip2, xz-utils, zstd, lzip, lz4, lzop, lrzip, brotli, ncompress, cabextract,
  arj, lhasa, unace, unalz, rpm2cpio, binutils, wine, wine64, fonts-wine, wine-binfmt, binfmt-support,
@@ -140,6 +140,8 @@ fi
 # Themes made from Pine's colors (GTK, pop-up notifications), window effects
 python3 /usr/lib/pine-settings/theme.py --write-themes /usr/share/themes || true
 python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf || true
+# Pre-compiled Python (the apps start faster; a user can't write /usr/lib, so it never happens by itself)
+python3 -m compileall -q /usr/lib/pine-settings /usr/lib/pine-tools /usr/lib/pine-quick /usr/lib/pine-greeter || true
 # Title bar glyphs in the Pine icon themes (the ISO build does this in hook 9010)
 for t in /usr/share/icons/Pine /usr/share/icons/Pine-Light; do
     if [ -d "$t/scalable/pine" ]; then

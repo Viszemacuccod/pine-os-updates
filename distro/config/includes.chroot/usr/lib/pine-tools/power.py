@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, "/usr/lib/pine-settings")
 import x11  # noqa: E402
 import theme  # noqa: E402  (Pine colors, dark / light mode, accent)
+import splashart  # noqa: E402  (the splash picture of the sign-out / shut-down screen)
 
 import gettext  # noqa: E402
 _ = gettext.translation("pine", fallback=True).gettext
@@ -50,8 +51,12 @@ def css():
     tile, tile_h = p["card"], p["card_hover"]
     soft = p["accent_soft"]
     return f"""
-#pine-power {{ background-color: {veil}; color: {p['fg']}; font-family: Inter, sans-serif; }}
+#pine-power {{ background-color: {veil}; color: {p['fg']}; font-family: Inter, sans-serif;
+  transition: background-color {0 if theme.motion_now() == 'off' else theme.motion_ms(260)}ms ease-out; }}
 #pine-power.solid {{ background-color: {p['bg']}; }}
+/* signing out, restarting, shutting down: the screen fades to the dark Pine splash first */
+#pine-power.closing {{ background-color: #06090C; }}
+#pine-power.closing label {{ color: #f2f5f4; }}
 #pine-power label {{ color: {p['fg']}; }}
 #pine-power .title {{ font-size: 20pt; font-weight: 600; }}
 #pine-power .muted {{ color: {p['muted']}; }}
@@ -203,7 +208,7 @@ class PowerMenu(Gtk.Window):
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
         self.connect("focus-out-event", lambda *a: False)
 
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=theme.motion_ms(90))
         self.add(self.stack)
         self.stack.add_named(self.menu(), "menu")
         self.stack.add_named(self.busy_page(), "busy")
@@ -314,12 +319,32 @@ class PowerMenu(Gtk.Window):
 
     # ---- doing it
     def busy_page(self):
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        # the Pine splash picture (the same as the boot splash, the sign-in screen and the login
+        # veil), with the spinner and the words below the logo
+        over = Gtk.Overlay()
+        self.art, self.art_size = None, (0, 0)
+        area = Gtk.DrawingArea()
+        area.connect("draw", self.draw_art)
+        over.add(area)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, halign=Gtk.Align.CENTER,
+                      valign=Gtk.Align.END, margin_bottom=96)
         self.spinner = Gtk.Spinner(width_request=34, height_request=34)
         box.pack_start(self.spinner, False, False, 0)
         self.busy_text = styled(Gtk.Label(), "title")
         box.pack_start(self.busy_text, False, False, 0)
-        return box
+        over.add_overlay(box)
+        return over
+
+    def draw_art(self, widget, cr):
+        a = widget.get_allocation()
+        if self.art_size != (a.width, a.height):
+            self.art, self.art_size = splashart.cover(a.width, a.height), (a.width, a.height)
+        cr.set_source_rgb(*splashart.FLAT)
+        cr.paint()
+        if self.art:
+            Gdk.cairo_set_source_pixbuf(cr, self.art, 0, 0)
+            cr.paint()
+        return True
 
     def run(self, key):
         cmd = ACTIONS[key]
@@ -331,8 +356,13 @@ class PowerMenu(Gtk.Window):
         self.busy_text.set_text({"logout": _("Signing out…"), "restart": _("Restarting…"),
                                  "shutdown": _("Shutting down…")}[key])
         self.spinner.start()
+        # the screen fades to the dark splash with the logo, then the session ends behind it
+        mode = theme.motion_now()
+        if mode != "off":
+            styled(self, "closing")
+        self.stack.set_transition_duration(0 if mode == "off" else theme.motion_ms(240))
         self.stack.set_visible_child_name("busy")
-        GLib.timeout_add(400, lambda: (self.spawn(cmd), False)[1])
+        GLib.timeout_add({"smooth": 750, "fast": 340, "off": 40}[mode], lambda: (self.spawn(cmd), False)[1])
         # the session ends and takes this window with it; if it doesn't (cancelled), go away
         GLib.timeout_add_seconds(30, lambda: (self.quit(), False)[1])
 

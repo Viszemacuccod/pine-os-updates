@@ -1,0 +1,11 @@
+# Pine OS: the desktop is revealed instead of popping up piece by piece. A dark screen with the
+# logo covers the start (/usr/lib/pine-tools/veil.py, only with animations on) and fades away
+# once the taskbar and the desktop are there. The compositor starts first: the fade needs it.
+case "${DESKTOP_SESSION:-}" in
+    pine-installer*) ;;
+    *)
+        if [ -f /usr/lib/pine-tools/veil.py ] && [ -x /usr/libexec/pine-picom ]; then
+            /usr/libexec/pine-picom >/dev/null 2>&1 </dev/null &
+            /usr/bin/python3 /usr/lib/pine-tools/veil.py --in >/dev/null 2>&1 </dev/null &
+        fi ;;
+esac

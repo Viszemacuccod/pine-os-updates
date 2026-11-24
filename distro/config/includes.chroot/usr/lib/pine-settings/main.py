@@ -16,6 +16,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 import common  # noqa: E402
+import theme  # noqa: E402
 from common import load_config, DEFAULT_ACCENT  # noqa: E402
 
 APP_ID = "org.pineos.Settings"
@@ -85,8 +86,8 @@ class Window(Adw.ApplicationWindow):
 
         self.split.set_sidebar(self._build_sidebar())
         # Pages inside a section slide (NavigationView); switching sections cross-fades
-        # (the stack). Both follow the "Animation effects" setting through GTK.
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
+        # (the stack). Both follow the "Animations" setting through GTK.
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=theme.motion_ms(90))
         self.nav = Adw.NavigationView()
         self.stack.add_child(self.nav)
         self.content = Adw.NavigationPage(title="Settings", child=self.stack)

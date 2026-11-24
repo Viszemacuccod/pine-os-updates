@@ -182,7 +182,7 @@ def turn_off():
     except OSError:
         pass
     if not _mine("picom"):
-        _spawn(["picom"])
+        _spawn(["/usr/libexec/pine-picom"])
     restore()
 
 

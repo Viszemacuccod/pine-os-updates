@@ -7,7 +7,6 @@ log database), look (Pine Settings' theme.py) and night light (redshift).
 import glob
 import json
 import os
-import shutil
 import re
 import sqlite3
 import subprocess

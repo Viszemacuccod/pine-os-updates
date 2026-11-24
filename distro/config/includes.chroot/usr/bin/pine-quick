@@ -1,3 +1,13 @@
 #!/bin/sh
 # Pine Quick Settings and notification center: pine-quick qs | nc | volume up|down|mute | --daemon
+# With the daemon running, qs / nc / volume are one D-Bus call (6 ms); starting Python and GTK
+# for each of them takes 150 ms. If the call fails (daemon not running yet) the slow way follows.
+case "$1" in
+    qs|nc) act=$1 ;;
+    volume) case "$2" in up|down|mute) act=volume-$2 ;; esac ;;
+esac
+if [ -n "$act" ] && gdbus call --session --dest org.pineos.Quick --object-path /org/pineos/Quick \
+        --method org.gtk.Actions.Activate "$act" '[]' '{}' >/dev/null 2>&1; then
+    exit 0
+fi
 exec python3 /usr/lib/pine-quick/quick.py "$@"

@@ -150,6 +150,7 @@ gir1.2-adw-1
 pulseaudio-utils
 packagekit-tools
 xinput
+x11-utils
 rfkill
 accountsservice
 pciutils

@@ -41,3 +41,6 @@ keys/
 distro/config/includes.chroot/etc/apt/sources.list.d/pine.sources
 distro/config/includes.chroot/usr/share/keyrings/pine-archive-keyring.gpg
 distro/*.iso.sha256
+
+# a private note/key file in the checkout root: never commit
+key.txt

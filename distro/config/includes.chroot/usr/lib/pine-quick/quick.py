@@ -12,9 +12,15 @@ The background part keeps the two taskbar buttons up to date: it draws them as s
 asks the taskbar to reload them when something changes (network, volume, battery, a new
 notification, the minute).
 """
+import os
+
+# Started by a taskbar plugin (pine-tray), this process inherits the plugin's pipes. The plugin
+# reads them until every copy is closed, i.e. forever: it froze and its button went dead.
+# (Before GTK is imported: afterwards this would close GTK's own connections.)
+os.closerange(3, 1024)
+
 import datetime
 import html
-import os
 import re
 import subprocess
 import sys
@@ -271,9 +277,9 @@ def css():
 /* switch: the same as in Pine Settings (a 5 px track, a light square knob; accent track when on) */
 #pine-quick switch {{ min-width: 46px; min-height: 26px; border-radius: 5px; border: none; box-shadow: none;
   background-image: none; background-color: {p['slider']}; color: transparent; font-size: 0; text-shadow: none;
-  transition: background-color 90ms ease-out; }}
+  transition: background-color {tms(90)}ms ease-out; }}
 #pine-quick switch slider {{ min-width: 20px; min-height: 20px; margin: 3px; border-radius: 4px; border: none;
-  transition: all 110ms ease-out;
+  transition: all {tms(110)}ms ease-out;
   box-shadow: none; background-image: none; background-color: {'#e6eae8' if p['mode'] == 'dark' else '#ffffff'}; }}
 #pine-quick switch:checked {{ background-color: {accent}; }}
 #pine-quick switch:checked slider {{ background-color: #ffffff; }}
@@ -285,7 +291,7 @@ def css():
 #pine-quick .tile-title {{ color: {p['fg']}; font-size: 0.92em; }}
 #pine-quick .tilebtn {{ background-color: {p['card']}; border: none; border-radius: 5px; }}
 #pine-quick .tilebtn button {{ background: none; border: none; box-shadow: none; min-height: 46px; padding: 0;
-  color: {p['row_icon']}; border-radius: 5px; transition: background-color 90ms ease-out; }}
+  color: {p['row_icon']}; border-radius: 5px; transition: background-color {tms(90)}ms ease-out; }}
 #pine-quick .tilebtn button image {{ color: {p['row_icon']}; }}
 #pine-quick .tilebtn button.left {{ border-radius: 5px 0 0 5px; }}
 #pine-quick .tilebtn button.more {{ border-radius: 0 5px 5px 0; min-width: 28px; border-left: 1px solid {p['line']}; }}
@@ -373,8 +379,20 @@ def flat_button(child, on_click, *classes):
     return b
 
 
-OPEN_MS, CLOSE_MS = 140, 90      # open: fade in and rise; close: fade out and sink a little
-RISE, SINK = 10, 6               # px
+# Motion per mode (Settings > Personalization > Animations). Open: fade in and rise; close: fade
+# out and sink a little. ms = duration, rise/sink in px, power = ease-out exponent (higher: quicker
+# start and a longer soft landing), ui = factor for the content's own transitions (pages, cards).
+MOTION = {"fast": dict(open=120, close=80, rise=10, sink=6, power=3, ui=1.0),
+          "smooth": dict(open=300, close=180, rise=32, sink=18, power=5, ui=2.2)}
+
+
+def motion():
+    return MOTION.get(S.look()[2], MOTION["fast"])
+
+
+def tms(base_ms):
+    """A transition's length in the current mode."""
+    return round(base_ms * motion()["ui"])
 
 
 class Popup(Gtk.Window):
@@ -412,6 +430,9 @@ class Popup(Gtk.Window):
         self.last_h = 0
         self.closing = False
         self.anim = 0                # the running animation (a newer one stops it)
+        self.session = 0             # +1 at every open and every hide: tells old timers from new ones
+        self.had_focus = False       # got the keyboard focus since it opened
+        self.connect("focus-in-event", self.on_focus_in)
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("key-press-event", self.on_key)
         self.connect("delete-event", lambda *_: (self.close_popup(), True)[1])
@@ -448,13 +469,19 @@ class Popup(Gtk.Window):
         return True
 
     def animated(self):
-        return bool(S.look()[2]) and self.get_screen().is_composited()
+        return S.look()[2] != "off" and self.get_screen().is_composited()
 
-    def slide(self, target, ms, dist, done=None):
+    def apply_motion(self):
+        """Lengths of the content's own transitions in the current mode (QuickSettings and
+        NotificationCenter set theirs here)."""
+
+    def slide(self, target, ms, dist, done=None, power=3):
         """Fade to opacity target (0 or 1) in ms, the window dist px below its place at
         opacity 0; the bottom stays anchored meanwhile."""
         self.anim += 1
         token, start_op, t0 = self.anim, self.get_opacity(), []
+        # only the rest of the way takes time: a quick second click doesn't wait for a full run
+        ms_left = max(30, ms * abs(target - start_op))
 
         def tick(_w, clock):
             if token != self.anim:
@@ -462,8 +489,9 @@ class Popup(Gtk.Window):
             now = clock.get_frame_time() / 1000.0
             if not t0:
                 t0.append(now)
-            t = min(1.0, (now - t0[0]) / ms)
-            e = 1 - (1 - t) ** 3 if target > start_op else t * t       # ease out / ease in
+            t = min(1.0, (now - t0[0]) / ms_left)
+            # both ease out: the first frames already move
+            e = 1 - (1 - t) ** power if target > start_op else 1 - (1 - t) ** max(2, power - 1)
             op = start_op + (target - start_op) * e
             self.set_opacity(op)
             self.dy = round(dist * (1 - op))
@@ -477,32 +505,44 @@ class Popup(Gtk.Window):
 
     def open_popup(self):
         self.anim += 1               # stops a closing animation
+        reopen = self.get_visible()  # clicked again while it was still closing: turn around where it is
+        m = motion()
+        self.session += 1
         self.closing = False
         self.refresh()
         anim = self.animated()
-        self.dy = RISE if anim else 0
-        self.set_opacity(0.0 if anim else 1.0)
-        self.last_h = 0
-        self.place(resize=True)
-        self.show()
+        if not reopen:
+            self.apply_motion()
+            self.dy = m["rise"] if anim else 0
+            self.set_opacity(0.0 if anim else 1.0)
+            self.last_h = 0
+            self.place(resize=True)
+            self.show()
+            self.add_tick_callback(lambda *_: self.keep_anchored())
         self.present_with_time(Gtk.get_current_event_time() or GLib.get_monotonic_time() // 1000)
-        self.add_tick_callback(lambda *_: self.keep_anchored())
         if anim:
-            self.slide(1.0, OPEN_MS, RISE)
+            self.slide(1.0, m["open"], m["rise"], power=m["power"])
+        else:
+            self.set_opacity(1.0)
+            self.dy = 0
+            self.place()
 
-    def close_popup(self):
+    def close_popup(self, by_focus=False):
         if not self.get_visible() or self.closing:
             return
-        self.hidden_at = time.monotonic()
+        self.hidden_at = time.monotonic() if by_focus else 0.0
         if self.animated():
             self.closing = True
-            self.slide(0.0, CLOSE_MS, SINK, self.hide_now)
+            m = motion()
+            self.slide(0.0, m["close"], m["sink"], self.hide_now, m["power"])
         else:
             self.hide_now()
 
     def hide_now(self):
         self.closing = False
         self.anim += 1
+        self.session += 1
+        self.had_focus = False
         self.hide()
         self.dy = 0
         self.set_opacity(1.0)
@@ -510,11 +550,24 @@ class Popup(Gtk.Window):
     def toggle(self):
         if self.get_visible() and not self.closing:
             self.close_popup()
-        elif time.monotonic() - self.hidden_at > 0.4:   # the click that took the focus away closed it
+        # Not right after the click that took the focus away and so closed it (that same click
+        # is this toggle). A close by this button itself can be turned around at once.
+        elif time.monotonic() - self.hidden_at > 0.4:
             self.open_popup()
 
+    def on_focus_in(self, *_):
+        self.had_focus = True
+        return False
+
     def on_focus_out(self, *_):
-        GLib.timeout_add(120, lambda: (not self.is_active() and self.close_popup(), False)[1])
+        # Only a window that had the focus can lose it for good. The focus-out of the previous
+        # close (or of a pop-up that never got focus) must not shut a window opened a moment ago.
+        if not self.had_focus:
+            return False
+        self.had_focus = False
+        gen = self.session
+        GLib.timeout_add(80, lambda: (gen == self.session and not self.is_active()
+                                      and self.close_popup(by_focus=True), False)[1])
         return False
 
     def on_key(self, _w, ev):
@@ -569,7 +622,7 @@ class QuickSettings(Popup):
         outer = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "panel")
         self.add(outer)
         # each page as tall as it needs (no empty space under fewer tiles); the window follows
-        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, interpolate_size=True, transition_duration=140)
+        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, interpolate_size=True, transition_duration=tms(110))
         outer.pack_start(self.stack, True, True, 0)
 
         # ---- main page: tiles and sliders
@@ -697,7 +750,10 @@ class QuickSettings(Popup):
         return page
 
     # ---- state
-    def refresh(self):
+    def apply_motion(self):
+        self.stack.set_transition_duration(tms(110))
+
+    def refresh(self, warm=False):
         self.go("main", animate=False)
 
         def gather():
@@ -709,7 +765,7 @@ class QuickSettings(Popup):
                     "bright": S.brightness(), "bat": S.battery(), "bat_text": S.battery_text(),
                     "dark": S.look()[0] != "light", "night": S.night_light(), "dnd": S.dnd(),
                     "game": S.game_mode()}
-        if not self.state:
+        if not self.state and not warm:
             # the first time: the tiles are known before the window shows (no jump after opening)
             self.apply_state(gather())
         else:
@@ -834,7 +890,7 @@ class QuickSettings(Popup):
 
     # ---- sub pages
     def go(self, name, animate=True):
-        anim = animate and S.look()[2]
+        anim = animate and S.look()[2] != "off"
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT if anim else Gtk.StackTransitionType.NONE)
         self.stack.set_visible_child_name(name)
         self.fit()
@@ -1027,7 +1083,7 @@ class NoteCard(Gtk.Revealer):
     """One notification. Leaves by fading and sliding right, then the gap closes smoothly."""
 
     def __init__(self, nc, n):
-        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=140)
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=tms(110))
         self.nc, self.n, self.nid, self.leaving = nc, n, n["id"], False
         box = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2), "note")
         self.box = box
@@ -1075,7 +1131,7 @@ class NoteGroup(Gtk.Revealer):
     With more than one, only the newest shows until "Show all"."""
 
     def __init__(self, nc, app):
-        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=150)
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=tms(110))
         self.nc, self.app_name, self.cards, self.expanded = nc, app, [], False
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, margin_top=4)
         head = Gtk.Box(spacing=6, margin_start=4, margin_end=2, margin_bottom=4)
@@ -1168,7 +1224,7 @@ class NotificationCenter(Popup):
         self.scroll.add(self.list)
         outer.pack_start(self.scroll, False, False, 0)
 
-        self.empty = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=140)
+        self.empty = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=tms(110))
         e = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=22, margin_bottom=20)
         bell = icon("notifications-symbolic", 30)
         bell.set_opacity(0.55)
@@ -1201,7 +1257,7 @@ class NotificationCenter(Popup):
         cal_btn.set_tooltip_text(_("Show or hide the calendar"))
         top.pack_end(cal_btn, False, False, 0)
         cal.pack_start(top, False, False, 0)
-        self.cal_rev = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=160,
+        self.cal_rev = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=tms(120),
                                     reveal_child=True)
         self.calendar = Gtk.Calendar(margin_start=10, margin_end=10, margin_bottom=8)
         self.calendar.set_display_options(Gtk.CalendarDisplayOptions.SHOW_HEADING | Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES)
@@ -1317,6 +1373,10 @@ class NotificationCenter(Popup):
         on = self.dnd.get_active() if on is None else on
         self.dnd_sub.set_text(_("Only urgent pop-ups; the rest wait here") if on else _("Pop-ups are shown"))
 
+    def apply_motion(self):
+        self.empty.set_transition_duration(tms(110))
+        self.cal_rev.set_transition_duration(tms(120))
+
     def toggle_calendar(self):
         show = not self.cal_rev.get_reveal_child()
         self.cal_rev.set_reveal_child(show)
@@ -1339,9 +1399,19 @@ class QuickApp(Gtk.Application):
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), self.provider,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         self.restyle()
-        # the pop-up windows are made when first opened (less memory while they are never used)
         self.hold()   # stays running for the taskbar buttons and the keyboard shortcuts
+        self.add_fast_actions()
         self.start_watching()
+        # The pop-ups are built (hidden) a few seconds after sign-in, one by one while the
+        # computer is idle: the first click then opens a ready window instead of building it.
+        GLib.timeout_add_seconds(4, self.warm_up)
+
+    def warm_up(self):
+        qs = self.get_qs()
+        qs.refresh(warm=True)
+        qs.realize()                 # the X window exists already: the first show only maps it
+        GLib.timeout_add_seconds(2, lambda: (self.get_nc().realize(), False)[1])
+        return False
 
     def get_qs(self):
         if not self.qs:
@@ -1363,18 +1433,34 @@ class QuickApp(Gtk.Application):
         args = cmdline.get_arguments()[1:]
         cmd = args[0] if args else "--daemon"
         if cmd == "qs":
-            if self.nc:
-                self.nc.close_popup()
-            self.get_qs().toggle()
+            self.show_qs()
         elif cmd == "nc":
-            if self.qs:
-                self.qs.close_popup()
-            self.get_nc().toggle()
+            self.show_nc()
         elif cmd == "volume" and len(args) > 1:
             self.volume_key(args[1])
         elif cmd == "refresh":
             self.update_all()
         return 0
+
+    def show_qs(self):
+        if self.nc:
+            self.nc.close_popup()
+        self.get_qs().toggle()
+
+    def show_nc(self):
+        if self.qs:
+            self.qs.close_popup()
+        self.get_nc().toggle()
+
+    def add_fast_actions(self):
+        """The same commands as D-Bus actions: /usr/bin/pine-quick calls them with gdbus (6 ms)
+        instead of starting another Python with GTK (150 ms) for every shortcut and tray click."""
+        for name, run in (("qs", self.show_qs), ("nc", self.show_nc),
+                          ("volume-up", lambda: self.volume_key("up")), ("volume-down", lambda: self.volume_key("down")),
+                          ("volume-mute", lambda: self.volume_key("mute"))):
+            act = Gio.SimpleAction.new(name, None)
+            act.connect("activate", lambda *_a, run=run: run())
+            self.add_action(act)
 
     # ---- taskbar buttons
     def refresh_panel(self, which):

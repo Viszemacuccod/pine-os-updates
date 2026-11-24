@@ -17,7 +17,7 @@ xfconf-query -c xfce4-keyboard-shortcuts -p /xfwm4/custom/override -n -t bool -s
 xfconf-query -c xfce4-keyboard-shortcuts -p '/xfwm4/custom/<Alt>F4' -n -t string -s close_window_key
 xfwm4 --compositor=off &
 # Window effects (dialogs fade in, shadows) from the picom compositor
-picom >/dev/null 2>&1 &
+/usr/libexec/pine-picom >/dev/null 2>&1 &
 sleep 1
 
 # Normally the installer's last page restarts the computer. If the installer is closed

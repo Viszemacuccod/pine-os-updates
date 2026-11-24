@@ -3070,3 +3070,35 @@ msgstr "Megjelent a Pine OS {new}"
 msgid "A new version of Pine OS is ready. See what is new and update whenever it suits you."
 msgstr "Elkészült a Pine OS új verziója. Nézd meg, mi újság, és frissíts, amikor neked kényelmes."
 
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Smooth"
+msgstr "Sima"
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Minimalistic"
+msgstr "Minimalista"
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Animations"
+msgstr "Animációk"
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Smooth is soft like a Mac, Minimalistic is short and subtle"
+msgstr "A Sima lágy, mint egy Macen, a Minimalista rövid és visszafogott"
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Smooth animations"
+msgstr "Sima animációk"
+
+#: usr/lib/pine-settings/pg_personal.py
+msgid "Minimalistic animations"
+msgstr "Minimalista animációk"
+
+#: usr/lib/pine-settings/pg_system.py
+msgid "Click and close sounds"
+msgstr "Kattintási és bezárási hangok"
+
+#: usr/lib/pine-settings/pg_system.py
+msgid "A very soft tap for every click and a soft blip when a window closes"
+msgstr "Nagyon halk koppanás minden kattintásra, és halk hang, amikor egy ablak bezárul"
+

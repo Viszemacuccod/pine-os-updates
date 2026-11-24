@@ -139,4 +139,6 @@ python3 /usr/lib/pine-settings/theme.py --write-themes /usr/share/themes
 python3 /usr/lib/pine-settings/theme.py --write-gtk4 /etc/skel/.config/gtk-4.0/gtk.css
 # Window effects: shadows, rounded corners, animations (a user's choice goes to ~/.config/picom)
 python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf
+# Pre-compiled Python: the apps start faster (a user can't write /usr/lib, so it never happens by itself)
+python3 -m compileall -q /usr/lib/pine-settings /usr/lib/pine-tools /usr/lib/pine-quick /usr/lib/pine-greeter || true
 exit 0

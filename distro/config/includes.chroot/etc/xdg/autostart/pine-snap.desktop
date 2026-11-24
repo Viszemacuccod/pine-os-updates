@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pine OS snap preview
+Comment=Shows where a window lands when it is dragged to the edge of the screen
+Exec=/usr/bin/python3 /usr/lib/pine-tools/snap.py
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true
