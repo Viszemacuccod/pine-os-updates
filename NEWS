@@ -2,6 +2,10 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.9.1
+- The taskbar and the Start menu show the new Files, App Store, Image Viewer, Media Player and Task Manager instead of the old apps (Nemo, the old store, Ristretto, Parole...), also on computers that already had their own taskbar
+- If the desktop (wallpaper or icons) stops, for example after a screen change, it starts again by itself within a few seconds
+
 ## 0.8.9
 - Files is a new file manager laid out like the Windows File Explorer: tabs, a path bar, a command bar (New, cut, copy, paste, rename, delete, Sort, View), Quick access and This PC on the left, a Details pane and a status bar
 - Task Manager is new (Ctrl+Shift+Esc): Processes with apps grouped and End task / Force quit, Performance graphs for CPU, Memory, Disk and Network, App history, Startup apps, Users, Details and Services

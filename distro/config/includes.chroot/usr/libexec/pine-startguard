@@ -1,6 +1,11 @@
 #!/bin/sh
-# Pine OS: keeps the Start button (Whisker Menu plugin) alive. If the plugin dies, the taskbar
-# loses the Pine logo and the Windows key stops working; the taskbar is restarted then.
+# Pine OS: keeps the taskbar's Start button (Whisker Menu plugin) and the desktop (wallpaper and
+# icons) alive.
+#  - If the Start plugin dies, the taskbar loses the Pine logo and the Windows key stops working;
+#    the taskbar is restarted then.
+#  - A screen change (resolution, refresh rate, a screen plugged in or out) can end the desktop's
+#    programs (xfdesktop: wallpaper, nemo-desktop: icons): they are started again within seconds.
+#    Not while Game mode is on, or after Settings > Personalization turned the desktop icons off.
 #   pine-startguard         watch (autostart)
 #   pine-startguard popup   Windows key: open the Start menu, restarting the taskbar first if the plugin is gone
 alive() { pgrep -u "$(id -u)" -f libwhiskermenu.so >/dev/null; }
@@ -10,12 +15,40 @@ fix() {
     for _ in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; alive && return 0; done
     return 1
 }
+game_on() {
+    f="${XDG_RUNTIME_DIR:-/tmp}/pine-game-mode.pid"
+    [ -f "$f" ] && kill -0 "$(cat "$f" 2>/dev/null)" 2>/dev/null
+}
+# starts what is missing; returns 0 if it had to start something
+fix_desktop() {
+    me="$(id -u)"; did=1
+    # the panel is the proof that the session is up (and not signing out)
+    pgrep -u "$me" -x xfce4-panel >/dev/null || return 1
+    if ! pgrep -u "$me" -x xfdesktop >/dev/null; then
+        xfdesktop >/dev/null 2>&1 &
+        did=0
+    fi
+    if ! game_on && [ "$(gsettings get org.nemo.desktop show-desktop-icons 2>/dev/null)" != "false" ] \
+            && ! pgrep -u "$me" -x nemo-desktop >/dev/null; then
+        /usr/libexec/pine-desktop-icons >/dev/null 2>&1 &
+        did=0
+    fi
+    return $did
+}
 if [ "$1" = popup ]; then
     alive || fix
     exec xfce4-popup-whiskermenu
 fi
 sleep 20
+tries=0
 while :; do
     alive || fix
-    sleep 4
+    if fix_desktop; then
+        tries=$((tries + 1))
+        # starting it again and again changes nothing: rest for a minute
+        [ "$tries" -ge 6 ] && { sleep 60; tries=0; }
+    else
+        tries=0
+    fi
+    sleep 3
 done

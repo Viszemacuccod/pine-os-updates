@@ -1,6 +1,10 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.9.1
+- A tálcán és a Start menüben az új Fájlok, Alkalmazásbolt, Képnézegető, Médialejátszó és Feladatkezelő látszik a régi alkalmazások (Nemo, a régi bolt, Ristretto, Parole...) helyett, azokon a gépeken is, amelyeknek már saját tálcájuk volt
+- Ha az asztal (a háttér vagy az ikonok) leáll, például képernyőváltás után, néhány másodpercen belül magától újraindul
+
 ## 0.8.9
 - Új fájlkezelő a Fájlok: elrendezése olyan, mint a Windows Fájlkezelőé: lapok, útvonalsáv, parancssáv (Új, kivágás, másolás, beillesztés, átnevezés, törlés, Rendezés, Nézet), balra a Gyors elérés és a Ez a gép, jobbra Részletek panel, alul állapotsor
 - Új a Feladatkezelő (Ctrl+Shift+Esc): Folyamatok csoportosított alkalmazásokkal és Feladat befejezése / Kényszerített bezárás, Teljesítmény grafikonok a processzorról, memóriáról, lemezről és hálózatról, Alkalmazások előzményei, Indítási alkalmazások, Felhasználók, Részletek és Szolgáltatások

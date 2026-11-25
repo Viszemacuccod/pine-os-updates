@@ -231,6 +231,82 @@ def power_button():
           "-s", "/usr/libexec/pine-power-key")
 
 
+# 0.8.9: Pine's own apps replace these (desktop file name without ".desktop" -> its new one)
+OLD_APPS = {
+    "nemo": "org.pineos.Files", "thunar": "org.pineos.Files", "xfce4-file-manager": "org.pineos.Files",
+    "io.github.kolunmi.Bazaar": "org.pineos.AppStore",
+    "org.xfce.ristretto": "org.pineos.ImageViewer", "ristretto": "org.pineos.ImageViewer",
+    "org.xfce.Parole": "org.pineos.MediaPlayer", "parole": "org.pineos.MediaPlayer",
+    "xfce4-taskmanager": "org.pineos.TaskManager",
+    "timeshift-gtk": "org.pineos.Page.recovery",
+    "org.pulseaudio.pavucontrol": "org.pineos.Page.sound", "pavucontrol": "org.pineos.Page.sound",
+    "blueman-manager": "org.pineos.Page.devices", "blueman-adapters": "org.pineos.Page.devices",
+    "system-config-printer": "org.pineos.Page.printers",
+    "nm-connection-editor": "org.pineos.Page.network",
+    "xfce4-settings-manager": "org.pineos.Settings", "xfce-settings-manager": "org.pineos.Settings",
+}
+
+
+def swap_old_apps(entries):
+    """A list of taskbar / Start menu entries (bare ids, "x.desktop" or full paths) with the old
+    apps replaced by Pine's own, in the same place and the same form; no entry twice."""
+    out = []
+    for raw in entries:
+        base = os.path.basename(raw)
+        stem = base[:-8] if base.endswith(".desktop") else base
+        new = OLD_APPS.get(stem)
+        if new:
+            if "/" in raw:
+                raw = f"/usr/share/applications/{new}.desktop"
+            else:
+                raw = new + (".desktop" if raw.endswith(".desktop") else "")
+        if raw and raw not in out:
+            out.append(raw)
+    return out
+
+
+def new_apps_089():
+    """0.8.9: the taskbar and the Start menu list the old apps (Nemo, the old App Store, Ristretto,
+    Parole, the old task manager...) that a person's own copy of the lists still has: Pine's new
+    Files, App Store, Image Viewer, Media Player, Task Manager and Settings pages take their place."""
+    import glob
+    import re
+    import subprocess
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    changed = False
+    for rc in glob.glob(os.path.join(base, "xfce4", "panel", "docklike-*.rc")):
+        with open(rc) as f:
+            text = f.read()
+
+        def fix(m):
+            return "pinned=" + "".join(e + ";" for e in swap_old_apps([e for e in m.group(1).split(";") if e]))
+        new = re.sub(r"(?m)^pinned=(.*)$", fix, text)
+        if new != text:
+            with open(rc, "w") as f:
+                f.write(new)
+            changed = True
+
+    def q(*args):
+        r = subprocess.run(["xfconf-query", "-c", "xfce4-panel", *args], capture_output=True, text=True)
+        return r.returncode, r.stdout
+    _rc, out = q("-l", "-v")
+    for m in re.finditer(r"^/plugins/(plugin-\d+)\s+whiskermenu$", out, re.M):
+        prop = f"/plugins/{m.group(1)}/favorites"
+        rc, val = q("-p", prop)
+        if rc != 0:
+            continue
+        old = [l.strip() for l in val.splitlines() if l.strip() and not l.startswith("Value is an array")]
+        new = swap_old_apps(old)
+        if new != old:                      # the Start menu reads its list live: no restart needed
+            q("-p", prop, "-r")
+            args = ["-p", prop, "-n", "-a"]
+            for e in new:
+                args += ["-t", "string", "-s", e]
+            q(*args)
+    if changed:                              # docklike reads its pinned apps only when it starts
+        subprocess.Popen(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def game_mode_leftovers():
     """Signed out with Game mode on: put back what it paused (taskbar previews, pop-ups...)."""
     try:
@@ -252,6 +328,7 @@ def main():
     migrate_once("power-button", power_button)
     migrate_once("new-keys-0.8.8.2", new_keys_0882)
     migrate_once("start-key-guard", start_key_guard)
+    migrate_once("new-apps-0.8.9", new_apps_089)
     try:
         import theme
         migrate_once(f"themes-v{theme.THEME_VERSION}", refresh_user_themes)

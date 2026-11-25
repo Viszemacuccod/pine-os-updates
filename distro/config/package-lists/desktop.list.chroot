@@ -42,7 +42,6 @@ mesa-utils
 # compressed memory (zram) as fast swap: computers with little memory stay smooth
 zram-tools
 xfce4-screenshooter
-xfce4-taskmanager
 xfce4-terminal
 # Files: Nemo is the only file manager (cleaner look); no Thunar.
 # Nemo also draws the desktop icons (pine-desktop-icons), so the desktop and Files behave the same.
@@ -125,7 +124,6 @@ libspa-0.2-bluetooth
 dbus-user-session
 # automatic time from internet time servers (Settings > Time & language)
 systemd-timesyncd
-pavucontrol
 bluez
 blueman
 cups
@@ -134,9 +132,7 @@ system-config-printer
 # --- Apps ---
 firefox-esr
 mousepad
-ristretto
 atril
-parole
 # App Store: Bazaar (a Flatpak itself, installed from Flathub by the 9200-pine-appstore hook)
 flatpak
 # Flatpak apps learn dark / light mode (and open files, print) through the portal
