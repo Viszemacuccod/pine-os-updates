@@ -19,8 +19,10 @@ starts this greeter with the "lock" hint and the signed-in person chosen.
 """
 import gettext
 import os
+import pwd
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -41,6 +43,7 @@ if not PREVIEW:
 _ = gettext.translation("pine", fallback=True).gettext
 
 WALLPAPER = "/usr/share/backgrounds/pine/pine-wallpaper.png"
+WALLS = "/var/lib/pine/greeter-walls"     # <person>.jpg, written by their session (common.py)
 ACCENT, ON_ACCENT = "#3ccf7d", "#04130b"
 IDLE_SECONDS = 30
 ANIM_MS = 260
@@ -137,6 +140,21 @@ def blurred(pix, w, h, factor):
     while img.get_width() < w:
         img = img.scale_simple(min(w, img.get_width() * 2), min(h, img.get_height() * 2), GdkPixbuf.InterpType.BILINEAR)
     return img.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
+
+
+def wallpaper_for(person):
+    """The picture behind the sign-in screen: the person's own wallpaper (a small copy their
+    session puts in WALLS, as the sign-in screen can't read home folders), else Pine's.
+    Everybody may create files there, so only a plain file owned by that very person counts."""
+    if person is not None and not person.guest:
+        path = os.path.join(WALLS, person.name + ".jpg")
+        try:
+            st = os.lstat(path)
+            if stat.S_ISREG(st.st_mode) and st.st_uid == pwd.getpwnam(person.name).pw_uid and st.st_size < 8_000_000:
+                return path
+        except (OSError, KeyError):
+            pass
+    return WALLPAPER
 
 
 # ---------------------------------------------------------------- what the greeter talks to
@@ -330,14 +348,10 @@ class Greeter(Gtk.Window):
         self.auth_ok = False          # LightDM said yes without asking (guest, no password)
         self.tray_btns = []
 
-        # background: lock (soft blur) and sign-in (strong blur) pictures, cross-faded
-        try:
-            src = GdkPixbuf.Pixbuf.new_from_file(WALLPAPER)
-        except GLib.Error:
-            src = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 16, 10)
-            src.fill(0x06090cff)
-        self.bg_lock = blurred(src, self.sw, self.sh, 6)
-        self.bg_sign = blurred(src, self.sw, self.sh, 64)
+        # background: lock (soft blur) and sign-in (strong blur) pictures, cross-faded.
+        # Pine's wallpaper first; choosing a person (below) swaps in theirs
+        self.bg_path = self.area = None
+        self.load_background(WALLPAPER)
         self.t = 0.0                  # 0 = lock screen, 1 = sign in
         self.anim = None
 
@@ -655,6 +669,23 @@ class Greeter(Gtk.Window):
         self.provider.load_from_data(css(self.big, self.contrast).encode())
 
     # ---- background and animation
+    def load_background(self, path):
+        if path == self.bg_path:
+            return
+        try:
+            src = GdkPixbuf.Pixbuf.new_from_file(path)
+        except GLib.Error as e:
+            print("pine-greeter: background:", e, file=sys.stderr)
+            if path != WALLPAPER:
+                return self.load_background(WALLPAPER)
+            src = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 16, 10)
+            src.fill(0x06090cff)
+        self.bg_lock = blurred(src, self.sw, self.sh, 6)
+        self.bg_sign = blurred(src, self.sw, self.sh, 64)
+        self.bg_path = path
+        if self.area:
+            self.area.queue_draw()
+
     def draw_bg(self, _w, cr):
         Gdk.cairo_set_source_pixbuf(cr, self.bg_lock, 0, 0)
         cr.paint()
@@ -747,6 +778,7 @@ class Greeter(Gtk.Window):
         if self.signing:
             return
         self.person = person
+        self.load_background(wallpaper_for(person))
         for n, b in self.user_btns.items():
             ctx = b.get_style_context()
             (ctx.add_class if n == person.name else ctx.remove_class)("sel")

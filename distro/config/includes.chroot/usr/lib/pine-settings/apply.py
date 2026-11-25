@@ -320,6 +320,7 @@ def main():
     cfg = c.load_config()
     apply_displays(cfg)
     c.resync_wallpaper()
+    c.publish_greeter_wallpaper()         # the sign-in screen shows the picture the desktop has
     apply_input(cfg)
     refresh_gtk4_colors()
     game_mode_leftovers()

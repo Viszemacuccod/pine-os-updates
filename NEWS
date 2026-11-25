@@ -2,6 +2,9 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.9.3
+- The sign-in screen, the screen while signing out, restarting and shutting down, and the picture while the desktop loads now show your own wallpaper instead of Pine's
+
 ## 0.8.9.2
 - App Store: a progress bar with the percentage and the downloaded size while an app installs, updates or is removed, instead of a spinning circle
 

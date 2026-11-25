@@ -1,6 +1,9 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.9.3
+- A bejelentkező képernyő, a kijelentkezés, újraindítás és leállítás képernyője, valamint az asztal betöltése közbeni kép mostantól a saját háttérképedet mutatja a Pine háttere helyett
+
 ## 0.8.9.2
 - Alkalmazásbolt: telepítés, frissítés vagy eltávolítás közben folyamatjelző sáv mutatja a százalékot és a letöltött méretet a pörgő kör helyett
 

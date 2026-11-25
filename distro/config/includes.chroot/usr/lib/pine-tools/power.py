@@ -344,6 +344,9 @@ class PowerMenu(Gtk.Window):
         if self.art:
             Gdk.cairo_set_source_pixbuf(cr, self.art, 0, 0)
             cr.paint()
+            if splashart.user_wallpaper() != splashart.WALLPAPER:   # a photo: keep the words readable
+                cr.set_source_rgba(*splashart.FLAT, 0.35)
+                cr.paint()
         return True
 
     def run(self, key):

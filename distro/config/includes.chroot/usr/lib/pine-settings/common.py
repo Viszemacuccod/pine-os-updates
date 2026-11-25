@@ -136,6 +136,40 @@ def set_wallpaper_everywhere(path):
         base = f"/backdrop/screen0/{n}/workspace0"
         xset("xfce4-desktop", f"{base}/last-image", path, "string")
         xset("xfce4-desktop", f"{base}/image-style", 5, "int")
+    publish_greeter_wallpaper(path)
+
+
+GREETER_WALLS = "/var/lib/pine/greeter-walls"       # made by tmpfiles.d, like /tmp (mode 1777)
+
+
+def publish_greeter_wallpaper(path=None):
+    """A small copy of the person's wallpaper for the sign-in screen, which can't read their home
+    folder. path None: the picture the desktop shows now. It is blurred there, so small is enough."""
+    import pwd
+    import tempfile
+    from gi.repository import GdkPixbuf
+    if not os.path.isdir(GREETER_WALLS):
+        return
+    if path is None:
+        props = [p for p in xlist("xfce4-desktop") if p.endswith("/last-image")]
+        path = run(["xfconf-query", "-c", "xfce4-desktop", "-p", props[0]])[1].strip() if props else None
+    target = os.path.join(GREETER_WALLS, pwd.getpwuid(os.getuid()).pw_name + ".jpg")
+    tmp = None
+    try:
+        if not path or not os.path.isfile(path):
+            if os.path.exists(target):
+                os.remove(target)
+            return
+        pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 960, -1, True)
+        fd, tmp = tempfile.mkstemp(dir=GREETER_WALLS, suffix=".tmp")
+        os.close(fd)
+        pix.savev(tmp, "jpeg", ["quality"], ["85"])
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, target)
+    except (OSError, GLib.Error) as e:          # never stop the sign-in or a settings change for this
+        print("pine: sign-in screen wallpaper:", e)
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def resync_wallpaper():

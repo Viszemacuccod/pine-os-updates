@@ -192,6 +192,8 @@ systemctl enable pine-reset.service 2>/dev/null || true
 # Apps that came with Pine OS: Reset this PC keeps them. Systems installed before 0.8.8 have
 # no list from the ISO: what is installed now counts as Pine's (nothing is removed by mistake).
 mkdir -p /var/lib/pine
+# the sign-in screen's copies of people's wallpapers (made at every boot too)
+systemd-tmpfiles --create pine-greeter-walls.conf >/dev/null 2>&1 || true
 if [ ! -f /usr/share/pine/base-packages ] && [ ! -f /var/lib/pine/base-packages ]; then
     apt-mark showmanual > /var/lib/pine/base-packages 2>/dev/null || true
     flatpak list --system --app --columns=application > /var/lib/pine/base-flatpaks 2>/dev/null || true
