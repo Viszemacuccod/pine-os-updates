@@ -22,7 +22,8 @@ for _p in ("/usr/lib/pine-settings", os.path.join(_HERE, "..", "pine-settings"))
 import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("Flatpak", "1.0")            # gir1.2-flatpak-1.0: real download progress
+from gi.repository import Adw, Flatpak, Gio, GLib, Gtk  # noqa: E402
 
 import look  # noqa: E402
 
@@ -114,6 +115,65 @@ def flatpak_list(*args):
         return []
 
 
+# ---------------------------------------------------------------- installing
+def mb(n):
+    return f"{n / 1_000_000:.1f} MB" if n < 1_000_000_000 else f"{n / 1_000_000_000:.2f} GB"
+
+
+def transact(kind, aid, report):
+    """Run one Flatpak transaction (system installation; polkit asks for the password).
+    kind: "install", "uninstall" or "update" (all apps). report(fraction, text) is called as it goes:
+    fraction covers all parts (an app often brings a runtime with it)."""
+    inst = Flatpak.Installation.new_system(None)
+    tx = Flatpak.Transaction.new_for_installation(inst, None)
+    tx.add_default_dependency_sources()
+    if kind == "install":
+        ref = inst.fetch_remote_ref_sync("flathub", Flatpak.RefKind.APP, aid, Flatpak.get_default_arch(), "stable", None)
+        tx.add_install("flathub", ref.format_ref(), None)
+    elif kind == "uninstall":
+        tx.add_uninstall(inst.get_current_installed_app(aid, None).format_ref())
+    else:
+        for ref in inst.list_installed_refs_for_update(None):
+            tx.add_update(ref.format_ref(), None, None)
+    state = {"part": 0, "parts": 1, "done": 0, "total": 1}   # done / total: weight of the parts, by size
+    verbs = {Flatpak.TransactionOperationType.UNINSTALL: _("Removing"),
+             Flatpak.TransactionOperationType.UPDATE: _("Updating")}
+
+    def weight(op):                       # removing downloads nothing: all parts count the same
+        return 1 if op.get_operation_type() == Flatpak.TransactionOperationType.UNINSTALL else max(1, op.get_download_size())
+
+    def ready(t):
+        ops = t.get_operations()
+        state["parts"] = max(1, len(ops))
+        state["total"] = max(1, sum(weight(op) for op in ops))
+        return True
+
+    def new_operation(_t, op, progress):
+        state["part"] += 1
+        part = state["part"]
+        total = op.get_download_size()
+        before, size = state["done"], weight(op)
+        state["done"] += size
+        verb = verbs.get(op.get_operation_type(), _("Downloading"))
+
+        def changed(p):
+            percent = p.get_progress()
+            text = verb + "…"
+            done = p.get_bytes_transferred()
+            if done and total and op.get_operation_type() != Flatpak.TransactionOperationType.UNINSTALL:
+                text += f"  {mb(done)} / {mb(max(total, done))}"
+            if state["parts"] > 1:
+                text += "  ·  " + _("part %d of %d") % (part, state["parts"])
+            report(min(1.0, (before + size * percent / 100) / state["total"]), text)
+        progress.set_update_frequency(200)
+        progress.connect("changed", changed)
+        changed(progress)
+
+    tx.connect("ready", ready)
+    tx.connect("new-operation", new_operation)
+    tx.run(None)            # raises GLib.Error (also when the password prompt is closed)
+
+
 # ---------------------------------------------------------------- rows
 class AppRow(Adw.ActionRow):
     def __init__(self, win, aid):
@@ -130,7 +190,16 @@ class AppRow(Adw.ActionRow):
             img.set_from_icon_name("application-x-executable")
         self.add_prefix(img)
         box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
-        self.spin = Gtk.Spinner()
+        # while installing: a bar with the percentage, and sizes below (like apt)
+        self.prog = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, valign=Gtk.Align.CENTER)
+        self.bar = Gtk.ProgressBar(show_text=True)
+        self.bar.set_size_request(220, -1)
+        self.detail = Gtk.Label(xalign=1)
+        self.detail.add_css_class("caption")
+        self.detail.add_css_class("dim-label")
+        self.detail.add_css_class("numeric")
+        self.prog.append(self.bar)
+        self.prog.append(self.detail)
         self.get = Gtk.Button(label=_("Get"))
         self.get.add_css_class("suggested-action")
         self.get.connect("clicked", lambda _b: win.install(aid))
@@ -139,16 +208,34 @@ class AppRow(Adw.ActionRow):
         self.remove = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Uninstall"))
         self.remove.add_css_class("flat")
         self.remove.connect("clicked", lambda _b: win.uninstall(aid))
-        for w in (self.spin, self.get, self.open, self.remove):
+        for w in (self.prog, self.get, self.open, self.remove):
             box.append(w)
         self.add_suffix(box)
         self.restate()
 
+    def _job(self):
+        """The running job this row shows: its own, or "Update all"."""
+        return next((k for k in (self.aid, "*updates*") if k in self.win.busy), None)
+
+    def pulse(self):
+        job = self._job()
+        if job and self.win.progress.get(job, (None, ""))[0] is None:
+            self.bar.pulse()
+
     def restate(self):
-        busy = self.aid in self.win.busy
+        job = self._job()
+        busy = job is not None
         have = self.aid in self.win.installed
-        self.spin.set_visible(busy)
-        self.spin.set_spinning(busy)
+        self.prog.set_visible(busy)
+        if busy:
+            fraction, text = self.win.progress.get(job, (None, ""))
+            if fraction is None:
+                self.bar.set_show_text(False)
+            else:
+                self.bar.set_show_text(True)
+                self.bar.set_fraction(fraction)
+                self.bar.set_text(f"{int(fraction * 100)} %")
+            self.detail.set_label(text)
         self.get.set_visible(not busy and not have)
         self.open.set_visible(not busy and have)
         self.remove.set_visible(not busy and have)
@@ -162,6 +249,8 @@ class Window(Adw.ApplicationWindow):
         self.set_size_request(360, 400)
         look.apply()
         self.catalog, self.installed, self.busy, self.rows = {}, set(), set(), []
+        self.progress = {}          # job -> (fraction 0..1 or None, text)
+        GLib.timeout_add(120, self._pulse)
         self.sections = load_curated()
         self.key = "home"
         self.loaded = False
@@ -406,42 +495,54 @@ class Window(Adw.ApplicationWindow):
         t.set_timeout(4)
         self.toasts.add_toast(t)
 
-    def _run(self, args, aid, ok_text):
+    def _run(self, kind, aid, ok_text):
+        """Install, uninstall or update in the background (libflatpak, like apt: with progress)."""
+        if aid in self.busy:
+            return
         self.busy.add(aid)
+        self.progress[aid] = (None, _("Preparing…"))
         for r in self.rows:
             r.restate()
-        try:
-            p = Gio.Subprocess.new(args, Gio.SubprocessFlags.STDERR_PIPE | Gio.SubprocessFlags.STDOUT_SILENCE)
-        except GLib.Error as e:
-            self.busy.discard(aid)
-            self.toast(e.message)
-            return
 
-        def done(proc, res):
+        def work():
             try:
-                _ok, _o, err = proc.communicate_utf8_finish(res)
+                transact(kind, aid, lambda fraction, text: GLib.idle_add(self._progress, aid, fraction, text))
+                GLib.idle_add(done, None)
             except GLib.Error as e:
-                err = e.message
+                GLib.idle_add(done, e.message)
+
+        def done(error):
             self.busy.discard(aid)
-            if proc.get_exit_status() != 0:
-                self.toast((err or _("Something went wrong")).strip().splitlines()[-1])
-            else:
-                self.toast(ok_text)
+            self.progress.pop(aid, None)
+            self.toast(error or ok_text)
             self.reload_installed()
+            for r in self.rows:
+                r.restate()
             if self.key == "updates":
                 self.show("updates")
-        p.communicate_utf8_async(None, None, done)
+            return False
+        threading.Thread(target=work, daemon=True).start()
+
+    def _progress(self, aid, fraction, text):
+        if aid in self.busy:
+            self.progress[aid] = (fraction, text)
+            for r in self.rows:
+                r.restate()
+        return False
+
+    def _pulse(self):
+        for r in self.rows:
+            r.pulse()
+        return True
 
     def _name(self, aid):
         return self.catalog.get(aid, {}).get("name") or aid
 
     def install(self, aid):
-        self._run(["flatpak", "install", "--system", "-y", "--noninteractive", "flathub", aid], aid,
-                  _("%s is installed") % self._name(aid))
+        self._run("install", aid, _("%s is installed") % self._name(aid))
 
     def uninstall(self, aid):
-        self._run(["flatpak", "uninstall", "--system", "-y", "--noninteractive", aid], aid,
-                  _("%s was removed") % self._name(aid))
+        self._run("uninstall", aid, _("%s was removed") % self._name(aid))
 
     def open_app(self, aid):
         try:
@@ -450,7 +551,7 @@ class Window(Adw.ApplicationWindow):
             self.toast(e.message)
 
     def _update_all(self):
-        self._run(["flatpak", "update", "--system", "-y", "--noninteractive"], "*updates*", _("Your apps are up to date"))
+        self._run("update", "*updates*", _("Your apps are up to date"))
 
 
 class App(Adw.Application):

@@ -2,6 +2,9 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.9.2
+- App Store: a progress bar with the percentage and the downloaded size while an app installs, updates or is removed, instead of a spinning circle
+
 ## 0.8.9.1
 - The taskbar and the Start menu show the new Files, App Store, Image Viewer, Media Player and Task Manager instead of the old apps (Nemo, the old store, Ristretto, Parole...), also on computers that already had their own taskbar
 - If the desktop (wallpaper or icons) stops, for example after a screen change, it starts again by itself within a few seconds

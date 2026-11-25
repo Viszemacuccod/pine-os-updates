@@ -135,6 +135,8 @@ mousepad
 atril
 # App Store: Bazaar (a Flatpak itself, installed from Flathub by the 9200-pine-appstore hook)
 flatpak
+# App Store: download progress (libflatpak from Python)
+gir1.2-flatpak-1.0
 # Flatpak apps learn dark / light mode (and open files, print) through the portal
 xdg-desktop-portal
 xdg-desktop-portal-gtk
