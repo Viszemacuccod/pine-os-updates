@@ -1,0 +1,7 @@
+[Nemo Action]
+Name=Pin to taskbar
+Name[hu]=Rögzítés a tálcára
+Exec=pine-pin %F
+Icon-Name=view-pin-symbolic
+Selection=notnone
+Extensions=desktop;

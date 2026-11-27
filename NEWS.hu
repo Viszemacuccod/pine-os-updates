@@ -1,6 +1,15 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.9.4
+- Alkalmazások rögzítése a tálcára: jobb kattintással vagy rájuk húzva, mint Windowsban
+- Egyszerűbb jobbkattintásos menük a Start menüben, a tálcán és az asztalon
+- Ha valamihez rendszergazdai jog kell, új ablak kér engedélyt az elsötétített képernyőn, Pine kinézettel
+- Nagyobb asztali ikonok, kisebb hézagokkal
+- Sokkal több finom animáció a „Sima” módban
+- Gyorsabb Fájlok és Alkalmazásbolt, és a Pine kevesebb processzort használ a háttérben
+- A bejelentkező képernyő a rendszer nyelvén írja ki a dátumot
+
 ## 0.8.9.3
 - A bejelentkező képernyő, a kijelentkezés, újraindítás és leállítás képernyője, valamint az asztal betöltése közbeni kép mostantól a saját háttérképedet mutatja a Pine háttere helyett
 

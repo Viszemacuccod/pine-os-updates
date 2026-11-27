@@ -30,4 +30,55 @@ os.makedirs(os.path.dirname(path), exist_ok=True)
 kf.save_to_file(path)
 EOF
 fi
+
+# Tight icon spacing, also at the screen edges. Nemo centres its grid, so the margins are half of
+# whatever doesn't divide evenly: columns (about 108 px, the narrowest for names under 48 px icons)
+# and rows (about 90 px) are fitted to each screen at every start.
+# shortcut: replaces a grid spacing chosen by hand, and a resolution change counts from the next start
+STAMP="${XDG_CONFIG_HOME:-$HOME/.config}/pine/desktop-grid-win11"
+[ -e "$STAMP" ] && forget=0 || forget=1
+PINE_FORGET=$forget python3 - <<'EOF' && mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+import os
+import subprocess
+import gi
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib
+
+
+def percent(space, target, base):
+    """Nemo's grid adjust (50-150 %) so that cells of about `target` px fill `space`."""
+    cells = max(1, round(space / target))
+    p = -(-(space // cells) * 100 // base)          # rounded up, then checked: one cell too few
+    while p > 50 and p * base // 100 * cells > space:   # would leave a wide margin
+        p -= 1
+    return max(50, min(150, p))
+
+
+path = os.path.join(GLib.get_user_config_dir(), "nemo", "desktop-metadata")
+kf = GLib.KeyFile()
+try:
+    kf.load_from_file(path, GLib.KeyFileFlags.KEEP_COMMENTS)
+except GLib.Error:
+    pass
+display = Gdk.Display.get_default()
+for n in range(display.get_n_monitors() if display else 0):
+    area = display.get_monitor(n).get_workarea()     # without the taskbar
+    # Nemo's grid at 100 %: 130 x 100 px
+    kf.set_value(f"desktop-monitor-{n}", "desktop-grid-adjust",
+                 f"{percent(area.width, 108, 130)};{percent(area.height, 90, 100)};")
+# Positions saved on the old grid would come out uneven: forget them once, Nemo lines the icons
+# up again (Home and Trash are kept in this file, files on the desktop in their own metadata)
+if os.environ["PINE_FORGET"] == "1":
+    for group in kf.get_groups()[0]:
+        try:
+            kf.remove_key(group, "nemo-icon-position")
+        except GLib.Error:
+            pass
+    desk = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)
+    for name in os.listdir(desk) if desk and os.path.isdir(desk) else []:
+        subprocess.run(["gio", "set", "-t", "unset", os.path.join(desk, name), "metadata::nemo-icon-position"],
+                       stderr=subprocess.DEVNULL)
+os.makedirs(os.path.dirname(path), exist_ok=True)
+kf.save_to_file(path)
+EOF
 exec nemo-desktop

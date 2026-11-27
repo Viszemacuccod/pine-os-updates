@@ -12,6 +12,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 from collections import deque
 
@@ -26,6 +27,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
 
 import look  # noqa: E402
+import theme  # noqa: E402
 
 try:
     from common import _  # the user's language (untranslated text stays English)
@@ -496,7 +498,7 @@ columnview.tm-list > listview > row {{ padding: 0; }}
         bp.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(bp)
 
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=90,
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=theme.motion_ms(90),
                                hexpand=True, vexpand=True)
         for name, build in (("processes", self._processes_page), ("performance", self._performance_page),
                             ("history", self._history_page), ("startup", self._startup_page),
@@ -868,7 +870,7 @@ columnview.tm-list > listview > row {{ padding: 0; }}
         elif page == "startup" and force:
             self._fill_startup()
         elif page == "services" and (force or int(time.time()) % 5 == 0):
-            self._fill_services()
+            self._fill_services(force)
         return True
 
     def _perf(self, s):
@@ -1022,12 +1024,31 @@ columnview.tm-list > listview > row {{ padding: 0; }}
         sync(t.store, t.rows, entries)
         t.resort()
 
-    def _fill_services(self):
-        try:
-            out = subprocess.run(["systemctl", "list-units", "--type=service", "--all", "--no-legend", "--plain",
-                                  "--no-pager"], capture_output=True, text=True, timeout=5).stdout
-        except (OSError, subprocess.SubprocessError):
+    _services_seq, _services_busy = 0, False
+
+    def _fill_services(self, force=False):
+        """systemctl can take a moment: ask in the background so the window never stalls."""
+        if self._services_busy and not force:
             return
+        self._services_busy = True
+        self._services_seq += 1
+        seq = self._services_seq
+
+        def work():
+            try:
+                out = subprocess.run(["systemctl", "list-units", "--type=service", "--all", "--no-legend", "--plain",
+                                      "--no-pager"], capture_output=True, text=True, timeout=5).stdout
+            except (OSError, subprocess.SubprocessError):
+                out = None
+            GLib.idle_add(self._show_services, seq, out)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show_services(self, seq, out):
+        if seq != self._services_seq:
+            return False                # a newer request is on its way
+        self._services_busy = False
+        if out is None:
+            return False
         data = {}
         for line in out.splitlines():
             p = line.lstrip("●* ").split(None, 4)
@@ -1041,6 +1062,7 @@ columnview.tm-list > listview > row {{ padding: 0; }}
         t = self.tables["services"]
         sync(t.store, t.rows, data)
         t.resort()
+        return False
 
 
 class App(Adw.Application):

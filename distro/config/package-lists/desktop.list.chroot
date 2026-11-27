@@ -137,6 +137,8 @@ atril
 flatpak
 # App Store: download progress (libflatpak from Python)
 gir1.2-flatpak-1.0
+# Pine's administrator prompt (usr/lib/pine-tools/auth.py)
+gir1.2-polkit-1.0
 # Flatpak apps learn dark / light mode (and open files, print) through the portal
 xdg-desktop-portal
 xdg-desktop-portal-gtk

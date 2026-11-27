@@ -8,6 +8,7 @@ shows what was downloaded last). Install and remove use the system Flatpak (it a
 password through Pine's sign-in prompt); nothing else is changed.
 """
 import gzip
+import json
 import os
 import re
 import sys
@@ -37,6 +38,7 @@ CURATED = ["/etc/bazaar/curated.yaml", os.path.join(_HERE, "..", "..", "..", "et
 BANNER = "/etc/bazaar/pine-banner.png"
 CATALOGS = ["/var/lib/flatpak/appstream/flathub/x86_64/active",
             os.path.expanduser("~/.local/share/flatpak/appstream/flathub/x86_64/active")]
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "pine", "appstore-catalog.json")
 LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 ICONS = [("games", "input-gaming-symbolic"), ("office", "x-office-document-symbolic"),
          ("photo", "applications-multimedia-symbolic"), ("phone", "phone-symbolic"),
@@ -82,6 +84,19 @@ def load_catalog():
             break
     else:
         return {}
+    # parsing all of Flathub takes a while: keep the result until the catalog file changes
+    try:
+        st = os.stat(p)
+    except OSError:
+        return {}
+    key = [1, os.path.realpath(p), st.st_mtime_ns, st.st_size]
+    try:
+        with open(CACHE, encoding="utf-8") as f:
+            saved = json.load(f)
+        if saved["key"] == key:
+            return saved["apps"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     cat = {}
     try:
         with gzip.open(p, "rb") as f:
@@ -102,6 +117,14 @@ def load_catalog():
                         cat[aid] = {"name": name, "summary": summ or "", "icon": icon}
                 el.clear()
     except (OSError, ET.ParseError, EOFError):
+        return cat                      # half-read: show it, don't keep it
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        tmp = f"{CACHE}.{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"key": key, "apps": cat}, f)
+        os.replace(tmp, CACHE)
+    except OSError:
         pass
     return cat
 

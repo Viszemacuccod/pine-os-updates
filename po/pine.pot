@@ -37,227 +37,231 @@ msgstr ""
 msgid "Snap layouts"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:233 usr\lib\pine-greeter\greeter.py:166
+#: usr\lib\pine-greeter\greeter.py:263 usr\lib\pine-greeter\greeter.py:196
 msgid "Guest"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:389
+#: usr\lib\pine-greeter\greeter.py:422
 msgid "Click or press a key to sign in"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:416 usr\lib\pine-greeter\greeter.py:757 usr\lib\pine-settings\pg_accounts.py:282
+#: usr\lib\pine-greeter\greeter.py:447 usr\lib\pine-greeter\greeter.py:811 usr\lib\pine-settings\pg_accounts.py:282
 msgid "Password"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:425
+#: usr\lib\pine-greeter\greeter.py:456
 msgid "Show the password"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:430
+#: usr\lib\pine-greeter\greeter.py:461
 msgid "Sign in"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:443
+#: usr\lib\pine-greeter\greeter.py:474
 msgid "Caps Lock is on"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:454
+#: usr\lib\pine-greeter\greeter.py:485
 msgid "Welcome back!"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:514 usr\lib\pine-greeter\greeter.py:582
+#: usr\lib\pine-greeter\greeter.py:545 usr\lib\pine-greeter\greeter.py:613
 msgid "Keyboard layout"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:524 usr\lib\pine-settings\pg_network.py:177
+#: usr\lib\pine-greeter\greeter.py:555 usr\lib\pine-settings\pg_network.py:177
 msgid "Network"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:529 usr\lib\pine-quick\quick.py:567 usr\lib\pine-settings\pg_network.py:189
+#: usr\lib\pine-greeter\greeter.py:560 usr\lib\pine-quick\quick.py:631 usr\lib\pine-settings\pg_network.py:189
 msgid "Ethernet"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:530 usr\lib\pine-quick\quick.py:725 usr\lib\pine-settings\pg_network.py:192
+#: usr\lib\pine-greeter\greeter.py:561 usr\lib\pine-quick\quick.py:792 usr\lib\pine-settings\pg_network.py:192
 msgid "Not connected"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:532 usr\lib\pine-quick\quick.py:720
+#: usr\lib\pine-greeter\greeter.py:563 usr\lib\pine-quick\quick.py:787
 msgid "Connected"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:541 usr\lib\pine-greeter\greeter.py:603 usr\lib\pine-settings\main.py:31
+#: usr\lib\pine-greeter\greeter.py:572 usr\lib\pine-greeter\greeter.py:634 usr\lib\pine-settings\main.py:32
 msgid "Accessibility"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:547 usr\lib\pine-settings\pg_system.py:492
+#: usr\lib\pine-greeter\greeter.py:578 usr\lib\pine-settings\pg_system.py:517
 msgid "Power"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:604
+#: usr\lib\pine-greeter\greeter.py:635
 msgid "Bigger text"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:605
+#: usr\lib\pine-greeter\greeter.py:636
 msgid "High contrast"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:607
+#: usr\lib\pine-greeter\greeter.py:638
 msgid "On-screen keyboard"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:636 usr\lib\pine-settings\pg_system.py:495 usr\lib\pine-tools\power.py:248
+#: usr\lib\pine-greeter\greeter.py:667 usr\lib\pine-settings\pg_system.py:520 usr\lib\pine-tools\power.py:253
 msgid "Sleep"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:637 usr\lib\pine-settings\pg_startup.py:81 usr\lib\pine-tools\power.py:251
+#: usr\lib\pine-greeter\greeter.py:668 usr\lib\pine-settings\pg_startup.py:81 usr\lib\pine-tools\power.py:256
 msgid "Restart"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:638 usr\lib\pine-tools\power.py:252
+#: usr\lib\pine-greeter\greeter.py:669 usr\lib\pine-tools\power.py:257
 msgid "Shut down"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:757
+#: usr\lib\pine-greeter\greeter.py:775
+msgid "%A, %B %e"
+msgstr ""
+
+#: usr\lib\pine-greeter\greeter.py:811
 msgid "No password needed: press Enter"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:810
+#: usr\lib\pine-greeter\greeter.py:864
 msgid "The password is incorrect. Try again."
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:823
+#: usr\lib\pine-greeter\greeter.py:878
 msgid "Could not start the session. Try again."
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1028
+#: usr\lib\pine-quick\quick.py:1095
 msgid "Dismiss"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1071 usr\lib\pine-quick\quick.py:1146 usr\lib\pine-settings\pg_system.py:410
+#: usr\lib\pine-quick\quick.py:1138 usr\lib\pine-quick\quick.py:1213 usr\lib\pine-settings\pg_system.py:435
 msgid "Notifications"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1075 usr\lib\pine-settings\pg_system.py:538
+#: usr\lib\pine-quick\quick.py:1142 usr\lib\pine-settings\pg_system.py:563
 msgid "Clear"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1077 usr\lib\pine-quick\quick.py:1104
+#: usr\lib\pine-quick\quick.py:1144 usr\lib\pine-quick\quick.py:1171
 msgid "Show all"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1104
+#: usr\lib\pine-quick\quick.py:1171
 msgid "Show less"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1149
+#: usr\lib\pine-quick\quick.py:1216
 msgid "Clear all"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1165
+#: usr\lib\pine-quick\quick.py:1232
 msgid "You're all caught up"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1189
+#: usr\lib\pine-quick\quick.py:1257
 msgid "Show or hide the calendar"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1306
+#: usr\lib\pine-quick\quick.py:1374
 msgid "Only urgent pop-ups; the rest wait here"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1306
+#: usr\lib\pine-quick\quick.py:1374
 msgid "Pop-ups are shown"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:568 usr\lib\pine-quick\quick.py:600 usr\lib\pine-settings\pg_network.py:205
+#: usr\lib\pine-quick\quick.py:632 usr\lib\pine-quick\quick.py:664 usr\lib\pine-settings\pg_network.py:205
 msgid "Wi-Fi"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:569 usr\lib\pine-quick\quick.py:603 usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-quick\quick.py:633 usr\lib\pine-quick\quick.py:667 usr\lib\pine-settings\pg_devices.py:178
 msgid "Bluetooth"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:570 usr\lib\pine-quick\quick.py:725 usr\lib\pine-settings\pg_network.py:207
+#: usr\lib\pine-quick\quick.py:634 usr\lib\pine-quick\quick.py:792 usr\lib\pine-settings\pg_network.py:207
 msgid "Airplane mode"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:571
+#: usr\lib\pine-quick\quick.py:635
 msgid "Dark mode"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:572
+#: usr\lib\pine-quick\quick.py:636
 msgid "Night light"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:573 usr\lib\pine-quick\quick.py:1174 usr\lib\pine-settings\pg_system.py:410
+#: usr\lib\pine-quick\quick.py:637 usr\lib\pine-quick\quick.py:1242 usr\lib\pine-settings\pg_system.py:435
 msgid "Do not disturb"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:574
+#: usr\lib\pine-quick\quick.py:638
 msgid "Game mode"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:600
+#: usr\lib\pine-quick\quick.py:664
 msgid "Network settings"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:603
+#: usr\lib\pine-quick\quick.py:667
 msgid "Bluetooth settings"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:606
+#: usr\lib\pine-quick\quick.py:670
 msgid "Sound output"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:606
+#: usr\lib\pine-quick\quick.py:670
 msgid "Sound settings"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:631 usr\lib\pine-settings\pg_system.py:380 usr\lib\pine-settings\pg_system.py:365
+#: usr\lib\pine-quick\quick.py:695 usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:366
 msgid "Mute"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:640
+#: usr\lib\pine-quick\quick.py:704
 msgid "Choose where sound plays"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:675
+#: usr\lib\pine-quick\quick.py:739
 msgid "Enter the network password (security key)."
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:681 usr\lib\pine-settings\pg_devices.py:133 usr\lib\pine-settings\pg_network.py:244
+#: usr\lib\pine-quick\quick.py:745 usr\lib\pine-settings\pg_devices.py:133 usr\lib\pine-settings\pg_network.py:244
 msgid "Connect"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:720 usr\lib\pine-quick\quick.py:766
+#: usr\lib\pine-quick\quick.py:787 usr\lib\pine-quick\quick.py:833
 msgid "Connecting…"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:720
+#: usr\lib\pine-quick\quick.py:787
 msgid "No cable"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:720 usr\lib\pine-quick\quick.py:725 usr\lib\pine-quick\quick.py:730
+#: usr\lib\pine-quick\quick.py:787 usr\lib\pine-quick\quick.py:792 usr\lib\pine-quick\quick.py:797
 msgid "Off"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:728
+#: usr\lib\pine-quick\quick.py:795
 msgid "No Wi-Fi"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:730 usr\lib\pine-quick\quick.py:733 usr\lib\pine-quick\quick.py:735
+#: usr\lib\pine-quick\quick.py:797 usr\lib\pine-quick\quick.py:800 usr\lib\pine-quick\quick.py:802
 msgid "On"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:730
+#: usr\lib\pine-quick\quick.py:797
 msgid "Not available"
 msgstr ""
 
-#: usr\lib\pine-settings\common.py:155 usr\lib\pine-settings\pg_firewall.py:194 usr\lib\pine-settings\pg_recovery.py:198
+#: usr\lib\pine-settings\common.py:215 usr\lib\pine-settings\pg_firewall.py:194 usr\lib\pine-settings\pg_recovery.py:198
 msgid "Cancel"
 msgstr ""
 
-#: usr\lib\pine-settings\common.py:166
+#: usr\lib\pine-settings\common.py:226
 msgid "OK"
 msgstr ""
 
@@ -269,7 +273,7 @@ msgstr ""
 msgid "Network and Bluetooth"
 msgstr ""
 
-#: usr\lib\pine-settings\drivers_db.py:24 usr\lib\pine-settings\pg_system.py:380 usr\lib\pine-settings\pg_system.py:377
+#: usr\lib\pine-settings\drivers_db.py:24 usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:378
 msgid "Sound"
 msgstr ""
 
@@ -573,43 +577,43 @@ msgstr ""
 msgid "The name may not contain ' and must be shorter than 200 letters"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:129
+#: usr\lib\pine-settings\main.py:130
 msgid "Local account"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:233
+#: usr\lib\pine-settings\main.py:234
 msgid "Search"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_system.py:91 usr\lib\pine-settings\pg_system.py:91
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_system.py:91 usr\lib\pine-settings\pg_system.py:91
 msgid "System"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_network.py:284 usr\lib\pine-settings\pg_network.py:281
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_network.py:284 usr\lib\pine-settings\pg_network.py:281
 msgid "Network & internet"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_personal.py:306
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_personal.py:388
 msgid "Personalization"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_apps.py:223
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_apps.py:223
 msgid "Apps"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_startup.py:159 usr\lib\pine-settings\pg_startup.py:156
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_startup.py:159 usr\lib\pine-settings\pg_startup.py:156
 msgid "Startup"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_accounts.py:299
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_accounts.py:299
 msgid "Accounts"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_time.py:273
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_time.py:273
 msgid "Time & language"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:31 usr\lib\pine-settings\pg_update.py:500
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_update.py:502
 msgid "Pine Update"
 msgstr ""
 
@@ -633,7 +637,7 @@ msgstr ""
 msgid "Bigger pointers are easier to see"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_access.py:26 usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:286
+#: usr\lib\pine-settings\pg_access.py:26 usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:287
 msgid "Scale"
 msgstr ""
 
@@ -641,7 +645,7 @@ msgstr ""
 msgid "Make everything bigger"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_access.py:27 usr\lib\pine-settings\pg_devices.py:252 usr\lib\pine-settings\pg_devices.py:236
+#: usr\lib\pine-settings\pg_access.py:27 usr\lib\pine-settings\pg_devices.py:267 usr\lib\pine-settings\pg_devices.py:251
 msgid "Keyboard"
 msgstr ""
 
@@ -737,7 +741,7 @@ msgstr ""
 msgid "Their account and all of their files will be deleted."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_accounts.py:261 usr\lib\pine-settings\pg_devices.py:362 usr\lib\pine-settings\pg_devices.py:137
+#: usr\lib\pine-settings\pg_accounts.py:261 usr\lib\pine-settings\pg_devices.py:377 usr\lib\pine-settings\pg_devices.py:137
 msgid "Remove"
 msgstr ""
 
@@ -769,7 +773,7 @@ msgstr ""
 msgid "Change your sign-in password"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_accounts.py:282 usr\lib\pine-settings\pg_firewall.py:257 usr\lib\pine-settings\pg_time.py:246
+#: usr\lib\pine-settings\pg_accounts.py:282 usr\lib\pine-settings\pg_firewall.py:259 usr\lib\pine-settings\pg_time.py:246
 msgid "Change"
 msgstr ""
 
@@ -845,7 +849,7 @@ msgstr ""
 msgid "PDF documents"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_apps.py:142 usr\lib\pine-settings\pg_devices.py:316 usr\lib\pine-settings\pg_devices.py:340
+#: usr\lib\pine-settings\pg_apps.py:142 usr\lib\pine-settings\pg_devices.py:331 usr\lib\pine-settings\pg_devices.py:355
 msgid "Add"
 msgstr ""
 
@@ -937,7 +941,7 @@ msgstr ""
 msgid "Bluetooth & devices"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:146 usr\lib\pine-settings\pg_devices.py:146 usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-settings\pg_devices.py:146 usr\lib\pine-settings\pg_devices.py:146 usr\lib\pine-settings\pg_devices.py:178
 msgid "Devices"
 msgstr ""
 
@@ -945,7 +949,7 @@ msgstr ""
 msgid "Other devices"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:151 usr\lib\pine-settings\pg_drivers.py:318 usr\lib\pine-settings\pg_drivers.py:273
+#: usr\lib\pine-settings\pg_devices.py:151 usr\lib\pine-settings\pg_drivers.py:320 usr\lib\pine-settings\pg_drivers.py:275
 msgid "Drivers"
 msgstr ""
 
@@ -965,7 +969,7 @@ msgstr ""
 msgid "Key repeat, Num Lock, layouts"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:169 usr\lib\pine-settings\pg_system.py:571 usr\lib\pine-tools\screenshot.py:134
+#: usr\lib\pine-settings\pg_devices.py:169 usr\lib\pine-settings\pg_system.py:596 usr\lib\pine-tools\pin.py:227
 msgid "Open"
 msgstr ""
 
@@ -973,223 +977,235 @@ msgstr ""
 msgid "Get it"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:176
+#: usr\lib\pine-settings\pg_devices.py:175
 msgid "Your phone"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-settings\pg_devices.py:178
 msgid "Headphones, wireless mouse, pair device"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179 usr\lib\pine-settings\pg_devices.py:128
+#: usr\lib\pine-settings\pg_devices.py:178 usr\lib\pine-settings\pg_devices.py:128
 msgid "Add device"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-settings\pg_devices.py:178
 msgid "Pair Bluetooth device"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179 usr\lib\pine-settings\pg_devices.py:179 usr\lib\pine-settings\pg_devices.py:176
+#: usr\lib\pine-settings\pg_devices.py:178 usr\lib\pine-settings\pg_devices.py:178 usr\lib\pine-settings\pg_devices.py:175
 msgid "Phone Link"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-settings\pg_devices.py:178
 msgid "Phone, Android, KDE Connect, send files"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-settings\pg_devices.py:178
 msgid "Printers, mouse, keyboard"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:179
+#: usr\lib\pine-settings\pg_devices.py:178
 msgid "Phone, Android, KDE Connect"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:197
-msgid "Mouse"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_devices.py:200
-msgid "Left"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_devices.py:200
-msgid "Right"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_devices.py:202 usr\lib\pine-settings\pg_devices.py:209
-msgid "Content moves the way your fingers move"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_devices.py:206
-msgid "Touchpad"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_devices.py:207
-msgid "Tap the touchpad instead of pressing it"
+#: usr\lib\pine-settings\pg_devices.py:210
+msgid "Scroll direction, tapping and right-click work like on a Windows laptop"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_devices.py:211
+msgid "Mouse"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:214
+msgid "Left"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:214
+msgid "Right"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:216 usr\lib\pine-settings\pg_devices.py:223
+msgid "Content moves the way your fingers move"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:220
+msgid "Touchpad"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:221
+msgid "Tap the touchpad instead of pressing it"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:225
 msgid "Ignore touchpad while typing"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:215
+#: usr\lib\pine-settings\pg_devices.py:229
 msgid "No mouse settings available"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:215
+#: usr\lib\pine-settings\pg_devices.py:229
 msgid "Changes are saved and used when a mouse is found"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220 usr\lib\pine-settings\pg_devices.py:217 usr\lib\pine-settings\pg_devices.py:154
+#: usr\lib\pine-settings\pg_devices.py:234 usr\lib\pine-settings\pg_devices.py:231 usr\lib\pine-settings\pg_devices.py:154
 msgid "Mouse & touchpad"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220 usr\lib\pine-settings\pg_devices.py:198
+#: usr\lib\pine-settings\pg_devices.py:234 usr\lib\pine-settings\pg_devices.py:212
 msgid "Pointer speed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220
+#: usr\lib\pine-settings\pg_devices.py:234
 msgid "Mouse speed, sensitivity"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220 usr\lib\pine-settings\pg_devices.py:200
+#: usr\lib\pine-settings\pg_devices.py:234 usr\lib\pine-settings\pg_devices.py:214
 msgid "Primary mouse button"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220
+#: usr\lib\pine-settings\pg_devices.py:234
 msgid "Left-handed mouse"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220 usr\lib\pine-settings\pg_devices.py:202 usr\lib\pine-settings\pg_devices.py:209
+#: usr\lib\pine-settings\pg_devices.py:234 usr\lib\pine-settings\pg_devices.py:216 usr\lib\pine-settings\pg_devices.py:223
 msgid "Natural scrolling"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220
+#: usr\lib\pine-settings\pg_devices.py:234
 msgid "Scroll direction, reverse"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220 usr\lib\pine-settings\pg_devices.py:207
+#: usr\lib\pine-settings\pg_devices.py:234 usr\lib\pine-settings\pg_devices.py:221
 msgid "Tap to click"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:220
+#: usr\lib\pine-settings\pg_devices.py:234
 msgid "Touchpad, laptop"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:236
+#: usr\lib\pine-settings\pg_devices.py:234 usr\lib\pine-settings\pg_devices.py:210
+msgid "Windows feel"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:234
+msgid "Windows laptop touchpad, scrolling, right-click"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_devices.py:251
 msgid "When a key is held down"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:237
+#: usr\lib\pine-settings\pg_devices.py:252
 msgid "Wait before repeating"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:240
+#: usr\lib\pine-settings\pg_devices.py:255
 msgid "Repeat speed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:243
+#: usr\lib\pine-settings\pg_devices.py:258
 msgid "Other"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:244
+#: usr\lib\pine-settings\pg_devices.py:259
 msgid "Turn on Num Lock at sign-in"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:247
+#: usr\lib\pine-settings\pg_devices.py:262
 msgid "Keyboard layouts"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:247
+#: usr\lib\pine-settings\pg_devices.py:262
 msgid "Languages you type in, switch with Super + Space"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:252 usr\lib\pine-settings\pg_devices.py:236
+#: usr\lib\pine-settings\pg_devices.py:267 usr\lib\pine-settings\pg_devices.py:251
 msgid "Key repeat"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:252
+#: usr\lib\pine-settings\pg_devices.py:267
 msgid "Keyboard delay, repeat speed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:252
+#: usr\lib\pine-settings\pg_devices.py:267
 msgid "Num Lock"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:252
+#: usr\lib\pine-settings\pg_devices.py:267
 msgid "Number keys at start"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:283
+#: usr\lib\pine-settings\pg_devices.py:298
 msgid "The printer could not be added"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:296
+#: usr\lib\pine-settings\pg_devices.py:311
 msgid "Looking for printers…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:309
+#: usr\lib\pine-settings\pg_devices.py:324
 msgid "Add a printer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:350
+#: usr\lib\pine-settings\pg_devices.py:365
 msgid "Printing is not running"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:350
+#: usr\lib\pine-settings\pg_devices.py:365
 msgid "The printing service was not found"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:354
+#: usr\lib\pine-settings\pg_devices.py:369
 msgid "No printers yet"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:354
+#: usr\lib\pine-settings\pg_devices.py:369
 msgid "Turn your printer on and choose Add printer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:356
+#: usr\lib\pine-settings\pg_devices.py:371
 msgid "Test page"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:358
+#: usr\lib\pine-settings\pg_devices.py:373
 msgid "Test page sent"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:358
+#: usr\lib\pine-settings\pg_devices.py:373
 msgid "Could not print"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:360
+#: usr\lib\pine-settings\pg_devices.py:375
 msgid "Set as default"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:362
+#: usr\lib\pine-settings\pg_devices.py:377
 msgid "You can add it again later."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:366
+#: usr\lib\pine-settings\pg_devices.py:381
 msgid "Remove printer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:372 usr\lib\pine-settings\pg_devices.py:153
+#: usr\lib\pine-settings\pg_devices.py:387 usr\lib\pine-settings\pg_devices.py:153
 msgid "Printers & scanners"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:372 usr\lib\pine-settings\pg_devices.py:352 usr\lib\pine-settings\pg_devices.py:369
+#: usr\lib\pine-settings\pg_devices.py:387 usr\lib\pine-settings\pg_devices.py:367 usr\lib\pine-settings\pg_devices.py:384
 msgid "Printers"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:372
+#: usr\lib\pine-settings\pg_devices.py:387
 msgid "Add printer, default printer, test page"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:372 usr\lib\pine-settings\pg_devices.py:348
+#: usr\lib\pine-settings\pg_devices.py:387 usr\lib\pine-settings\pg_devices.py:363
 msgid "Add printer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_devices.py:372
+#: usr\lib\pine-settings\pg_devices.py:387
 msgid "Network printer, USB printer"
 msgstr ""
 
@@ -1293,103 +1309,103 @@ msgstr ""
 msgid "Installed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:231
+#: usr\lib\pine-settings\pg_drivers.py:233
 msgid "Recommended"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:232 usr\lib\pine-settings\pg_update.py:474 usr\lib\pine-settings\pg_update.py:419
+#: usr\lib\pine-settings\pg_drivers.py:234 usr\lib\pine-settings\pg_update.py:476 usr\lib\pine-settings\pg_update.py:421
 msgid "Install"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:242
+#: usr\lib\pine-settings\pg_drivers.py:244
 msgid "Driver in use: {d}"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:250
+#: usr\lib\pine-settings\pg_drivers.py:252
 msgid "Driver available"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:255
+#: usr\lib\pine-settings\pg_drivers.py:257
 msgid "Works with the built-in driver"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:268
+#: usr\lib\pine-settings\pg_drivers.py:270
 msgid "The drivers could not be checked"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:269 usr\lib\pine-settings\pg_firewall.py:209 usr\lib\pine-settings\pg_recovery.py:297
+#: usr\lib\pine-settings\pg_drivers.py:271 usr\lib\pine-settings\pg_firewall.py:211 usr\lib\pine-settings\pg_recovery.py:300
 msgid "Try again"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:271
+#: usr\lib\pine-settings\pg_drivers.py:273
 msgid "Looking at this computer…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:271
+#: usr\lib\pine-settings\pg_drivers.py:273
 msgid "Finding the parts of this computer and the drivers they need"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:277 usr\lib\pine-settings\pg_network.py:214
+#: usr\lib\pine-settings\pg_drivers.py:279 usr\lib\pine-settings\pg_network.py:214
 msgid "Look again"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:282 usr\lib\pine-settings\pg_update.py:457
+#: usr\lib\pine-settings\pg_drivers.py:284 usr\lib\pine-settings\pg_update.py:459
 msgid "{n} recommended drivers are not installed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:283 usr\lib\pine-settings\pg_update.py:458
+#: usr\lib\pine-settings\pg_drivers.py:285 usr\lib\pine-settings\pg_update.py:460
 msgid "1 recommended driver is not installed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:286
+#: usr\lib\pine-settings\pg_drivers.py:288
 msgid "Install recommended"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:290 usr\lib\pine-settings\pg_update.py:462
+#: usr\lib\pine-settings\pg_drivers.py:292 usr\lib\pine-settings\pg_update.py:464
 msgid "Every recommended driver is installed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:290
+#: usr\lib\pine-settings\pg_drivers.py:292
 msgid "Extra drivers below are optional"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:294
+#: usr\lib\pine-settings\pg_drivers.py:296
 msgid "Restart to use the new drivers"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:294
+#: usr\lib\pine-settings\pg_drivers.py:296
 msgid "Drivers start with the computer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:296 usr\lib\pine-settings\pg_recovery.py:359 usr\lib\pine-settings\pg_update.py:483
+#: usr\lib\pine-settings\pg_drivers.py:298 usr\lib\pine-settings\pg_recovery.py:362 usr\lib\pine-settings\pg_update.py:485
 msgid "Restart now"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:300
+#: usr\lib\pine-settings\pg_drivers.py:302
 msgid "Secure Boot: one more step at the next start"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:300
+#: usr\lib\pine-settings\pg_drivers.py:302
 msgid "A blue screen appears: choose “Enroll MOK”, “Continue”, “Yes”, type your code and choose “Reboot”"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:304
+#: usr\lib\pine-settings\pg_drivers.py:306
 msgid "Secure Boot: approve your drivers"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:304
+#: usr\lib\pine-settings\pg_drivers.py:306
 msgid "Drivers built on this computer (like NVIDIA's) start only after this"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:306
+#: usr\lib\pine-settings\pg_drivers.py:308
 msgid "Approve…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:316
+#: usr\lib\pine-settings\pg_drivers.py:318
 msgid "Firmware updates"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_drivers.py:316
+#: usr\lib\pine-settings\pg_drivers.py:318
 msgid "BIOS and device updates from their makers are in Pine Update"
 msgstr ""
 
@@ -1405,7 +1421,7 @@ msgstr ""
 msgid "Name (optional)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:137
+#: usr\lib\pine-settings\pg_firewall.py:137 usr\lib\pine-tools\auth.py:219
 msgid "Action"
 msgstr ""
 
@@ -1457,7 +1473,7 @@ msgstr ""
 msgid "Log"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:152
+#: usr\lib\pine-settings\pg_firewall.py:152 usr\lib\pine-tools\auth.py:258
 msgid "No"
 msgstr ""
 
@@ -1481,7 +1497,7 @@ msgstr ""
 msgid "Change rule"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:173 usr\lib\pine-settings\pg_firewall.py:243
+#: usr\lib\pine-settings\pg_firewall.py:173 usr\lib\pine-settings\pg_firewall.py:245
 msgid "Add rule"
 msgstr ""
 
@@ -1489,103 +1505,103 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:208
+#: usr\lib\pine-settings\pg_firewall.py:210
 msgid "The firewall could not be read"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:210
+#: usr\lib\pine-settings\pg_firewall.py:212
 msgid "Reading the firewall…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:212
+#: usr\lib\pine-settings\pg_firewall.py:214
 msgid "The firewall is not installed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:212
+#: usr\lib\pine-settings\pg_firewall.py:214
 msgid "Install the “ufw” firewall: Settings > Pine Update brings it with the next update."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:216
+#: usr\lib\pine-settings\pg_firewall.py:218
 msgid "Firewall is on"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:216
+#: usr\lib\pine-settings\pg_firewall.py:218
 msgid "Firewall is off"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:216
+#: usr\lib\pine-settings\pg_firewall.py:218
 msgid "Incoming connections are blocked unless a rule below allows them"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:216
+#: usr\lib\pine-settings\pg_firewall.py:218
 msgid "Incoming connections are allowed unless a rule below blocks them"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:216
+#: usr\lib\pine-settings\pg_firewall.py:218
 msgid "Every connection is allowed. Turn the firewall on to protect this computer."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:221
+#: usr\lib\pine-settings\pg_firewall.py:223
 msgid "Turn off"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:222
+#: usr\lib\pine-settings\pg_firewall.py:224
 msgid "Turn on"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:232
+#: usr\lib\pine-settings\pg_firewall.py:234
 msgid "When no rule matches"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:232
+#: usr\lib\pine-settings\pg_firewall.py:234
 msgid "What happens to connections that no rule below mentions"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:233
+#: usr\lib\pine-settings\pg_firewall.py:235
 msgid "Incoming connections"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:233
+#: usr\lib\pine-settings\pg_firewall.py:235
 msgid "Other computers connecting to this one"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:234
+#: usr\lib\pine-settings\pg_firewall.py:236
 msgid "Outgoing connections"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:234
+#: usr\lib\pine-settings\pg_firewall.py:236
 msgid "This computer connecting to others"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:235
+#: usr\lib\pine-settings\pg_firewall.py:237
 msgid "Forwarded connections"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:235
+#: usr\lib\pine-settings\pg_firewall.py:237
 msgid "Only when this computer shares its connection (like a router)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:237
+#: usr\lib\pine-settings\pg_firewall.py:239
 msgid "Logging"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:237
+#: usr\lib\pine-settings\pg_firewall.py:239
 msgid "Blocked connections are written to the system log"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:245
+#: usr\lib\pine-settings\pg_firewall.py:247
 msgid "Rules"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:245
+#: usr\lib\pine-settings\pg_firewall.py:247
 msgid "Checked from top to bottom: the first rule that matches decides"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:247
+#: usr\lib\pine-settings\pg_firewall.py:249
 msgid "No rules yet"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:247
+#: usr\lib\pine-settings\pg_firewall.py:249
 msgid "Add a rule to open a port for a program or block an address"
 msgstr ""
 
@@ -1601,10 +1617,6 @@ msgstr ""
 msgid "Allow"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:259
-msgid "The firewall stops using it right away."
-msgstr ""
-
 #: usr\lib\pine-settings\pg_firewall.py:26
 msgid "Low"
 msgstr ""
@@ -1617,20 +1629,16 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:260
+#: usr\lib\pine-settings\pg_firewall.py:261
+msgid "The firewall stops using it right away."
+msgstr ""
+
+#: usr\lib\pine-settings\pg_firewall.py:262
 msgid "Delete the rule “{t}”?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:262 usr\lib\pine-settings\pg_firewall.py:259 usr\lib\pine-settings\pg_recovery.py:344
+#: usr\lib\pine-settings\pg_firewall.py:264 usr\lib\pine-settings\pg_firewall.py:261 usr\lib\pine-settings\pg_recovery.py:347
 msgid "Delete"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_firewall.py:268
-msgid "Reset the firewall"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_firewall.py:268
-msgid "Delete every rule and go back to Pine OS's settings: incoming blocked, outgoing allowed, Phone Link allowed"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_firewall.py:27
@@ -1641,19 +1649,27 @@ msgstr ""
 msgid "Limit"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:270 usr\lib\pine-settings\pg_firewall.py:270 usr\lib\pine-settings\pg_recovery.py:241
+#: usr\lib\pine-settings\pg_firewall.py:270
+msgid "Reset the firewall"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_firewall.py:270
+msgid "Delete every rule and go back to Pine OS's settings: incoming blocked, outgoing allowed, Phone Link allowed"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_firewall.py:272 usr\lib\pine-settings\pg_firewall.py:272 usr\lib\pine-settings\pg_personal.py:185
 msgid "Reset"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:270
+#: usr\lib\pine-settings\pg_firewall.py:272
 msgid "Reset the firewall?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:270
+#: usr\lib\pine-settings\pg_firewall.py:272
 msgid "Every rule you added is deleted."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:273 usr\lib\pine-settings\pg_firewall.py:210 usr\lib\pine-settings\pg_firewall.py:212
+#: usr\lib\pine-settings\pg_firewall.py:275 usr\lib\pine-settings\pg_firewall.py:212 usr\lib\pine-settings\pg_firewall.py:214
 msgid "Firewall"
 msgstr ""
 
@@ -1781,59 +1797,83 @@ msgstr ""
 msgid "Choose any color"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:180
+#: usr\lib\pine-settings\pg_personal.py:184
+msgid "Back to Pine's colors"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:220
 msgid "Background changed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:239
+#: usr\lib\pine-settings\pg_personal.py:281
 msgid "Background"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:240
+#: usr\lib\pine-settings\pg_personal.py:282
 msgid "Browse…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:266
+#: usr\lib\pine-settings\pg_personal.py:294
+msgid "The waves drift"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:308
+msgid "Live background"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:308
+msgid "The waves of the Pine wallpaper drift slowly (they stand still in Game mode and in full screen)"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:314
+msgid "Only when plugged in"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:314
+msgid "Saves battery: on battery the waves stand still"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:341
 msgid "Desktop icons"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:266
+#: usr\lib\pine-settings\pg_personal.py:341
 msgid "Show files and shortcuts on the desktop"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:286
+#: usr\lib\pine-settings\pg_personal.py:361
 msgid "Font"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:286
+#: usr\lib\pine-settings\pg_personal.py:361
 msgid "Used by apps and the desktop"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:287
+#: usr\lib\pine-settings\pg_personal.py:362
 msgid "Desktop"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:294
-msgid "Animations are on"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_personal.py:294
-msgid "Animations are off"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_personal.py:298
+#: usr\lib\pine-settings\pg_personal.py:380
 msgid "Effects"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:299
-msgid "Animation effects"
+#: usr\lib\pine-settings\pg_personal.py:381
+msgid "Animations"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:299
-msgid "Windows, menus, pages and the installer move smoothly. Turn off for a calmer, faster feel."
+#: usr\lib\pine-settings\pg_personal.py:381
+msgid "Smooth is soft like a Mac, Minimalistic is short and subtle"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:306
+#: usr\lib\pine-settings\pg_personal.py:381
+msgid "Smooth"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:381
+msgid "Minimalistic"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:388
 msgid "Colors"
 msgstr ""
 
@@ -1861,7 +1901,7 @@ msgstr ""
 msgid "not opened yet"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:178 usr\lib\pine-settings\pg_recovery.py:315
+#: usr\lib\pine-settings\pg_recovery.py:178 usr\lib\pine-settings\pg_recovery.py:318
 msgid "{f} free"
 msgstr ""
 
@@ -1877,7 +1917,7 @@ msgstr ""
 msgid "Restore points need a disk with a Linux file system (ext4, btrfs…)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:191 usr\lib\pine-settings\pg_recovery.py:311
+#: usr\lib\pine-settings\pg_recovery.py:191 usr\lib\pine-settings\pg_recovery.py:314
 msgid "Make a restore point"
 msgstr ""
 
@@ -1897,191 +1937,191 @@ msgstr ""
 msgid "Making a restore point"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:211
+#: usr\lib\pine-settings\pg_recovery.py:212
 msgid "Pine OS removes the apps you added and brings back its own settings. Choose what happens to your files."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:217 usr\lib\pine-settings\pg_recovery.py:354 usr\lib\pine-settings\pg_recovery.py:354
+#: usr\lib\pine-settings\pg_recovery.py:218 usr\lib\pine-settings\pg_recovery.py:357 usr\lib\pine-settings\pg_recovery.py:357
 msgid "Reset this PC"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:235
+#: usr\lib\pine-settings\pg_recovery.py:236
 msgid "What happens:\n• Apps you installed are removed (drivers stay)\n• Pine OS's settings come back, the firewall too\n• Every account's settings are cleaned at the next start\n"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:239
+#: usr\lib\pine-settings\pg_recovery.py:240
 msgid "• Your personal files stay\n"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:239
+#: usr\lib\pine-settings\pg_recovery.py:240
 msgid "• All personal files of every account are deleted\n"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:240
+#: usr\lib\pine-settings\pg_recovery.py:241
 msgid "• Restore points stay\n\nThis needs the internet and restarts the computer. Save your work first."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:241
+#: usr\lib\pine-settings\pg_recovery.py:242
 msgid "Reset this PC and keep your files?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:241
+#: usr\lib\pine-settings\pg_recovery.py:242
 msgid "Reset this PC and remove everything?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:242
+#: usr\lib\pine-settings\pg_recovery.py:243
 msgid "Resetting this PC"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:260
+#: usr\lib\pine-settings\pg_recovery.py:261
 msgid "Please don't turn off your computer."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:261
+#: usr\lib\pine-settings\pg_recovery.py:262
 msgid "It restarts by itself when this is finished."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:280
+#: usr\lib\pine-settings\pg_recovery.py:281
 msgid "Recovery works on an installed Pine OS"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:280
+#: usr\lib\pine-settings\pg_recovery.py:281
 msgid "Install Pine OS first, then restore points and Reset this PC are here."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:290
+#: usr\lib\pine-settings\pg_recovery.py:293
 msgid "Something went wrong? Go back to a restore point, or reset this PC."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:295 usr\lib\pine-settings\pg_recovery.py:299 usr\lib\pine-settings\pg_recovery.py:302
+#: usr\lib\pine-settings\pg_recovery.py:298 usr\lib\pine-settings\pg_recovery.py:302 usr\lib\pine-settings\pg_recovery.py:305
 msgid "Restore points"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:295
+#: usr\lib\pine-settings\pg_recovery.py:298
 msgid "Looking for restore points…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:299
+#: usr\lib\pine-settings\pg_recovery.py:302
 msgid "Restore points are not available"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:299
+#: usr\lib\pine-settings\pg_recovery.py:302
 msgid "Timeshift is not installed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:302
+#: usr\lib\pine-settings\pg_recovery.py:305
 msgid "Copies of the system to go back to when something breaks"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:303
+#: usr\lib\pine-settings\pg_recovery.py:306
 msgid "Set up"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:305
+#: usr\lib\pine-settings\pg_recovery.py:308
 msgid "Restore points are off"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:305
+#: usr\lib\pine-settings\pg_recovery.py:308
 msgid "Choose a disk for them. Only you decide when one is made, and whether one is made before updates."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:313
+#: usr\lib\pine-settings\pg_recovery.py:316
 msgid "Copies of the system (not of your personal files)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:314
+#: usr\lib\pine-settings\pg_recovery.py:317
 msgid "a disk that is not connected"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:315
+#: usr\lib\pine-settings\pg_recovery.py:318
 msgid "Kept on {d}"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:316
+#: usr\lib\pine-settings\pg_recovery.py:319
 msgid "Change disk"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:318
+#: usr\lib\pine-settings\pg_recovery.py:321
 msgid "Where they are kept"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:321
+#: usr\lib\pine-settings\pg_recovery.py:324
 msgid "Saving"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:324
+#: usr\lib\pine-settings\pg_recovery.py:327
 msgid "Make one before updates"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:324
+#: usr\lib\pine-settings\pg_recovery.py:327
 msgid "At most once a day. Only the newest 3 of these are kept, to save disk space."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:328
+#: usr\lib\pine-settings\pg_recovery.py:331
 msgid "No restore points yet"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:328
+#: usr\lib\pine-settings\pg_recovery.py:331
 msgid "Make one now, while everything works"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:331
+#: usr\lib\pine-settings\pg_recovery.py:334
 msgid "Restore point"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:332 usr\lib\pine-settings\pg_recovery.py:332
+#: usr\lib\pine-settings\pg_recovery.py:335 usr\lib\pine-settings\pg_recovery.py:335
 msgid "Go back"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:332
+#: usr\lib\pine-settings\pg_recovery.py:335
 msgid "System files, apps and settings go back to how they were then. Your personal files stay. The computer restarts by itself."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:333
+#: usr\lib\pine-settings\pg_recovery.py:336
 msgid "Go back to the restore point of {w}?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:336
+#: usr\lib\pine-settings\pg_recovery.py:339
 msgid "Going back to a restore point"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:339
+#: usr\lib\pine-settings\pg_recovery.py:342
 msgid "This frees its disk space."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:340
+#: usr\lib\pine-settings\pg_recovery.py:343
 msgid "Delete the restore point of {w}?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:341
+#: usr\lib\pine-settings\pg_recovery.py:344
 msgid "Deleting a restore point"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:351
+#: usr\lib\pine-settings\pg_recovery.py:354
 msgid "Reset PC"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:354
+#: usr\lib\pine-settings\pg_recovery.py:357
 msgid "Reset continues at the next start"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:354
+#: usr\lib\pine-settings\pg_recovery.py:357
 msgid "Start fresh: remove the apps you added and go back to Pine OS's settings. Choose to keep your files or remove everything."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:354
+#: usr\lib\pine-settings\pg_recovery.py:357
 msgid "Restart the computer to finish resetting it"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:360
+#: usr\lib\pine-settings\pg_recovery.py:363
 msgid "Startup options"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:360
+#: usr\lib\pine-settings\pg_recovery.py:363
 msgid "Basic graphics, boot menu, start from a USB stick"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_recovery.py:362 usr\lib\pine-settings\pg_recovery.py:280 usr\lib\pine-settings\pg_recovery.py:290
+#: usr\lib\pine-settings\pg_recovery.py:365 usr\lib\pine-settings\pg_recovery.py:281 usr\lib\pine-settings\pg_recovery.py:293
 msgid "Recovery"
 msgstr ""
 
@@ -2185,212 +2225,240 @@ msgstr ""
 msgid "Unknown error"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:220
+#: usr\lib\pine-settings\pg_system.py:221
 msgid "Adjust the resolution to fit your display"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:222
+#: usr\lib\pine-settings\pg_system.py:223
 msgid "Higher is smoother, if your display supports it"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:231
+#: usr\lib\pine-settings\pg_system.py:232
 msgid "Extend these displays"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:231
+#: usr\lib\pine-settings\pg_system.py:232
 msgid "Duplicate these displays"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:231
+#: usr\lib\pine-settings\pg_system.py:232
 msgid "Show only on display 1"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:231
+#: usr\lib\pine-settings\pg_system.py:232
 msgid "Show only on display 2"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:256
+#: usr\lib\pine-settings\pg_system.py:257
 msgid "No display information"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:256
+#: usr\lib\pine-settings\pg_system.py:257
 msgid "The display settings are not available right now"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:271
+#: usr\lib\pine-settings\pg_system.py:272
 msgid "How to use your displays"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:271
+#: usr\lib\pine-settings\pg_system.py:272
 msgid "Tip: Super + P switches quickly"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:285
+#: usr\lib\pine-settings\pg_system.py:286
 msgid "Scale changed. Some apps update after they are reopened."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:286
+#: usr\lib\pine-settings\pg_system.py:287
 msgid "Change the size of text, apps and other items"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:297
+#: usr\lib\pine-settings\pg_system.py:298
 msgid "Adjust the brightness of the built-in display"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:303
+#: usr\lib\pine-settings\pg_system.py:304
 msgid "Scale & brightness"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:304 usr\lib\pine-settings\pg_system.py:48
+#: usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:305 usr\lib\pine-settings\pg_system.py:48
 msgid "Display"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:220
+#: usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:221
 msgid "Display resolution"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307
+#: usr\lib\pine-settings\pg_system.py:308
 msgid "Screen size, monitor"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:222
+#: usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:223
 msgid "Refresh rate"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307
+#: usr\lib\pine-settings\pg_system.py:308
 msgid "Hz, monitor"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:224
+#: usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:225
 msgid "Display orientation"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307
+#: usr\lib\pine-settings\pg_system.py:308
 msgid "Rotate screen, portrait"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307
+#: usr\lib\pine-settings\pg_system.py:308
 msgid "Make everything bigger, zoom, DPI"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:297
+#: usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:298
 msgid "Brightness"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307
+#: usr\lib\pine-settings\pg_system.py:308
 msgid "Screen brightness"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307 usr\lib\pine-settings\pg_system.py:270
+#: usr\lib\pine-settings\pg_system.py:308 usr\lib\pine-settings\pg_system.py:271
 msgid "Multiple displays"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:307
+#: usr\lib\pine-settings\pg_system.py:308
 msgid "Second monitor, projector, extend, duplicate"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:345
+#: usr\lib\pine-settings\pg_system.py:346
 msgid "No devices found"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:345
+#: usr\lib\pine-settings\pg_system.py:346
 msgid "Nothing to play sound on"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:345
+#: usr\lib\pine-settings\pg_system.py:346
 msgid "No microphone found"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:358
+#: usr\lib\pine-settings\pg_system.py:359
 msgid "Choose where to play sound"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:358
+#: usr\lib\pine-settings\pg_system.py:359
 msgid "Choose a device for speaking or recording"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:361
+#: usr\lib\pine-settings\pg_system.py:362
 msgid "Input volume"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:375
+#: usr\lib\pine-settings\pg_system.py:376
 msgid "Sound is not running"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:375
+#: usr\lib\pine-settings\pg_system.py:376
 msgid "No sound service was found"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380 usr\lib\pine-settings\pg_system.py:361
+#: usr\lib\pine-settings\pg_system.py:393
+msgid "System sounds"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:394
+msgid "A soft chime when the desktop is ready"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:396
+msgid "Notification sound"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:396
+msgid "A short sound for new notifications (not in Do not disturb or Game mode)"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:398
+msgid "A very soft tap for every click and a soft blip when a window closes"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:394
+msgid "Start-up sound"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:403
+msgid "Chime, system sounds, notification sound, beep"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:398
+msgid "Click and close sounds"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:403
+msgid "Mouse click sound, tap, window close sound, haptic, interface sounds"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:362
 msgid "Volume"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380
+#: usr\lib\pine-settings\pg_system.py:403
 msgid "Sound, speakers, loudness"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380
+#: usr\lib\pine-settings\pg_system.py:403
 msgid "Output device"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380
+#: usr\lib\pine-settings\pg_system.py:403
 msgid "Speakers, headphones, HDMI"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380
+#: usr\lib\pine-settings\pg_system.py:403
 msgid "Microphone"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380
+#: usr\lib\pine-settings\pg_system.py:403
 msgid "Input device, recording"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:380
+#: usr\lib\pine-settings\pg_system.py:403
 msgid "Sound off"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:397
+#: usr\lib\pine-settings\pg_system.py:422
 msgid "Notifications are silenced and kept in the list"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:400
+#: usr\lib\pine-settings\pg_system.py:425
 msgid "Where notifications appear"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:402
+#: usr\lib\pine-settings\pg_system.py:427
 msgid "Show notifications for"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:404
+#: usr\lib\pine-settings\pg_system.py:429
 msgid "Keep a list of past notifications"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:404
+#: usr\lib\pine-settings\pg_system.py:429
 msgid "Missed notifications can be read later"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:410
+#: usr\lib\pine-settings\pg_system.py:435
 msgid "Silence notifications, quiet"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:410
+#: usr\lib\pine-settings\pg_system.py:435
 msgid "Notification position"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:410
+#: usr\lib\pine-settings\pg_system.py:435
 msgid "Where alerts appear"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:457
-msgid "When I press the power button"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:46 usr\lib\pine-settings\pg_system.py:85
 msgid "Rename"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:475
-msgid "Screen and sleep"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:48
@@ -2398,162 +2466,170 @@ msgid "Resolution, scale, brightness, multiple displays"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:482
-msgid "On battery"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:489
-msgid "Buttons"
+msgid "When I press the power button"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:49
 msgid "Volume, output and input devices"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Power & battery"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Screen off"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Turn off display after, timeout"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Suspend after, standby"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Power button"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "What the power button does"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Battery"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:495
-msgid "Laptop battery, lid"
-msgstr ""
-
 #: usr\lib\pine-settings\pg_system.py:50
 msgid "Do not disturb, where alerts appear"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:500
+msgid "Screen and sleep"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:507
+msgid "On battery"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:51
 msgid "Screen off, sleep, power button"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:519
-msgid "This PC"
+#: usr\lib\pine-settings\pg_system.py:514
+msgid "Buttons"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:52
 msgid "Free space, clean up, USB drives"
 msgstr ""
 
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Power & battery"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Screen off"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Turn off display after, timeout"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Suspend after, standby"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Power button"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "What the power button does"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Battery"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:520
+msgid "Laptop battery, lid"
+msgstr ""
+
 #: usr\lib\pine-settings\pg_system.py:53
 msgid "Restore points, reset this PC"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:531
-msgid "Trash"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:531 usr\lib\pine-settings\pg_system.py:537
-msgid "Checking…"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:532 usr\lib\pine-settings\pg_system.py:532
-msgid "Empty trash"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:532
-msgid "Empty the trash?"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:532
-msgid "Files in the trash will be deleted for good."
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:535
-msgid "Trash emptied"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:537
-msgid "Picture previews"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_system.py:539
-msgid "Previews cleared"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_system.py:54
 msgid "Device specifications, Pine OS version"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:546
+#: usr\lib\pine-settings\pg_system.py:544
+msgid "This PC"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:556
+msgid "Trash"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:556 usr\lib\pine-settings\pg_system.py:562
+msgid "Checking…"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:557 usr\lib\pine-settings\pg_system.py:557
+msgid "Empty trash"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:557
+msgid "Empty the trash?"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:557
+msgid "Files in the trash will be deleted for good."
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:560
+msgid "Trash emptied"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:562
+msgid "Picture previews"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:564
+msgid "Previews cleared"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_system.py:571
 msgid "Cleaning up…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:550
+#: usr\lib\pine-settings\pg_system.py:575
 msgid "Clean up was cancelled"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:554
+#: usr\lib\pine-settings\pg_system.py:579
 msgid "System files"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:554
+#: usr\lib\pine-settings\pg_system.py:579
 msgid "Downloaded updates and apps nothing uses any more"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:572
+#: usr\lib\pine-settings\pg_system.py:597
 msgid "Eject"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:574
+#: usr\lib\pine-settings\pg_system.py:599
 msgid "Safe to remove"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:574
+#: usr\lib\pine-settings\pg_system.py:599
 msgid "The drive is still in use"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:578
+#: usr\lib\pine-settings\pg_system.py:603
 msgid "USB drives and other disks"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:579
+#: usr\lib\pine-settings\pg_system.py:604
 msgid "No drives connected"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:583 usr\lib\pine-settings\pg_system.py:583 usr\lib\pine-settings\pg_system.py:580
+#: usr\lib\pine-settings\pg_system.py:608 usr\lib\pine-settings\pg_system.py:608 usr\lib\pine-settings\pg_system.py:605
 msgid "Storage"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:583
+#: usr\lib\pine-settings\pg_system.py:608
 msgid "Disk space, free space"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:583 usr\lib\pine-settings\pg_system.py:552 usr\lib\pine-settings\pg_system.py:555
+#: usr\lib\pine-settings\pg_system.py:608 usr\lib\pine-settings\pg_system.py:577 usr\lib\pine-settings\pg_system.py:580
 msgid "Clean up"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:583
+#: usr\lib\pine-settings\pg_system.py:608
 msgid "Free space, trash, temporary files"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:583
+#: usr\lib\pine-settings\pg_system.py:608
 msgid "Eject USB drive"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:583
+#: usr\lib\pine-settings\pg_system.py:608
 msgid "Remove safely, external disk"
 msgstr ""
 
@@ -2561,27 +2637,27 @@ msgstr ""
 msgid "Use letters, numbers and dashes. Other computers on your network see this name."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:632
+#: usr\lib\pine-settings\pg_system.py:657
 msgid "Specifications copied"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:635
+#: usr\lib\pine-settings\pg_system.py:660
 msgid "Copy"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:647 usr\lib\pine-settings\pg_system.py:647 usr\lib\pine-settings\pg_system.py:644
+#: usr\lib\pine-settings\pg_system.py:672 usr\lib\pine-settings\pg_system.py:672 usr\lib\pine-settings\pg_system.py:669
 msgid "About"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:647
+#: usr\lib\pine-settings\pg_system.py:672
 msgid "Version, specifications, processor, memory"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:647
+#: usr\lib\pine-settings\pg_system.py:672
 msgid "Pine OS version"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:647
+#: usr\lib\pine-settings\pg_system.py:672
 msgid "Edition, Debian"
 msgstr ""
 
@@ -2717,215 +2793,291 @@ msgstr ""
 msgid "The language was not changed"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:231
+#: usr\lib\pine-settings\pg_update.py:232
 msgid "The administrator password was not given."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:273
+#: usr\lib\pine-settings\pg_update.py:275
 msgid "Pine OS is updated"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:273
+#: usr\lib\pine-settings\pg_update.py:275
 msgid "Pine OS was not updated"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:296
+#: usr\lib\pine-settings\pg_update.py:298
 msgid "Security updates install by themselves"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:296
+#: usr\lib\pine-settings\pg_update.py:298
 msgid "Security updates are manual too"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:325
+#: usr\lib\pine-settings\pg_update.py:327
 msgid "Installing updates…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:335
+#: usr\lib\pine-settings\pg_update.py:337
 msgid "Please don't turn off your computer. Shutting down is paused until this finishes. You can close this window: installing continues."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:356
+#: usr\lib\pine-settings\pg_update.py:358
 msgid "Made before updates once set up. Something broke? Go back to one, or reset this PC."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:362 usr\lib\pine-settings\pg_update.py:379 usr\lib\pine-settings\pg_update.py:413
+#: usr\lib\pine-settings\pg_update.py:364 usr\lib\pine-settings\pg_update.py:381 usr\lib\pine-settings\pg_update.py:415
 msgid "Update now"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:362
+#: usr\lib\pine-settings\pg_update.py:364
 msgid "Update to Pine OS {new}?"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:363
+#: usr\lib\pine-settings\pg_update.py:365
 msgid "You have Pine OS {old}. Your files and apps stay as they are. Restart afterwards to see every change."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:378
+#: usr\lib\pine-settings\pg_update.py:380
 msgid "System update"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:380
+#: usr\lib\pine-settings\pg_update.py:382
 msgid "Your files and apps stay as they are."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:380 usr\lib\pine-settings\pg_update.py:382 usr\lib\pine-settings\pg_update.py:427
+#: usr\lib\pine-settings\pg_update.py:382 usr\lib\pine-settings\pg_update.py:384 usr\lib\pine-settings\pg_update.py:429
 msgid "Pine OS {v}"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:381
+#: usr\lib\pine-settings\pg_update.py:383
 msgid "new version"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:382 usr\lib\pine-settings\pg_update.py:427
+#: usr\lib\pine-settings\pg_update.py:384 usr\lib\pine-settings\pg_update.py:429
 msgid "Installed on this computer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:383 usr\lib\pine-settings\pg_update.py:430
+#: usr\lib\pine-settings\pg_update.py:385 usr\lib\pine-settings\pg_update.py:432
 msgid "current version"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:385
+#: usr\lib\pine-settings\pg_update.py:387
 msgid "What's new"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:386
+#: usr\lib\pine-settings\pg_update.py:388
 msgid "{n} changes"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:408
+#: usr\lib\pine-settings\pg_update.py:410
 msgid "Checking for updates…"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:411
+#: usr\lib\pine-settings\pg_update.py:413
 msgid "Pine OS {new} (new version) is available"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:412
+#: usr\lib\pine-settings\pg_update.py:414
 msgid "You have {old} (current version)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:423 usr\lib\pine-welcome\welcome.py:148
+#: usr\lib\pine-settings\pg_update.py:425 usr\lib\pine-welcome\welcome.py:148
 msgid "Check for updates"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:427
+#: usr\lib\pine-settings\pg_update.py:429
 msgid "No new Pine OS version"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:436
+#: usr\lib\pine-settings\pg_update.py:438
 msgid "Check again"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:437
+#: usr\lib\pine-settings\pg_update.py:439
 msgid "Updates"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:455
+#: usr\lib\pine-settings\pg_update.py:457
 msgid "Drivers and firmware for the parts of this computer"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:462
+#: usr\lib\pine-settings\pg_update.py:464
 msgid "Open Drivers to see all of them"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:466
+#: usr\lib\pine-settings\pg_update.py:468
 msgid "Firmware"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:466
+#: usr\lib\pine-settings\pg_update.py:468
 msgid "Updates from the maker of this computer and its devices (via LVFS)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:468
+#: usr\lib\pine-settings\pg_update.py:470
 msgid "Firmware updates are not available"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:470
+#: usr\lib\pine-settings\pg_update.py:472
 msgid "Firmware is up to date"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:474
+#: usr\lib\pine-settings\pg_update.py:476
 msgid "Keep the computer plugged in. It may restart to finish, and must not be turned off meanwhile."
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:474
+#: usr\lib\pine-settings\pg_update.py:476
 msgid "Update"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:481
+#: usr\lib\pine-settings\pg_update.py:483
 msgid "Restart to finish updating"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:481
+#: usr\lib\pine-settings\pg_update.py:483
 msgid "Some updates take effect after a restart"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:494
+#: usr\lib\pine-settings\pg_update.py:496
 msgid "More options"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:495
+#: usr\lib\pine-settings\pg_update.py:497
 msgid "Install security updates automatically"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_update.py:495
+#: usr\lib\pine-settings\pg_update.py:497
 msgid "Only security fixes, quietly in the background. Everything else waits for you."
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:239
+#: usr\lib\pine-tools\auth.py:134 usr\lib\pine-tools\auth.py:182
+msgid "Administrator permission"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:172
+msgid "No administrator account can be used."
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:184
+msgid "Close"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:188
+msgid "Do you want to allow this app to make changes to your device?"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:217
+msgid "Program"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:218
+msgid "Command"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:220 usr\lib\pine-tools\auth.py:231
+msgid "Show more details"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:231
+msgid "Hide details"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:236
+msgid "To continue, enter an administrator password."
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:257
+msgid "Yes"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:332
+msgid "Wrong password. Try again."
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:335
+msgid "The password could not be checked."
+msgstr ""
+
+#: usr\lib\pine-tools\emoji.py:129
+msgid "Results"
+msgstr ""
+
+#: usr\lib\pine-tools\emoji.py:129
+msgid "Nothing found"
+msgstr ""
+
+#: usr\lib\pine-tools\emoji.py:134
+msgid "Recently used"
+msgstr ""
+
+#: usr\lib\pine-tools\emoji.py:134
+msgid "Smileys"
+msgstr ""
+
+#: usr\lib\pine-tools\emoji.py:94
+msgid "Search emoji"
+msgstr ""
+
+#: usr\lib\pine-tools\pin.py:227 usr\lib\pine-tools\pin.py:187
+msgid "Pin to taskbar"
+msgstr ""
+
+#: usr\lib\pine-tools\pin.py:227
+msgid "Unpin from taskbar"
+msgstr ""
+
+#: usr\lib\pine-tools\power.py:244
 msgid "What would you like to do?"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:241
+#: usr\lib\pine-tools\power.py:246
 msgid "Signed in as {name}"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:247
+#: usr\lib\pine-tools\power.py:252
 msgid "Lock"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:249
+#: usr\lib\pine-tools\power.py:254
 msgid "Sign out"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:265
+#: usr\lib\pine-tools\power.py:270
 msgid "Restart into {system}"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:288
+#: usr\lib\pine-tools\power.py:293
 msgid "after the update"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:307
+#: usr\lib\pine-tools\power.py:312
 msgid "1 app is still open:"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:307
+#: usr\lib\pine-tools\power.py:312
 msgid "{n} apps are still open:"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:310
+#: usr\lib\pine-tools\power.py:315
 msgid "Signing out, restarting and shutting down close them; unsaved work may be lost."
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:312
+#: usr\lib\pine-tools\power.py:317
 msgid "Updates are being installed."
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:313
+#: usr\lib\pine-tools\power.py:318
 msgid "Restart and Shut down wait until they are finished, so nothing breaks."
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:331
+#: usr\lib\pine-tools\power.py:359
 msgid "Signing out…"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:331
+#: usr\lib\pine-tools\power.py:359
 msgid "Restarting…"
 msgstr ""
 
-#: usr\lib\pine-tools\power.py:332
+#: usr\lib\pine-tools\power.py:360
 msgid "Shutting down…"
 msgstr ""
 
@@ -2955,6 +3107,18 @@ msgstr ""
 
 #: usr\lib\pine-tools\screenshot.py:70 usr\lib\pine-tools\screenshot.py:131
 msgid "Screenshot"
+msgstr ""
+
+#: usr\lib\pine-tools\taskbar.py:135
+msgid "Task Manager"
+msgstr ""
+
+#: usr\lib\pine-tools\taskbar.py:136
+msgid "Show the desktop"
+msgstr ""
+
+#: usr\lib\pine-tools\taskbar.py:138
+msgid "Taskbar settings"
 msgstr ""
 
 #: usr\lib\pine-welcome\welcome.py:131
@@ -3067,37 +3231,5 @@ msgstr ""
 
 #: usr\libexec\pine-update-notify:27
 msgid "A new version of Pine OS is ready. See what is new and update whenever it suits you."
-msgstr ""
-
-#: usr/lib/pine-settings/pg_personal.py
-msgid "Smooth"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_personal.py
-msgid "Minimalistic"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_personal.py
-msgid "Animations"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_personal.py
-msgid "Smooth is soft like a Mac, Minimalistic is short and subtle"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_personal.py
-msgid "Smooth animations"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_personal.py
-msgid "Minimalistic animations"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py
-msgid "Click and close sounds"
-msgstr ""
-
-#: usr/lib/pine-settings/pg_system.py
-msgid "A very soft tap for every click and a soft blip when a window closes"
 msgstr ""
 

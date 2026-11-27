@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Display settings
+Name[hu]=Képernyőbeállítások
+Exec=pine-page display
+Icon-Name=video-display-symbolic
+Selection=none
+Extensions=any;
+Conditions=desktop;

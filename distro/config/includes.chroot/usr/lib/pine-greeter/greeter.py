@@ -18,6 +18,7 @@ starts this greeter with the "lock" hint and the signed-in person chosen.
   greeter.py --preview   without LightDM, for testing (people are made up; password "pine")
 """
 import gettext
+import locale
 import os
 import pwd
 import re
@@ -34,6 +35,13 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GLib  # noqa: E402
 GLib.set_prgname("pine-greeter")
 from gi.repository import Gdk, GdkPixbuf, Gtk, Pango  # noqa: E402
+
+# Day and month names in the display language, not in the region format's language
+# (after the Gtk import, which sets the locale from the environment)
+try:
+    locale.setlocale(locale.LC_TIME, locale.setlocale(locale.LC_MESSAGES))
+except locale.Error:
+    pass
 
 PREVIEW = "--preview" in sys.argv
 if not PREVIEW:
@@ -763,8 +771,8 @@ class Greeter(Gtk.Window):
     def tick(self):
         now = GLib.DateTime.new_now_local()
         self.time.set_text(now.format("%H:%M"))
-        hu = os.environ.get("LANG", "").startswith("hu")
-        self.date.set_text(" ".join(now.format("%B %e., %A" if hu else "%A, %B %e").split()))
+        # translators: the date on the sign-in screen (strftime: %A weekday, %B month, %e day)
+        self.date.set_text(" ".join(now.format(_("%A, %B %e")).split()))
         if self.signed_in_view() and not self.signing and self.idle and time.monotonic() - self.idle > IDLE_SECONDS:
             self.back_to_lock()
         return True

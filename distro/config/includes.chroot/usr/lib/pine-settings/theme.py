@@ -31,7 +31,7 @@ DEFAULT_ACCENT = "#3ccf7d"
 DEFAULT_MODE = "dark"
 # Raise when the generated themes change: users with their own accent color have their own
 # copy (~/.local/share/themes), which sign-in then writes again (pine-settings --apply)
-THEME_VERSION = 6     # 2: see-through selection box, title bar buttons like the frames
+THEME_VERSION = 7     # 2: see-through selection box, title bar buttons like the frames
                         # 3: picom: corner pop-ups, no desktop search box
                         # 4: notifications like Pine Settings; picom: Quick Settings animate themselves
 
@@ -328,7 +328,7 @@ rules = (
     corner-radius = 0; },
   { match = "window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'tooltip' || window_type = 'combo'";
     corner-radius = 5;$menu_anim },
-  { match = "window_type = 'notification'"; corner-radius = 5;$notify_anim },
+  { match = "window_type = 'notification'"; corner-radius = 5;$notify_anim },$extra_rules
   # Start menu, Quick Settings and the notification center: they rise from the taskbar.
   # Quick Settings and the notification center sit in the corner, on the taskbar and the
   # screen edge: they draw their one rounded corner themselves (no picom corners or shadow)
@@ -369,9 +369,10 @@ def motion_mode(cfg):
     return "fast" if cfg.get("animations", True) else "off"
 
 
-def _anim(triggers, dur, closing=False, scale=1.0, dx=0, dy=0, move=EASE_OUT, fade=None, fade_dur=None):
+def _anim(triggers, dur, closing=False, scale=1.0, dx=0, dy=0, move=EASE_OUT, fade=None, fade_dur=None, top=False):
     """Fade + grow from the centre (scale) and/or move (dx, dy: pixels it starts away from its place).
-    move drives scale and movement, fade (default: the same curve) the opacity."""
+    move drives scale and movement, fade (default: the same curve) the opacity.
+    top: grow downwards from the top edge instead of from the centre (menus unfold)."""
     fade = fade or move
     p = "var-p = { curve = \"%s\"; duration = %s; start = 0; end = 1; };" % (move, dur)
     if closing:
@@ -380,12 +381,13 @@ def _anim(triggers, dur, closing=False, scale=1.0, dx=0, dy=0, move=EASE_OUT, fa
     else:
         f = "var-f = { curve = \"%s\"; duration = %s; start = 0; end = 1; };" % (fade, fade_dur or dur)
         o, s, m = "var-f", "%s + %s * var-p" % (scale, round(1 - scale, 4)), "1 - var-p"
+    cy = "0" if top else "(1 - scale-y) * window-height / 2"
     return """{ triggers = [%s]; %s %s
       opacity = "%s"; shadow-opacity = "opacity";
       scale-x = "%s"; scale-y = "scale-x"; shadow-scale-x = "scale-x"; shadow-scale-y = "scale-x";
-      offset-x = "(1 - scale-x) * window-width / 2 + %s * (%s)"; offset-y = "(1 - scale-y) * window-height / 2 + %s * (%s)";
+      offset-x = "(1 - scale-x) * window-width / 2 + %s * (%s)"; offset-y = "%s + %s * (%s)";
       shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y"; }""" % (
-        ", ".join('"%s"' % x for x in triggers), p, f, o, s, dx, m, dy, m)
+        ", ".join('"%s"' % x for x in triggers), p, f, o, s, dx, m, cy, dy, m)
 
 
 def _pair(*scripts):
@@ -399,6 +401,39 @@ SINK_Y = "(window-monitor-y + window-monitor-height - window-y - window-height /
 
 
 _IN, _OUT = ["open", "show"], ["close", "hide"]
+
+
+def _soft(match, dur_in, dur_out, scale=1.0, dy=0, move=EXPO_OUT, top=False):
+    """One extra compositor rule of the smooth mode: windows matching `match` glide in and out."""
+    return "\n  { match = \"%s\";\n    %s }," % (match, _pair(
+        _anim(_IN, dur_in, scale=scale, dy=dy, move=move, fade=FADE, fade_dur=round(dur_in * 0.55, 3), top=top),
+        _anim(_OUT, dur_out, True, scale=1 - (1 - scale) / 2, dy=dy / 2, move=EXPO_OUT, fade=FADE,
+              fade_dur=round(dur_out * 0.75, 3), top=top)))
+
+
+# Smooth only, like macOS: menus unfold from the top, tooltips drift up, dialogs drop in like
+# sheets and settle with a spring, the Alt+Tab switcher pops, the emoji picker and the taskbar
+# rise. (Nothing on dragging or resizing: the window would trail behind the pointer.)
+SMOOTH_EXTRA = "".join((
+    _soft("window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'combo'",
+          0.28, 0.16, scale=0.9, dy=-8, top=True),
+    _soft("window_type = 'tooltip'", 0.26, 0.14, dy=8),
+    _soft("window_type = 'dialog'", 0.4, 0.2, scale=0.95, dy=-36, move=SPRING),
+    _soft("window_type = 'dock'", 0.55, 0.25, dy=52),
+    _soft("class_g = 'Pine-switcher'", 0.34, 0.16, scale=0.86, move=SPRING),
+    _soft("class_g = 'Pine-emoji'", 0.38, 0.18, scale=0.96, dy=40),
+))
+
+# Smooth only: hover, press and switch changes inside apps fade instead of jumping
+_EASE = "220ms cubic-bezier(0.16, 1, 0.3, 1)"
+_PROPS = ", ".join("%s %s" % (p, _EASE) for p in
+                   ("background-color", "background-image", "border-color", "box-shadow", "color", "opacity"))
+SMOOTH_GTK3 = ("\n/* smooth animations */\nbutton, row, menuitem, modelbutton, entry, switch, switch slider, check, radio,\n"
+               "notebook tab, scrollbar slider, .xfce4-panel button { transition: %s; }\n" % _PROPS)
+SMOOTH_GTK4 = ("\n/* smooth animations */\nbutton, row, listview > row, columnview row, gridview > child, modelbutton, entry,\n"
+               "switch, switch > slider, check, radio, tab, scrollbar slider { transition: %s; }\n" % _PROPS)
+
+
 ANIMS = {
     "fast": {
         "animations": _pair(_anim(["open"], 0.12, scale=0.96), _anim(["close"], 0.08, True, scale=0.97),
@@ -406,6 +441,7 @@ ANIMS = {
         "menu_anim": "\n    " + _pair(_anim(_IN, 0.08, scale=0.985), _anim(_OUT, 0.06, True, scale=0.985)),
         "notify_anim": "\n    " + _pair(_anim(_IN, 0.14, dx=48), _anim(_OUT, 0.1, True, dx=48)),
         "start_anim": "\n    " + _pair(_anim(_IN, 0.12, dy=28), _anim(_OUT, 0.08, True, dy=28)),
+        "extra_rules": "",
     },
     "smooth": {
         "animations": _pair(_anim(["open"], 0.34, scale=0.9, move=SPRING, fade=FADE, fade_dur=0.2),
@@ -418,8 +454,9 @@ ANIMS = {
                                         _anim(_OUT, 0.26, True, dx=96, move=EXPO_OUT, fade=FADE, fade_dur=0.2)),
         "start_anim": "\n    " + _pair(_anim(_IN, 0.34, dy=44, move=EXPO_OUT, fade=FADE, fade_dur=0.2),
                                        _anim(_OUT, 0.2, True, dy=44, move=EXPO_OUT, fade=FADE, fade_dur=0.14)),
+        "extra_rules": SMOOTH_EXTRA,
     },
-    "off": {"animations": "animations = ();", "menu_anim": "", "notify_anim": "", "start_anim": ""},
+    "off": {"animations": "animations = ();", "menu_anim": "", "notify_anim": "", "start_anim": "", "extra_rules": ""},
 }
 
 
@@ -454,6 +491,11 @@ def apply_animations(mode):
     with open(os.path.join(d, "picom.conf"), "w") as f:
         f.write(picom_conf(mode))
     restart_picom()
+    # the fades inside apps (open apps show them after they are started again)
+    colour_mode, accent = saved()
+    data = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    write_themes(os.path.join(data, "themes"), accent)
+    write_gtk4(os.path.join(_config_dir(), "gtk-4.0", "gtk.css"), accent, colour_mode)
     on = "false" if mode == "off" else "true"
     _xset("xsettings", "/Gtk/EnableAnimations", on, "bool")
     _run("gsettings", "set", "org.gnome.desktop.interface", "enable-animations", on)
@@ -574,7 +616,7 @@ def colors(mode, accent, custom=None):
 
 
 def gtk3_css(mode=DEFAULT_MODE, accent=DEFAULT_ACCENT):
-    return GTK3_TEMPLATE.substitute(colors(mode, accent))
+    return GTK3_TEMPLATE.substitute(colors(mode, accent)) + (SMOOTH_GTK3 if motion_now() == "smooth" else "")
 
 
 # GTK 4 / libadwaita colors: Pine's own apps load them as app CSS (look.py); every other
@@ -684,7 +726,7 @@ def gtk4_css(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
             "   Generated by Pine Settings (theme.py) - changes made here are replaced there.\n"
             "   Delete this file to use the plain GNOME colors. */\n"
             f":root {{\n{adw_vars(accent, mode)}}}\n"
-            + GTK4_SHAPE + gtk4_titlebuttons(mode))
+            + GTK4_SHAPE + gtk4_titlebuttons(mode) + (SMOOTH_GTK4 if motion_now() == "smooth" else ""))
 
 
 def write_gtk4(path, accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):

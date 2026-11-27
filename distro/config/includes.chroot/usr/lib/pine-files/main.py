@@ -23,8 +23,10 @@ import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
+from gi.repository import Graphene  # noqa: E402
 
 import look  # noqa: E402
+import theme  # noqa: E402
 
 try:
     from common import _  # the user's language (untranslated text stays English)
@@ -152,7 +154,8 @@ class FilesView(Gtk.Box):
         self.grid.add_css_class("fm-grid")
         self.grid.connect("activate", lambda _v, pos: self.open_pos(pos))
 
-        self.views = Gtk.Stack(hexpand=True, vexpand=True)
+        self.views = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE,
+                               transition_duration=theme.motion_ms(90))
         self.views.add_named(Gtk.ScrolledWindow(child=self.list), "details")
         self.views.add_named(Gtk.ScrolledWindow(child=self.grid), "icons")
         for v in (self.list, self.grid):
@@ -202,7 +205,7 @@ class FilesView(Gtk.Box):
         self.dl.set_monitored(True)
         self.dl.connect("notify::loading", lambda *_a: self._status())
         filt = Gtk.FilterListModel.new(self.dl, self.flt)
-        filt.connect("items-changed", lambda *_a: self._status())
+        filt.connect("items-changed", lambda *_a: self._status_soon())
         self.sort_model.set_model(filt)
         self.text = ""
         self.win.location_changed(self)
@@ -240,12 +243,11 @@ class FilesView(Gtk.Box):
 
     # ---- selection
     def selected(self):
-        bs, out = self.sel.get_selection(), []
-        if bs.get_size():
-            for i in range(self.sel.get_n_items()):
-                if bs.contains(i):
-                    out.append(self.sel.get_item(i))
-        return out
+        bs = self.sel.get_selection()
+        # only the selected rows: a folder can hold many thousands
+        # (while rows are disappearing the selection can still point past the end: get_item is None)
+        items = (self.sel.get_item(bs.get_nth(k)) for k in range(bs.get_size()))
+        return [i for i in items if i is not None]
 
     def selected_files(self):
         return [file_of(i) for i in self.selected()]
@@ -271,6 +273,18 @@ class FilesView(Gtk.Box):
     def _selection_changed(self):
         self._status()
         self.win.selection_changed(self)
+
+    _status_due = 0
+
+    def _status_soon(self):
+        """A busy folder reports every single change: refresh the status line a few times a second."""
+        if not self._status_due:
+            self._status_due = GLib.timeout_add(250, self._status_later)
+
+    def _status_later(self):
+        self._status_due = 0
+        self._status()
+        return False
 
     def _status(self):
         n = self.sel.get_n_items()
@@ -323,13 +337,30 @@ class FilesView(Gtk.Box):
         elif w is None:
             self.sel.unselect_all()
         pop = Gtk.PopoverMenu.new_from_model(self.win.menu_for(bool(self.selected())))
-        pop.set_parent(view)
+        # on the whole tab, not on the list: GTK cut the menu off at the bottom there
+        pop.set_parent(self)
+        _ok, at = view.compute_point(self, Graphene.Point().init(x, y))
         r = Gdk.Rectangle()
-        r.x, r.y, r.width, r.height = int(x), int(y), 1, 1
+        r.x, r.y, r.width, r.height = int(at.x), int(at.y), 1, 1
         pop.set_pointing_to(r)
         pop.set_has_arrow(False)
         pop.connect("closed", lambda p: GLib.idle_add(p.unparent))
         pop.popup()
+
+    # ---- dragging out (to the taskbar, the desktop, other apps)
+    def _drag_source(self, li):
+        """Drag the row under the pointer, or the whole selection if it is part of it."""
+        def prepare(_source, _x, _y):
+            info = li.get_item()
+            if info is None:
+                return None
+            chosen = self.selected_files() if self.sel.is_selected(li.get_position()) else [file_of(info)]
+            return Gdk.ContentProvider.new_for_value(Gdk.FileList.new_from_list(chosen))
+
+        # copy / link only: a drop must never remove the original
+        source = Gtk.DragSource(actions=Gdk.DragAction.COPY | Gdk.DragAction.LINK)
+        source.connect("prepare", prepare)
+        return source
 
     # ---- cells
     def _cell(self, cid):
@@ -342,6 +373,7 @@ class FilesView(Gtk.Box):
                 box.append(Gtk.Image(pixel_size=22))
                 box.append(lb)
                 box.add_css_class("fm-cell")
+                box.add_controller(self._drag_source(li))
                 li.set_child(box)
             else:
                 lb.add_css_class("fm-cell")
@@ -377,6 +409,7 @@ class FilesView(Gtk.Box):
             box.append(Gtk.Image(pixel_size=64))
             box.append(Gtk.Label(wrap=True, wrap_mode=2, lines=2, ellipsize=3, justify=Gtk.Justification.CENTER,
                                  max_width_chars=12))
+            box.add_controller(self._drag_source(li))
             li.set_child(box)
 
         def bind(_f, li):
@@ -471,7 +504,7 @@ class Window(Adw.ApplicationWindow):
                          ("rename", self.rename), ("delete", lambda: self.delete(False)),
                          ("deleteperm", lambda: self.delete(True)), ("newfolder", self.new_folder),
                          ("newfile", self.new_file), ("selectall", self.select_all),
-                         ("terminal", self.terminal), ("hiddenfiles", self.toggle_hidden)):
+                         ("terminal", self.terminal), ("pin", self.pin), ("hiddenfiles", self.toggle_hidden)):
             self.act[name] = add(name, cb)
         add("sort", self._sort_chosen, GLib.Variant.new_string("name"), GLib.VariantType.new("s"))
         add("sortdir", self._sort_chosen, GLib.Variant.new_string("asc"), GLib.VariantType.new("s"))
@@ -610,6 +643,9 @@ class Window(Adw.ApplicationWindow):
             a = Gio.Menu()
             a.append(_("Open"), "win.open")
             a.append(_("Open in new tab"), "win.opentab")
+            chosen = self.cur().selected_files()
+            if chosen and all((f.get_path() or "").endswith(".desktop") for f in chosen):
+                a.append(_("Pin to taskbar"), "win.pin")
             m.append_section(None, a)
             b = Gio.Menu()
             for label, act in ((_("Cut"), "cut"), (_("Copy"), "copy"), (_("Paste"), "paste"),
@@ -892,6 +928,9 @@ class Window(Adw.ApplicationWindow):
             v.show_hidden = self.show_hidden
             v.refilter()
 
+    def pin(self):
+        subprocess.Popen(["pine-pin", *[f.get_path() for f in self.cur().selected_files() if f.get_path()]])
+
     def terminal(self):
         p = self.cur().loc.get_path() or HOME
         subprocess.Popen(["xfce4-terminal", f"--working-directory={p}"])
@@ -977,14 +1016,39 @@ class Window(Adw.ApplicationWindow):
             self._delete_now(files, False)
 
     def _delete_now(self, files, permanent):
-        for f in files:
+        # else every vanishing row recounts the whole selection and the window stalls
+        view = self.cur()
+        view.sel.unselect_all()
+        # GTK handles a watched folder's changes one by one, which takes minutes for thousands:
+        # stop watching for a big delete and read the folder once when it is done
+        paused = view.dl if len(files) > 500 else None
+        if paused:
+            paused.set_monitored(False)
+        app = self.get_application()
+        app.hold()                      # closing the window must not stop a delete half way
+
+        def done(errs):
+            if errs:
+                self.toast(errs[0])
+            if paused and view.dl is paused and self.get_visible():
+                view.reload()
+            app.release()
+            return False
+
+        def work():
+            errs = []
             try:
-                if permanent:
-                    self._rm(f)
-                else:
-                    f.trash(None)
-            except GLib.Error as e:
-                self.toast(e.message)
+                for f in files:
+                    try:
+                        if permanent:
+                            self._rm(f)
+                        else:
+                            f.trash(None)
+                    except GLib.Error as e:
+                        errs.append(e.message)
+            finally:
+                GLib.idle_add(done, errs)
+        threading.Thread(target=work).start()
 
     def _rm(self, f):
         if f.query_file_type(Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, None) == FOLDER:

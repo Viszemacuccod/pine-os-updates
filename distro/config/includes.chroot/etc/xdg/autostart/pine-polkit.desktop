@@ -2,7 +2,7 @@
 Type=Application
 Name=Pine password prompt
 Comment=Asks for your password when Pine Settings or Pine Update needs administrator rights
-# lxpolkit's own autostart entry leaves XFCE out, and XFCE has none of its own
-Exec=lxpolkit
+# XFCE has no prompt of its own: Pine's, with lxpolkit as the fallback
+Exec=/usr/libexec/pine-polkit-agent
 OnlyShowIn=XFCE;
 NoDisplay=true

@@ -12,6 +12,7 @@ changing its size. The preview follows Settings > Personalization > Animations (
 """
 import os
 import sys
+import time
 
 import gi
 gi.require_version("Gtk", "3.0")
@@ -19,12 +20,14 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkX11", "3.0")
 from gi.repository import GLib  # noqa: E402
 GLib.set_prgname("pine-snap")                        # window class "Pine-snap" (picom rule in theme.py)
-from gi.repository import Gdk, GdkX11, Gtk  # noqa: E402
+from gi.repository import Gdk, GdkX11, Gio, Gtk  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, "/usr/lib/pine-settings")
 import x11  # noqa: E402
 import theme  # noqa: E402
+import pin  # noqa: E402
+import taskbar  # noqa: E402
 
 BAND = 6                 # px from the screen edge where xfwm4 snaps
 CORNER = 0.2             # the outer fifth of an edge is the corner
@@ -177,7 +180,51 @@ class Watcher:
         self.dragging = False
         self.zone = None
         self.accent_seen = None
+        # dragging apps onto the taskbar (pin.py): a drag announces itself by owning XdndSelection
+        self.drop = pin.DropZone()
+        self.press_y = self.press_time = 0
+        self.drag_time = -1.0
+        xdnd = Gtk.Clipboard.get(Gdk.Atom.intern("XdndSelection", False))
+        xdnd.connect("owner-change", lambda *_a: setattr(self, "drag_time", time.monotonic()))
+        # "Add to Panel" in the Start menu: make it a normal taskbar pin (now, and whenever it happens)
+        self.adopt_due = 0
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        self.bus.signal_subscribe("org.xfce.Xfconf", "org.xfce.Xfconf", "PropertyChanged", "/org/xfce/Xfconf",
+                                  None, Gio.DBusSignalFlags.NONE, self.panel_changed)
+        self.adopt_soon(8)                            # once the taskbar is up
+        try:                                          # the taskbar's right-click menu
+            self.taskbar_menu = taskbar.TaskbarMenu()
+        except Exception as e:
+            print("pine-snap: taskbar menu:", e, file=sys.stderr)
         GLib.timeout_add(120, self.poll)
+
+    def panel_changed(self, _c, _s, _p, _i, _n, params):
+        channel, prop = params.unpack()[:2]
+        if channel == "xfce4-panel" and prop == "/panels/panel-1/plugin-ids":
+            self.adopt_soon(3)                        # its launcher file is written just after
+
+    def adopt_soon(self, seconds):
+        if not self.adopt_due:
+            self.adopt_due = GLib.timeout_add_seconds(seconds, self.adopt)
+
+    def adopt(self):
+        self.adopt_due = 0
+        try:
+            pin.adopt()
+        except Exception as e:                        # the snap preview must go on
+            print("pine-snap: pin:", e, file=sys.stderr)
+        return False
+
+    def drop_zone(self, x, y):
+        """Show the drop strip while something dragged from above the taskbar is over it."""
+        mon = self.disp.get_monitor_at_point(x, y)
+        rect = pin.taskbar_rect(mon.get_geometry(), mon.get_workarea())
+        inside = bool(rect) and y >= rect[1]
+        if inside and self.press_y < rect[1] and self.drag_time >= self.press_time:
+            if not self.drop.get_visible():
+                self.drop.over(rect)
+        elif self.drop.get_visible() and not inside:
+            self.drop.hide()
 
     def frame(self, xid):
         try:
@@ -192,10 +239,12 @@ class Watcher:
         down = bool(mask & Gdk.ModifierType.BUTTON1_MASK) and not os.path.exists(GAME_FILE)
         if down and not self.down:
             self.down, self.win, self.last, self.dragging, self.zone = True, None, None, False, None
+            self.press_y, self.press_time = y, time.monotonic()
             GLib.timeout_add(20, self.poll)
             return False                              # (re-armed at a fast pace while the button is down)
         if down:
             self.look(x, y)
+            self.drop_zone(x, y)
             GLib.timeout_add(20, self.poll)
             return False
         if self.down:
@@ -230,6 +279,7 @@ class Watcher:
             self.preview.go(rect, r, mode)
 
     def release(self):
+        GLib.timeout_add(250, lambda: self.down or self.drop.hide())      # (after the drop has arrived)
         self.dragging = False
         self.zone = None
         self.preview.away(theme.motion_now())

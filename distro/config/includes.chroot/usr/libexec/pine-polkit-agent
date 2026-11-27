@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pine's own administrator prompt (/usr/lib/pine-tools/auth.py). If it can't run or breaks,
+# lxpolkit asks instead: without any prompt nothing needing administrator rights would work.
+python3 /usr/lib/pine-tools/auth.py
+case $? in
+    0|129|130|143) ;;                  # ended with the session
+    *) exec lxpolkit ;;
+esac

@@ -49,6 +49,24 @@ show-computer-icon-toolbar=false
 show-compact-view-icon-toolbar=false
 show-show-thumbnails-toolbar=false
 
+# Right-click menus short like Windows': no root, script, link, duplicate or "copy/move to"
+# entries, and only "Move to Trash" (Shift+Delete still deletes for good)
+enable-delete=false
+
+[org.nemo.preferences.menu-config]
+selection-menu-open-as-root=false
+selection-menu-scripts=false
+selection-menu-duplicate=false
+selection-menu-make-link=false
+selection-menu-copy-to=false
+selection-menu-move-to=false
+selection-menu-favorite=false
+selection-menu-pin=false
+selection-menu-open-in-new-window=false
+background-menu-open-as-root=false
+background-menu-scripts=false
+desktop-menu-customize=false
+
 [org.nemo.list-view]
 default-zoom-level='small'
 default-visible-columns=['name', 'date_modified', 'type', 'size']

@@ -179,8 +179,12 @@ def refresh_user_themes():
     import theme
     data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
     themes = os.path.join(data, "themes")
-    if os.path.isdir(os.path.join(themes, "Pine-Dark")) or os.path.isdir(os.path.join(themes, "Pine-Light")):
+    smooth = theme.motion_mode(c.load_config()) == "smooth"      # its fades live in the themes
+    if smooth or os.path.isdir(os.path.join(themes, "Pine-Dark")) or os.path.isdir(os.path.join(themes, "Pine-Light")):
         theme.write_themes(themes, theme.saved()[1])
+    if smooth:
+        mode, accent = theme.saved()
+        theme.write_gtk4(os.path.join(theme._config_dir(), "gtk-4.0", "gtk.css"), accent, mode)
     # the same for the user's own compositor settings (written when animations were switched)
     picom = os.path.join(theme._config_dir(), "picom", "picom.conf")
     if os.path.exists(picom):

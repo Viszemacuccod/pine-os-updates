@@ -39,16 +39,34 @@ if [ "$1" = popup ]; then
     alive || fix
     exec xfce4-popup-whiskermenu
 fi
+# While the programs seen at the last full check still run, nothing is started to find out
+# (looking in /proc is enough). The full check runs when one of them is gone, and every 30 s
+# for what wasn't running then (desktop icons turned back on, Game mode ended).
+all_there() {
+    [ -n "$pids" ] || return 1
+    for p in $pids; do [ -d "/proc/$p" ] || return 1; done
+}
 sleep 20
 tries=0
+quiet=0
+pids=
 while :; do
-    alive || fix
-    if fix_desktop; then
-        tries=$((tries + 1))
-        # starting it again and again changes nothing: rest for a minute
-        [ "$tries" -ge 6 ] && { sleep 60; tries=0; }
+    if [ "$quiet" -lt 9 ] && all_there; then
+        quiet=$((quiet + 1))
     else
-        tries=0
+        quiet=0
+        pids=
+        ok=1
+        alive || fix || ok=0
+        if fix_desktop; then
+            tries=$((tries + 1))
+            # starting it again and again changes nothing: rest for a minute
+            [ "$tries" -ge 6 ] && { sleep 60; tries=0; }
+        else
+            tries=0
+            me="$(id -u)"
+            [ "$ok" = 1 ] && pids="$(pgrep -u "$me" -f libwhiskermenu.so; pgrep -u "$me" -x 'xfdesktop|nemo-desktop')"
+        fi
     fi
     sleep 3
 done

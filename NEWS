@@ -2,6 +2,15 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.9.4
+- Pin apps to the taskbar: right-click them, or drag them onto it, like on Windows
+- Simpler right-click menus in the Start menu, on the taskbar and on the desktop
+- When something needs administrator rights, a new prompt dims the screen and asks, in Pine's own look
+- Desktop icons are bigger and closer together
+- Many more smooth animations in the "Smooth" mode
+- Files and the App Store are faster, and Pine uses the processor less in the background
+- The sign-in screen shows the date in the system's language
+
 ## 0.8.9.3
 - The sign-in screen, the screen while signing out, restarting and shutting down, and the picture while the desktop loads now show your own wallpaper instead of Pine's
 
