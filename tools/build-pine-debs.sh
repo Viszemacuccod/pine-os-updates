@@ -62,6 +62,18 @@ sed -i -E \
 sed '/^update-desktop-database -q "\$DST"/q' "$ROOT/distro/config/hooks/normal/9010-pine-menu.hook.chroot" \
     > "$PKG/usr/share/pine/menu-hook.sh"
 
+# Pine's patched taskbar and Start menu plugins (hook 9050's patches, built beforehand into
+# build/plugins/): installed systems get them through usr/libexec/pine-plugins
+if ls "$ROOT"/build/plugins/*.deb >/dev/null 2>&1; then
+    mkdir -p "$PKG/usr/share/pine/plugins"
+    cp "$ROOT"/build/plugins/*.deb "$PKG/usr/share/pine/plugins/"
+elif [ "$1" = "--repo" ]; then
+    echo "error: no plugins in build/plugins/: an update without them has the old right-click menus"
+    exit 1
+else
+    echo "note: no plugins in build/plugins/ (fine for the ISO, which builds its own)"
+fi
+
 # Permissions: everything readable, Pine's programs runnable
 find "$PKG" -type d -exec chmod 755 {} +
 find "$PKG" -type f -exec chmod 644 {} +
@@ -201,6 +213,10 @@ fi
 # Boot menu settings (hidden menu, restart into Windows)
 if [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
     update-grub 2>/dev/null || true
+fi
+# Pine's taskbar and Start menu plugins: apt is still busy now, so a moment later
+if [ -d /run/systemd/system ] && /usr/libexec/pine-plugins --needed; then
+    systemd-run --collect --quiet --no-block --unit=pine-plugins /usr/libexec/pine-plugins || true
 fi
 exit 0
 EOF

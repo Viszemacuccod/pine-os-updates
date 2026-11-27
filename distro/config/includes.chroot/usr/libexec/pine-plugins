@@ -1,0 +1,30 @@
+#!/bin/sh
+# Pine's patched taskbar (docklike) and Start menu (Whisker) plugins, carried inside the
+# pine-desktop update in /usr/share/pine/plugins. Pine Update installs only pine-desktop, and
+# older systems hold docklike, so its postinst starts this right after apt has finished.
+#   pine-plugins --needed   succeeds if an installed plugin is older than Pine's
+#   pine-plugins            installs those and holds them (Debian's would undo Pine's menus)
+DIR=${PINE_PLUGINS_DIR:-/usr/share/pine/plugins}
+files="" names=""
+for deb in "$DIR"/*.deb; do
+    [ -f "$deb" ] || continue
+    name=$(dpkg-deb -f "$deb" Package)
+    new=$(dpkg-deb -f "$deb" Version)
+    # only plugins this system has, and never an older one over a newer one
+    [ "$(dpkg-query -W -f='${db:Status-Status}' "$name" 2>/dev/null)" = installed ] || continue
+    old=$(dpkg-query -W -f='${Version}' "$name")
+    dpkg --compare-versions "$old" lt "$new" || continue
+    files="$files $deb"
+    names="$names $name"
+done
+if [ "$1" = --needed ]; then
+    [ -n "$files" ]
+    exit
+fi
+[ -n "$files" ] || exit 0
+export DEBIAN_FRONTEND=noninteractive
+# waits for the update that started it; removes nothing
+# shellcheck disable=SC2086
+apt-get -y -o DPkg::Lock::Timeout=900 --allow-change-held-packages --no-remove install $files || exit 1
+# shellcheck disable=SC2086
+apt-mark hold $names
