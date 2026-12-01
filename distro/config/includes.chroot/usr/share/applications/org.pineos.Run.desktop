@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Run
+Name[hu]=Futtatás
+Exec=pine-run
+Icon=system-run
+Categories=Utility;
+Terminal=false
+StartupWMClass=pine-run

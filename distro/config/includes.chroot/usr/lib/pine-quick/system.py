@@ -61,6 +61,11 @@ def save_config(**changes):
     os.replace(tmp, CONFIG_FILE)
 
 
+def motion():
+    """The animation mode: "smooth" (on) or "off"."""
+    return theme.motion_mode(load_config())
+
+
 def look():
     """(mode, accent, animations on?)"""
     cfg = load_config()

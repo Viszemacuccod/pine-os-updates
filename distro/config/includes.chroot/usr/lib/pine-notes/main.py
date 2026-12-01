@@ -85,7 +85,7 @@ class Window(Adw.ApplicationWindow):
         card.add_css_class("card")
         self.empty = Adw.StatusPage(icon_name="document-edit-symbolic", title=_("No note selected"),
                                     description=_("Pick a note on the left or start a new one."))
-        self.pages = Gtk.Stack()
+        self.pages = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150)
         self.pages.add_named(self.empty, "empty")
         self.pages.add_named(card, "note")
         header = Adw.HeaderBar()
@@ -212,4 +212,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname("org.pineos.Notes")
     sys.exit(App().run(sys.argv))

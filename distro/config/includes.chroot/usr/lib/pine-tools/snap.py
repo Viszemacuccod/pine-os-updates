@@ -35,7 +35,7 @@ INSET = 6                # px the preview keeps from the real edges
 GAME_FILE = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"),
                          "pine", "game-mode-restore.json")
 # mode: (glide ms, glide power, fade ms)
-MOTION = {"smooth": (240, 4, 170), "fast": (120, 3, 90), "off": (0, 1, 0)}
+MOTION = {"smooth": (240, 4, 170), "off": (0, 1, 0)}
 
 
 def zone_rect(wa, x, y, mon):

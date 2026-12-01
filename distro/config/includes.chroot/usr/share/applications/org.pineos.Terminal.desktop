@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Name[hu]=Terminál
+Exec=pine-terminal
+Icon=utilities-terminal
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.Terminal
+Comment=Command line
+Keywords=shell;command;prompt;console;
+Categories=System;TerminalEmulator;

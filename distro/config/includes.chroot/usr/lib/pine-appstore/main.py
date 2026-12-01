@@ -596,4 +596,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname("org.pineos.AppStore")
     sys.exit(App().run(sys.argv))

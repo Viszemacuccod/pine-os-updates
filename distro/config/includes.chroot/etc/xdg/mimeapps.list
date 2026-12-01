@@ -1,13 +1,13 @@
 # Pine OS: which app opens each kind of file (users change this in Settings > Apps)
 [Default Applications]
 inode/directory=org.pineos.Files.desktop
-text/plain=org.xfce.mousepad.desktop
-text/x-log=org.xfce.mousepad.desktop
-text/markdown=org.xfce.mousepad.desktop
+text/plain=org.pineos.TextEditor.desktop
+text/x-log=org.pineos.TextEditor.desktop
+text/markdown=org.pineos.TextEditor.desktop
 text/html=firefox-esr.desktop
 x-scheme-handler/http=firefox-esr.desktop
 x-scheme-handler/https=firefox-esr.desktop
-application/pdf=atril.desktop
+application/pdf=org.pineos.DocumentViewer.desktop
 image/png=org.pineos.ImageViewer.desktop
 image/jpeg=org.pineos.ImageViewer.desktop
 image/gif=org.pineos.ImageViewer.desktop

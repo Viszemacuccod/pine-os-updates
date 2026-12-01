@@ -362,25 +362,20 @@ def desktop_group():
     return c.group("Desktop", None, rows)
 
 
-ANIMATION_MODES = ("smooth", "fast", "off")
-
-
-def set_animations(index):
+def set_animations(on):
     import theme
-    mode = ANIMATION_MODES[index]
+    mode = "smooth" if on else "off"
     # ("animations" stays as on/off for programs that only know that)
-    c.save_config(motion=mode, animations=mode != "off")
+    c.save_config(motion=mode, animations=on)
     c.call_async(lambda: theme.apply_animations(mode))
-    c.toast({"smooth": "Smooth animations", "fast": "Minimalistic animations", "off": "Animations are off"}[mode])
+    c.toast("Animations are on" if on else "Animations are off")
 
 
 def effects_group():
     import theme
-    cur = theme.motion_mode(c.load_config())
     return c.group("Effects", None, [
-        c.combo_row("Animations",
-                    "Smooth is soft like a Mac, Minimalistic is short and subtle",
-                    ["Smooth", "Minimalistic", "Off"], ANIMATION_MODES.index(cur), set_animations, "view-dual-symbolic"),
+        c.switch_row("Animations", "Windows, menus and apps glide and fade",
+                     theme.motion_mode(c.load_config()) != "off", set_animations, "view-dual-symbolic"),
     ])
 
 

@@ -38,6 +38,50 @@ msgstr "Teljes"
 msgid "Snap layouts"
 msgstr "Ablakelrendezések"
 
+#: usr\lib\pine-docviewer\main.py:105
+msgid "This file could not be opened"
+msgstr "Ezt a fájlt nem sikerült megnyitni"
+
+#: usr\lib\pine-docviewer\main.py:120
+msgid "This file has a password"
+msgstr "Ez a fájl jelszóval védett"
+
+#: usr\lib\pine-docviewer\main.py:121 usr\lib\pine-settings\common.py:215 usr\lib\pine-settings\pg_firewall.py:194
+msgid "Cancel"
+msgstr "Mégse"
+
+#: usr\lib\pine-docviewer\main.py:122 usr\lib\pine-docviewer\main.py:43 usr\lib\pine-docviewer\main.py:161
+msgid "Open"
+msgstr "Megnyitás"
+
+#: usr\lib\pine-docviewer\main.py:37 usr\lib\pine-docviewer\main.py:41
+msgid "Document Viewer"
+msgstr "Dokumentummegjelenítő"
+
+#: usr\lib\pine-docviewer\main.py:45
+msgid "Page"
+msgstr "Oldal"
+
+#: usr\lib\pine-docviewer\main.py:50
+msgid "Print"
+msgstr "Nyomtatás"
+
+#: usr\lib\pine-docviewer\main.py:51
+msgid "Zoom in"
+msgstr "Nagyítás"
+
+#: usr\lib\pine-docviewer\main.py:52
+msgid "Fit width"
+msgstr "Illesztés szélességre"
+
+#: usr\lib\pine-docviewer\main.py:53
+msgid "Zoom out"
+msgstr "Kicsinyítés"
+
+#: usr\lib\pine-docviewer\main.py:63
+msgid "Open a PDF file"
+msgstr "Nyisson meg egy PDF fájlt"
+
 #: usr\lib\pine-greeter\greeter.py:263 usr\lib\pine-greeter\greeter.py:196
 msgid "Guest"
 msgstr "Vendég"
@@ -74,15 +118,15 @@ msgstr "Billentyűzetkiosztás"
 msgid "Network"
 msgstr "Hálózat"
 
-#: usr\lib\pine-greeter\greeter.py:560 usr\lib\pine-quick\quick.py:631 usr\lib\pine-settings\pg_network.py:189
+#: usr\lib\pine-greeter\greeter.py:560 usr\lib\pine-quick\quick.py:635 usr\lib\pine-settings\pg_network.py:189
 msgid "Ethernet"
 msgstr "Ethernet"
 
-#: usr\lib\pine-greeter\greeter.py:561 usr\lib\pine-quick\quick.py:792 usr\lib\pine-settings\pg_network.py:192
+#: usr\lib\pine-greeter\greeter.py:561 usr\lib\pine-quick\quick.py:796 usr\lib\pine-settings\pg_network.py:192
 msgid "Not connected"
 msgstr "Nincs csatlakozva"
 
-#: usr\lib\pine-greeter\greeter.py:563 usr\lib\pine-quick\quick.py:787
+#: usr\lib\pine-greeter\greeter.py:563 usr\lib\pine-quick\quick.py:791
 msgid "Connected"
 msgstr "Csatlakozva"
 
@@ -134,133 +178,121 @@ msgstr "Hibás jelszó. Próbáld újra."
 msgid "Could not start the session. Try again."
 msgstr "Nem sikerült elindítani a munkamenetet. Próbáld újra."
 
-#: usr\lib\pine-quick\quick.py:1095
+#: usr\lib\pine-quick\quick.py:1114
 msgid "Dismiss"
 msgstr "Elvetés"
 
-#: usr\lib\pine-quick\quick.py:1138 usr\lib\pine-quick\quick.py:1213 usr\lib\pine-settings\pg_system.py:435
+#: usr\lib\pine-quick\quick.py:1154 usr\lib\pine-quick\quick.py:1243 usr\lib\pine-settings\pg_system.py:435
 msgid "Notifications"
 msgstr "Értesítések"
 
-#: usr\lib\pine-quick\quick.py:1142 usr\lib\pine-settings\pg_system.py:563
+#: usr\lib\pine-quick\quick.py:1158 usr\lib\pine-settings\pg_system.py:563
 msgid "Clear"
 msgstr "Törlés"
 
-#: usr\lib\pine-quick\quick.py:1144 usr\lib\pine-quick\quick.py:1171
+#: usr\lib\pine-quick\quick.py:1160 usr\lib\pine-quick\quick.py:1187
 msgid "Show all"
 msgstr "Összes"
 
-#: usr\lib\pine-quick\quick.py:1171
+#: usr\lib\pine-quick\quick.py:1187
 msgid "Show less"
 msgstr "Kevesebb"
 
-#: usr\lib\pine-quick\quick.py:1216
+#: usr\lib\pine-quick\quick.py:1254
 msgid "Clear all"
 msgstr "Összes törlése"
 
-#: usr\lib\pine-quick\quick.py:1232
+#: usr\lib\pine-quick\quick.py:1272
 msgid "You're all caught up"
 msgstr "Nincs új értesítés"
 
-#: usr\lib\pine-quick\quick.py:1257
+#: usr\lib\pine-quick\quick.py:1282
 msgid "Show or hide the calendar"
 msgstr "A naptár megjelenítése vagy elrejtése"
 
-#: usr\lib\pine-quick\quick.py:1374
-msgid "Only urgent pop-ups; the rest wait here"
-msgstr "Csak a sürgős értesítések ugranak fel; a többi itt vár"
-
-#: usr\lib\pine-quick\quick.py:1374
-msgid "Pop-ups are shown"
-msgstr "Az értesítések felugranak"
-
-#: usr\lib\pine-quick\quick.py:632 usr\lib\pine-quick\quick.py:664 usr\lib\pine-settings\pg_network.py:205
+#: usr\lib\pine-quick\quick.py:636 usr\lib\pine-quick\quick.py:668 usr\lib\pine-settings\pg_network.py:205
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: usr\lib\pine-quick\quick.py:633 usr\lib\pine-quick\quick.py:667 usr\lib\pine-settings\pg_devices.py:178
+#: usr\lib\pine-quick\quick.py:637 usr\lib\pine-quick\quick.py:671 usr\lib\pine-settings\pg_devices.py:178
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: usr\lib\pine-quick\quick.py:634 usr\lib\pine-quick\quick.py:792 usr\lib\pine-settings\pg_network.py:207
+#: usr\lib\pine-quick\quick.py:638 usr\lib\pine-quick\quick.py:796 usr\lib\pine-settings\pg_network.py:207
 msgid "Airplane mode"
 msgstr "Repülőgép mód"
 
-#: usr\lib\pine-quick\quick.py:635
+#: usr\lib\pine-quick\quick.py:639
 msgid "Dark mode"
 msgstr "Sötét mód"
 
-#: usr\lib\pine-quick\quick.py:636
+#: usr\lib\pine-quick\quick.py:640
 msgid "Night light"
 msgstr "Éjszakai fény"
 
-#: usr\lib\pine-quick\quick.py:637 usr\lib\pine-quick\quick.py:1242 usr\lib\pine-settings\pg_system.py:435
+#: usr\lib\pine-quick\quick.py:641 usr\lib\pine-quick\quick.py:1250 usr\lib\pine-quick\quick.py:1251
 msgid "Do not disturb"
 msgstr "Ne zavarjanak"
 
-#: usr\lib\pine-quick\quick.py:638
+#: usr\lib\pine-quick\quick.py:642
 msgid "Game mode"
 msgstr "Játék mód"
 
-#: usr\lib\pine-quick\quick.py:664
+#: usr\lib\pine-quick\quick.py:668
 msgid "Network settings"
 msgstr "Hálózati beállítások"
 
-#: usr\lib\pine-quick\quick.py:667
+#: usr\lib\pine-quick\quick.py:671
 msgid "Bluetooth settings"
 msgstr "Bluetooth-beállítások"
 
-#: usr\lib\pine-quick\quick.py:670
+#: usr\lib\pine-quick\quick.py:674
 msgid "Sound output"
 msgstr "Hangkimenet"
 
-#: usr\lib\pine-quick\quick.py:670
+#: usr\lib\pine-quick\quick.py:674
 msgid "Sound settings"
 msgstr "Hangbeállítások"
 
-#: usr\lib\pine-quick\quick.py:695 usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:366
+#: usr\lib\pine-quick\quick.py:699 usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:366
 msgid "Mute"
 msgstr "Némítás"
 
-#: usr\lib\pine-quick\quick.py:704
+#: usr\lib\pine-quick\quick.py:708
 msgid "Choose where sound plays"
 msgstr "Válaszd ki, hol szóljon a hang"
 
-#: usr\lib\pine-quick\quick.py:739
+#: usr\lib\pine-quick\quick.py:743
 msgid "Enter the network password (security key)."
 msgstr "Add meg a hálózati jelszót (biztonsági kulcsot)."
 
-#: usr\lib\pine-quick\quick.py:745 usr\lib\pine-settings\pg_devices.py:133 usr\lib\pine-settings\pg_network.py:244
+#: usr\lib\pine-quick\quick.py:749 usr\lib\pine-settings\pg_devices.py:133 usr\lib\pine-settings\pg_network.py:244
 msgid "Connect"
 msgstr "Csatlakozás"
 
-#: usr\lib\pine-quick\quick.py:787 usr\lib\pine-quick\quick.py:833
+#: usr\lib\pine-quick\quick.py:791 usr\lib\pine-quick\quick.py:837
 msgid "Connecting…"
 msgstr "Csatlakozás…"
 
-#: usr\lib\pine-quick\quick.py:787
+#: usr\lib\pine-quick\quick.py:791
 msgid "No cable"
 msgstr "Nincs kábel"
 
-#: usr\lib\pine-quick\quick.py:787 usr\lib\pine-quick\quick.py:792 usr\lib\pine-quick\quick.py:797
+#: usr\lib\pine-quick\quick.py:791 usr\lib\pine-quick\quick.py:796 usr\lib\pine-quick\quick.py:801
 msgid "Off"
 msgstr "Ki"
 
-#: usr\lib\pine-quick\quick.py:795
+#: usr\lib\pine-quick\quick.py:799
 msgid "No Wi-Fi"
 msgstr "Nincs Wi-Fi"
 
-#: usr\lib\pine-quick\quick.py:797 usr\lib\pine-quick\quick.py:800 usr\lib\pine-quick\quick.py:802
+#: usr\lib\pine-quick\quick.py:801 usr\lib\pine-quick\quick.py:804 usr\lib\pine-quick\quick.py:806
 msgid "On"
 msgstr "Be"
 
-#: usr\lib\pine-quick\quick.py:797
+#: usr\lib\pine-quick\quick.py:801
 msgid "Not available"
 msgstr "Nem érhető el"
-
-#: usr\lib\pine-settings\common.py:215 usr\lib\pine-settings\pg_firewall.py:194 usr\lib\pine-settings\pg_recovery.py:198
-msgid "Cancel"
-msgstr "Mégse"
 
 #: usr\lib\pine-settings\common.py:226
 msgid "OK"
@@ -594,7 +626,7 @@ msgstr "Rendszer"
 msgid "Network & internet"
 msgstr "Hálózat és internet"
 
-#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_personal.py:388
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_personal.py:383
 msgid "Personalization"
 msgstr "Személyre szabás"
 
@@ -969,10 +1001,6 @@ msgstr "Mutató sebessége, görgetés, elsődleges gomb, koppintás"
 #: usr\lib\pine-settings\pg_devices.py:155
 msgid "Key repeat, Num Lock, layouts"
 msgstr "Billentyűismétlés, Num Lock, kiosztások"
-
-#: usr\lib\pine-settings\pg_devices.py:169 usr\lib\pine-settings\pg_system.py:596 usr\lib\pine-tools\pin.py:227
-msgid "Open"
-msgstr "Megnyitás"
 
 #: usr\lib\pine-settings\pg_devices.py:172
 msgid "Get it"
@@ -1422,7 +1450,7 @@ msgstr "Előkészítés…"
 msgid "Name (optional)"
 msgstr "Név (nem kötelező)"
 
-#: usr\lib\pine-settings\pg_firewall.py:137 usr\lib\pine-tools\auth.py:219
+#: usr\lib\pine-settings\pg_firewall.py:137 usr\lib\pine-tools\auth.py:234
 msgid "Action"
 msgstr "Művelet"
 
@@ -1474,7 +1502,7 @@ msgstr "Hálózati adapter"
 msgid "Log"
 msgstr "Naplózás"
 
-#: usr\lib\pine-settings\pg_firewall.py:152 usr\lib\pine-tools\auth.py:258
+#: usr\lib\pine-settings\pg_firewall.py:152 usr\lib\pine-tools\auth.py:273
 msgid "No"
 msgstr "Nem"
 
@@ -1502,7 +1530,7 @@ msgstr "Szabály módosítása"
 msgid "Add rule"
 msgstr "Szabály hozzáadása"
 
-#: usr\lib\pine-settings\pg_firewall.py:195 usr\lib\pine-settings\pg_network.py:163
+#: usr\lib\pine-settings\pg_firewall.py:195 usr\lib\pine-settings\pg_network.py:163 usr\lib\pine-texteditor\main.py:115
 msgid "Save"
 msgstr "Mentés"
 
@@ -1854,27 +1882,27 @@ msgstr "Az alkalmazások és az asztal használják"
 msgid "Desktop"
 msgstr "Asztal"
 
-#: usr\lib\pine-settings\pg_personal.py:380
+#: usr\lib\pine-settings\pg_personal.py:371
+msgid "Animations are on"
+msgstr "Animációk bekapcsolva"
+
+#: usr\lib\pine-settings\pg_personal.py:371
+msgid "Animations are off"
+msgstr "Animációk kikapcsolva"
+
+#: usr\lib\pine-settings\pg_personal.py:376
 msgid "Effects"
 msgstr "Effektusok"
 
-#: usr\lib\pine-settings\pg_personal.py:381
+#: usr\lib\pine-settings\pg_personal.py:377
 msgid "Animations"
 msgstr "Animációk"
 
-#: usr\lib\pine-settings\pg_personal.py:381
-msgid "Smooth is soft like a Mac, Minimalistic is short and subtle"
-msgstr "A Sima lágy, mint egy Macen, a Minimalista rövid és visszafogott"
+#: usr\lib\pine-settings\pg_personal.py:377
+msgid "Windows, menus and apps glide and fade"
+msgstr "Az ablakok, menük és alkalmazások finoman csúsznak és halványodnak"
 
-#: usr\lib\pine-settings\pg_personal.py:381
-msgid "Smooth"
-msgstr "Sima"
-
-#: usr\lib\pine-settings\pg_personal.py:381
-msgid "Minimalistic"
-msgstr "Minimalista"
-
-#: usr\lib\pine-settings\pg_personal.py:388
+#: usr\lib\pine-settings\pg_personal.py:383
 msgid "Colors"
 msgstr "Színek"
 
@@ -2642,7 +2670,7 @@ msgstr "Használj betűket, számokat és kötőjelet. A hálózatod többi szá
 msgid "Specifications copied"
 msgstr "Az adatok kimásolva"
 
-#: usr\lib\pine-settings\pg_system.py:660
+#: usr\lib\pine-settings\pg_system.py:660 usr\lib\pine-terminal\main.py:113
 msgid "Copy"
 msgstr "Másolás"
 
@@ -2950,51 +2978,115 @@ msgstr "Biztonsági frissítések automatikus telepítése"
 msgid "Only security fixes, quietly in the background. Everything else waits for you."
 msgstr "Csak biztonsági javítások, csendben a háttérben. Minden más rád vár."
 
-#: usr\lib\pine-tools\auth.py:134 usr\lib\pine-tools\auth.py:182
-msgid "Administrator permission"
-msgstr "Rendszergazdai engedély"
+#: usr\lib\pine-terminal\main.py:109
+msgid "New tab"
+msgstr "Új lap"
 
-#: usr\lib\pine-tools\auth.py:172
-msgid "No administrator account can be used."
-msgstr "Nem használható rendszergazdai fiók."
+#: usr\lib\pine-terminal\main.py:112
+msgid "Paste"
+msgstr "Beillesztés"
 
-#: usr\lib\pine-tools\auth.py:184
+#: usr\lib\pine-terminal\main.py:185
+msgid "Close the terminal?"
+msgstr "Bezárja a terminált?"
+
+#: usr\lib\pine-terminal\main.py:185
+msgid "A program is still running in it."
+msgstr "Még fut benne egy program."
+
+#: usr\lib\pine-terminal\main.py:187 usr\lib\pine-tools\auth.py:194
 msgid "Close"
 msgstr "Bezárás"
 
-#: usr\lib\pine-tools\auth.py:188
+#: usr\lib\pine-terminal\main.py:80 usr\lib\pine-terminal\main.py:100 usr\lib\pine-terminal\main.py:107
+msgid "Terminal"
+msgstr "Terminál"
+
+#: usr\lib\pine-texteditor\main.py:106
+msgid "New"
+msgstr "Új"
+
+#: usr\lib\pine-texteditor\main.py:109 usr\lib\pine-texteditor\main.py:116
+msgid "Find"
+msgstr "Keresés"
+
+#: usr\lib\pine-texteditor\main.py:111
+msgid "Word wrap"
+msgstr "Sortörés"
+
+#: usr\lib\pine-texteditor\main.py:114 usr\lib\pine-texteditor\main.py:234
+msgid "Save as"
+msgstr "Mentés másként"
+
+#: usr\lib\pine-texteditor\main.py:216
+msgid "Not saved: {error}"
+msgstr "Nem sikerült menteni: {error}"
+
+#: usr\lib\pine-texteditor\main.py:22
+msgid "This file is too big for the text editor."
+msgstr "Ez a fájl túl nagy a szövegszerkesztőhöz."
+
+#: usr\lib\pine-texteditor\main.py:257
+msgid "Save changes?"
+msgstr "Menti a változtatásokat?"
+
+#: usr\lib\pine-texteditor\main.py:258
+msgid "Don't save"
+msgstr "Ne mentse"
+
+#: usr\lib\pine-texteditor\main.py:28
+msgid "This is not a text file."
+msgstr "Ez nem szöveges fájl."
+
+#: usr\lib\pine-texteditor\main.py:86 usr\lib\pine-texteditor\main.py:234
+msgid "Untitled"
+msgstr "Névtelen"
+
+#: usr\lib\pine-texteditor\main.py:97 usr\lib\pine-texteditor\main.py:104 usr\lib\pine-texteditor\main.py:171
+msgid "Text Editor"
+msgstr "Szövegszerkesztő"
+
+#: usr\lib\pine-tools\auth.py:144 usr\lib\pine-tools\auth.py:192
+msgid "Administrator permission"
+msgstr "Rendszergazdai engedély"
+
+#: usr\lib\pine-tools\auth.py:182
+msgid "No administrator account can be used."
+msgstr "Nem használható rendszergazdai fiók."
+
+#: usr\lib\pine-tools\auth.py:198
 msgid "Do you want to allow this app to make changes to your device?"
 msgstr "Engedélyezi, hogy ez az alkalmazás módosításokat hajtson végre az eszközön?"
 
-#: usr\lib\pine-tools\auth.py:217
+#: usr\lib\pine-tools\auth.py:232
 msgid "Program"
 msgstr "Program"
 
-#: usr\lib\pine-tools\auth.py:218
+#: usr\lib\pine-tools\auth.py:233
 msgid "Command"
 msgstr "Parancs"
 
-#: usr\lib\pine-tools\auth.py:220 usr\lib\pine-tools\auth.py:231
+#: usr\lib\pine-tools\auth.py:235 usr\lib\pine-tools\auth.py:246
 msgid "Show more details"
 msgstr "További részletek"
 
-#: usr\lib\pine-tools\auth.py:231
+#: usr\lib\pine-tools\auth.py:246
 msgid "Hide details"
 msgstr "Részletek elrejtése"
 
-#: usr\lib\pine-tools\auth.py:236
+#: usr\lib\pine-tools\auth.py:251
 msgid "To continue, enter an administrator password."
 msgstr "A folytatáshoz adjon meg egy rendszergazdai jelszót."
 
-#: usr\lib\pine-tools\auth.py:257
+#: usr\lib\pine-tools\auth.py:272
 msgid "Yes"
 msgstr "Igen"
 
-#: usr\lib\pine-tools\auth.py:332
+#: usr\lib\pine-tools\auth.py:347
 msgid "Wrong password. Try again."
 msgstr "Hibás jelszó. Próbálja újra."
 
-#: usr\lib\pine-tools\auth.py:335
+#: usr\lib\pine-tools\auth.py:350
 msgid "The password could not be checked."
 msgstr "A jelszót nem sikerült ellenőrizni."
 
@@ -3081,6 +3173,18 @@ msgstr "Újraindítás…"
 #: usr\lib\pine-tools\power.py:360
 msgid "Shutting down…"
 msgstr "Leállítás…"
+
+#: usr\lib\pine-tools\run.py:45
+msgid "Type the name of a program, folder or web address"
+msgstr "Írja be egy program, mappa vagy webcím nevét"
+
+#: usr\lib\pine-tools\run.py:47 usr\lib\pine-tools\run.py:35
+msgid "Run"
+msgstr "Futtatás"
+
+#: usr\lib\pine-tools\run.py:57
+msgid "There is nothing by that name."
+msgstr "Nincs ilyen nevű elem."
 
 #: usr\lib\pine-tools\screenshot.py:128
 msgid "Screenshot copied"

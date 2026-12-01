@@ -31,7 +31,7 @@ DEFAULT_ACCENT = "#3ccf7d"
 DEFAULT_MODE = "dark"
 # Raise when the generated themes change: users with their own accent color have their own
 # copy (~/.local/share/themes), which sign-in then writes again (pine-settings --apply)
-THEME_VERSION = 7     # 2: see-through selection box, title bar buttons like the frames
+THEME_VERSION = 8     # 2: see-through selection box, title bar buttons like the frames
                         # 3: picom: corner pop-ups, no desktop search box
                         # 4: notifications like Pine Settings; picom: Quick Settings animate themselves
 
@@ -316,6 +316,10 @@ corner-radius = 5;
 fading = false;
 
 rules = (
+  # Every app window. (A rule, because picom 12 ignores animations outside of rules once there
+  # are rules at all; the rules further down replace this for menus, panels and Pine's own pop-ups.)
+  { match = "window_type = 'normal' || window_type = 'dialog' || window_type = 'utility' || window_type = 'splash'";
+    $animations },
   { match = "window_type = 'dock' || window_type = 'desktop'"; shadow = false; corner-radius = 0; },
   # The picture that follows the mouse while dragging (a file on the desktop) is a window that
   # closes on drop: it must not sink to the bottom of the screen like a closing window
@@ -343,18 +347,16 @@ rules = (
   # box would pop up over the clock in the bottom right corner: it is kept invisible
   { match = "class_g = 'Nemo-desktop' && window_type = 'combo'"; opacity = 0; shadow = false; animations = (); },
 );
-$animations
 """)
 
-# Motion has three modes (Settings > Personalization > Animations): "fast", "smooth", "off".
+# Animations are on or off (Settings > Personalization > Animations); "smooth" is what "on" is
+# called in the settings file and in the code.
 # Our own picom scripts instead of picom's presets: the presets ease in and out, so the first
-# frames barely move and everything feels late. Nothing animates when a window is dragged or
-# resized (a geometry animation makes the window trail behind the pointer).
-#   fast:   60-140 ms, ease-out, the window is there almost at once.
-#   smooth: 150-400 ms, like macOS: windows grow from 90 % with a soft overshoot while they fade
-#           in (the fade is quicker than the movement), menus and the start menu glide in on a
-#           long expo-out curve, notifications slide in from the right.
-MODES = ("smooth", "fast", "off")
+# frames barely move and everything feels late.
+#   150-400 ms, like macOS: windows grow from 90 % with a soft overshoot while they fade in,
+#   menus and the start menu glide in on a long expo-out curve, notifications slide in from
+#   the right.
+MODES = ("smooth", "off")
 EASE_OUT = "cubic-bezier(0.16, 0.84, 0.3, 1)"
 EXPO_OUT = "cubic-bezier(0.16, 1, 0.3, 1)"
 SPRING = "cubic-bezier(0.2, 1.22, 0.36, 1)"       # settles with a small overshoot (about 4 %)
@@ -362,11 +364,11 @@ FADE = "cubic-bezier(0.2, 0, 0, 1)"
 
 
 def motion_mode(cfg):
-    """The saved mode; older settings only knew animations on (= fast) or off."""
+    """The saved mode. "fast" (the old Minimalistic) is now simply on."""
     m = cfg.get("motion")
-    if m in MODES:
-        return m
-    return "fast" if cfg.get("animations", True) else "off"
+    if m == "off" or (m is None and not cfg.get("animations", True)):
+        return "off"
+    return "smooth"
 
 
 def _anim(triggers, dur, closing=False, scale=1.0, dx=0, dy=0, move=EASE_OUT, fade=None, fade_dur=None, top=False):
@@ -428,21 +430,26 @@ SMOOTH_EXTRA = "".join((
 _EASE = "220ms cubic-bezier(0.16, 1, 0.3, 1)"
 _PROPS = ", ".join("%s %s" % (p, _EASE) for p in
                    ("background-color", "background-image", "border-color", "box-shadow", "color", "opacity"))
+_APPEAR = "280ms cubic-bezier(0.16, 1, 0.3, 1)"
 SMOOTH_GTK3 = ("\n/* smooth animations */\nbutton, row, menuitem, modelbutton, entry, switch, switch slider, check, radio,\n"
-               "notebook tab, scrollbar slider, .xfce4-panel button { transition: %s; }\n" % _PROPS)
+               "notebook tab, scrollbar slider, .xfce4-panel button, scale slider, progressbar progress,\n"
+               "treeview header button { transition: %s; }\n" % _PROPS
+               # pressing dims, what pops up fades in
+               + "button:active, .xfce4-panel button:active { opacity: 0.72; }\n"
+               "@keyframes pine-fade { from { opacity: 0; } to { opacity: 1; } }\n"
+               "menu menuitem, popover, tooltip, infobar { animation: pine-fade %s; }\n" % _APPEAR)
 SMOOTH_GTK4 = ("\n/* smooth animations */\nbutton, row, listview > row, columnview row, gridview > child, modelbutton, entry,\n"
-               "switch, switch > slider, check, radio, tab, scrollbar slider { transition: %s; }\n" % _PROPS)
+               "switch, switch > slider, check, radio, tab, scrollbar slider, scale > trough > slider,\n"
+               "progressbar > trough > progress, expander title > arrow { transition: %s, transform %s; }\n" % (_PROPS, _EASE)
+               # pressing shrinks, grid tiles lift, new rows and pop-ups rise into place
+               + "button:active, gridview > child:active { transform: scale(0.96); }\n"
+               "gridview > child:hover, flowboxchild:hover { transform: scale(1.03); }\n"
+               "@keyframes pine-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }\n"
+               "popover > contents, tooltip, toast, row, listview > row, columnview row, gridview > child, flowboxchild,\n"
+               "banner revealer { animation: pine-rise %s; }\n" % _APPEAR)
 
 
 ANIMS = {
-    "fast": {
-        "animations": _pair(_anim(["open"], 0.12, scale=0.96), _anim(["close"], 0.08, True, scale=0.97),
-                            _anim(["show"], 0.18, scale=0.4, dy=SINK_Y), _anim(["hide"], 0.14, True, scale=0.4, dy=SINK_Y)),
-        "menu_anim": "\n    " + _pair(_anim(_IN, 0.08, scale=0.985), _anim(_OUT, 0.06, True, scale=0.985)),
-        "notify_anim": "\n    " + _pair(_anim(_IN, 0.14, dx=48), _anim(_OUT, 0.1, True, dx=48)),
-        "start_anim": "\n    " + _pair(_anim(_IN, 0.12, dy=28), _anim(_OUT, 0.08, True, dy=28)),
-        "extra_rules": "",
-    },
     "smooth": {
         "animations": _pair(_anim(["open"], 0.34, scale=0.9, move=SPRING, fade=FADE, fade_dur=0.2),
                             _anim(["close"], 0.2, True, scale=0.94, move=EXPO_OUT, fade=FADE, fade_dur=0.16),
@@ -460,9 +467,9 @@ ANIMS = {
 }
 
 
-def picom_conf(mode="fast"):
+def picom_conf(mode="smooth"):
     if mode is True:                                   # (older callers: animations on / off)
-        mode = "fast"
+        mode = "smooth"
     elif mode is False:
         mode = "off"
     return PICOM_TEMPLATE.substitute(ANIMS[mode], state=mode)
@@ -912,12 +919,12 @@ def saved():
 
 
 def motion_now():
-    """The saved animation mode: "smooth", "fast" (shown as Minimalistic) or "off"."""
+    """The saved animation mode: "smooth" (on) or "off"."""
     try:
         with open(os.path.join(_config_dir(), "pine", "settings.json")) as f:
             return motion_mode(json.load(f))
     except (OSError, ValueError, AttributeError):
-        return "fast"
+        return "smooth"
 
 
 def motion_ms(base_ms):

@@ -79,7 +79,8 @@ for size in 22 36; do grub-mkfont -r 0x20-0x24F,0x2000-0x206F -s $size -o $T/int
 # says when some are waiting (pine-update-notify). No tray icon.
 chmod 755 /usr/libexec/pine-update-notify
 # Alt+Tab with window pictures, screenshots, the low disk space note (0.8.7)
-chmod 755 /usr/bin/pine-pin /usr/bin/pine-switcher /usr/bin/pine-screenshot /usr/libexec/pine-disk-check /usr/libexec/pine-polkit-agent
+chmod 755 /usr/bin/pine-pin /usr/bin/pine-switcher /usr/bin/pine-screenshot /usr/libexec/pine-disk-check /usr/libexec/pine-polkit-agent /usr/bin/pine-run /usr/bin/pine-texteditor /usr/bin/pine-terminal /usr/bin/pine-docviewer
+python3 -m compileall -q /usr/lib/pine-texteditor /usr/lib/pine-terminal /usr/lib/pine-docviewer || true
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
 # 0.8.8: Drivers, Firewall, Recovery (Pine Settings' helpers, run through pkexec:

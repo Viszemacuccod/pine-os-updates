@@ -4,7 +4,7 @@
   veil.py --in    started very early in the session (Xsession.d/23pine-veil): the Pine splash
                   picture (the boot splash's, see splashart.py) covers the screen while the taskbar, desktop icons and wallpaper
                   load, then fades away. It follows Settings > Personalization > Animations
-                  (Smooth: slow, soft fade; Minimalistic: short; Off: not started).
+                  (Animations on: slow, soft fade; off: not started).
 
 No window manager is running yet, so it is an override-redirect window (GTK "popup"): nothing
 else can come in front of it. The fade needs the compositor (picom), which starts first.
@@ -28,7 +28,7 @@ import splashart  # noqa: E402
 BG = splashart.FLAT                                  # (while the picture is missing)
 LOGO = "/usr/share/icons/hicolor/256x256/apps/pine-logo.png"
 # mode: (shortest time on screen, wait after the desktop is ready, fade-out), seconds
-TIMES = {"smooth": (1.0, 0.45, 0.75), "fast": (0.5, 0.2, 0.3)}
+TIMES = {"smooth": (1.0, 0.45, 0.75)}
 GIVE_UP = 14.0                                       # never keep anyone waiting longer than this
 
 

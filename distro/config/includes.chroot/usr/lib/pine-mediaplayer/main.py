@@ -80,7 +80,7 @@ class Window(Adw.ApplicationWindow):
         b.add_css_class("pill")
         b.connect("clicked", lambda _b: self.open_dialog())
         self.empty.set_child(b)
-        self.pages = Gtk.Stack()
+        self.pages = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150)
         self.pages.add_named(self.empty, "empty")
         self.pages.add_named(screen, "screen")
         self.music = Adw.StatusPage(icon_name="audio-x-generic-symbolic", title="")   # shown for songs
@@ -304,4 +304,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname(APP_ID)
     sys.exit(App().run(sys.argv))

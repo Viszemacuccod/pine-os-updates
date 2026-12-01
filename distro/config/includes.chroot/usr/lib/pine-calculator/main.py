@@ -56,7 +56,7 @@ for _p in ("/usr/lib/pine-settings", os.path.join(_HERE, "..", "pine-settings"))
 import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 import look  # noqa: E402
 
@@ -192,4 +192,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname("org.pineos.Calculator")
     sys.exit(App().run(sys.argv))

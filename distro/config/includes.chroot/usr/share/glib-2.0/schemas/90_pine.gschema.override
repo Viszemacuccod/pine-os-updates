@@ -16,7 +16,7 @@ plugin-list=['!StatusIcon']
 
 # Files (Nemo): "Open in Terminal" opens Pine's terminal
 [org.cinnamon.desktop.default-applications.terminal]
-exec='xfce4-terminal'
+exec='pine-terminal'
 exec-arg='-x'
 
 # Desktop icons: Nemo draws them over xfdesktop's wallpaper (pine-desktop-icons), so

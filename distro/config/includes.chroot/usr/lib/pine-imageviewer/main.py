@@ -73,7 +73,7 @@ class Window(Adw.ApplicationWindow):
         self.zoom_pic = Gtk.Picture(content_fit=Gtk.ContentFit.FILL, can_shrink=False,
                                     halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         self.scroll = Gtk.ScrolledWindow(child=self.zoom_pic)
-        self.stack = Gtk.Stack()
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150)
         self.stack.add_named(self.fit_pic, "fit")
         self.stack.add_named(self.scroll, "zoom")
         self.empty = Adw.StatusPage(icon_name="image-x-generic-symbolic", title=_("No picture open"),
@@ -83,7 +83,7 @@ class Window(Adw.ApplicationWindow):
         b.add_css_class("pill")
         b.connect("clicked", lambda _b: self.open_dialog())
         self.empty.set_child(b)
-        self.pages = Gtk.Stack()
+        self.pages = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150)
         self.pages.add_named(self.empty, "empty")
         self.pages.add_named(self.stack, "pic")
 
@@ -409,4 +409,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname(APP_ID)
     sys.exit(App().run(sys.argv))

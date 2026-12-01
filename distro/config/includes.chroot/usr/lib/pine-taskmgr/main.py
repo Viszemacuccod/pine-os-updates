@@ -505,7 +505,7 @@ columnview.tm-list > listview > row {{ padding: 0; }}
                             ("users", self._users_page), ("details", self._details_page),
                             ("services", self._services_page), ("settings", self._settings_page)):
             self.stack.add_named(build(), name)
-        self.hstack = Gtk.Stack()
+        self.hstack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150)
         for name, buttons in self.hb.items():
             box = Gtk.Box(spacing=6)
             for b in buttons:
@@ -1085,4 +1085,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname(APP_ID)
     sys.exit(App().run(sys.argv))

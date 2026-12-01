@@ -559,7 +559,7 @@ class Window(Adw.ApplicationWindow):
             b = Gtk.Button(icon_name=icon, action_name=act, tooltip_text=tip)
             b.add_css_class("flat")
             bar.pack_start(b)
-        self.pathstack = Gtk.Stack(hexpand=True)
+        self.pathstack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150, hexpand=True)
         self.crumbs = Gtk.Box()
         scroll = Gtk.ScrolledWindow(child=self.crumbs, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                     vscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -933,7 +933,7 @@ class Window(Adw.ApplicationWindow):
 
     def terminal(self):
         p = self.cur().loc.get_path() or HOME
-        subprocess.Popen(["xfce4-terminal", f"--working-directory={p}"])
+        subprocess.Popen(["pine-terminal", f"--working-directory={p}"])
 
     def clip_set(self, cut):
         if self._in_text():
@@ -1119,4 +1119,6 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
+    # Window class = app id (else every app is "main.py" and the taskbar mixes them up)
+    GLib.set_prgname(APP_ID)
     sys.exit(App().run(sys.argv))

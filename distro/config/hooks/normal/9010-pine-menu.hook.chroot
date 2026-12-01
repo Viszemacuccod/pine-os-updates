@@ -23,10 +23,7 @@ hide() {     # hide <file.desktop>...
 
 rename firefox-esr.desktop            "Firefox"
 rename nemo.desktop                   "Files"
-rename xfce4-terminal.desktop         "Terminal"
-rename org.xfce.mousepad.desktop      "Text Editor"
 rename org.xfce.ristretto.desktop     "Image Viewer"
-rename atril.desktop                  "Document Viewer"
 rename org.xfce.Parole.desktop        "Media Player"
 rename org.gnome.FileRoller.desktop    "Archive Manager"
 rename timeshift-gtk.desktop            "Restore Points"
@@ -35,7 +32,9 @@ hide vim.desktop xfce4-appfinder.desktop python3.13.desktop \
      xfce4-terminal-emulator.desktop xfce4-file-manager.desktop xfce4-web-browser.desktop \
      xfce4-mail-reader.desktop xfce4-about.desktop xfce4-taskmanager.desktop nemo.desktop org.xfce.ristretto.desktop org.xfce.Parole.desktop \
      timeshift-gtk.desktop picom.desktop \
-     wine.desktop
+     wine.desktop \
+     xfce4-run.desktop xfce4-screenshooter.desktop xfce4-session-logout.desktop \
+     org.xfce.mousepad.desktop xfce4-terminal.desktop atril.desktop
 
 # All settings live in one app (Pine Settings). Every separate settings window is hidden
 # from the menu: XFCE's settings dialogs (category "Settings") and the tools for sound,

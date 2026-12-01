@@ -73,14 +73,14 @@
         <value type="string" value="org.pineos.Files.desktop"/>
         <value type="string" value="org.pineos.AppStore.desktop"/>
         <value type="string" value="org.pineos.Settings.desktop"/>
-        <value type="string" value="org.xfce.mousepad.desktop"/>
+        <value type="string" value="org.pineos.TextEditor.desktop"/>
         <value type="string" value="org.pineos.ImageViewer.desktop"/>
-        <value type="string" value="atril.desktop"/>
+        <value type="string" value="org.pineos.DocumentViewer.desktop"/>
         <value type="string" value="org.pineos.MediaPlayer.desktop"/>
-        <value type="string" value="xfce4-screenshooter.desktop"/>
-        <value type="string" value="xfce4-taskmanager.desktop"/>
+        <value type="string" value="org.pineos.Screenshot.desktop"/>
+        <value type="string" value="org.pineos.TaskManager.desktop"/>
         <value type="string" value="org.gnome.FileRoller.desktop"/>
-        <value type="string" value="xfce4-terminal.desktop"/>
+        <value type="string" value="org.pineos.Terminal.desktop"/>
       </property>
     </property>
     <!-- Pinned + open apps (Windows-style, with an indicator under running apps) -->

@@ -139,6 +139,9 @@ flatpak
 gir1.2-flatpak-1.0
 # Pine's administrator prompt (usr/lib/pine-tools/auth.py)
 gir1.2-polkit-1.0
+# Pine Terminal and Pine Document Viewer
+gir1.2-vte-3.91
+gir1.2-poppler-0.18
 # Flatpak apps learn dark / light mode (and open files, print) through the portal
 xdg-desktop-portal
 xdg-desktop-portal-gtk

@@ -37,6 +37,50 @@ msgstr ""
 msgid "Snap layouts"
 msgstr ""
 
+#: usr\lib\pine-docviewer\main.py:105
+msgid "This file could not be opened"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:120
+msgid "This file has a password"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:121 usr\lib\pine-settings\common.py:215 usr\lib\pine-settings\pg_firewall.py:194
+msgid "Cancel"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:122 usr\lib\pine-docviewer\main.py:43 usr\lib\pine-docviewer\main.py:161
+msgid "Open"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:37 usr\lib\pine-docviewer\main.py:41
+msgid "Document Viewer"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:45
+msgid "Page"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:50
+msgid "Print"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:51
+msgid "Zoom in"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:52
+msgid "Fit width"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:53
+msgid "Zoom out"
+msgstr ""
+
+#: usr\lib\pine-docviewer\main.py:63
+msgid "Open a PDF file"
+msgstr ""
+
 #: usr\lib\pine-greeter\greeter.py:263 usr\lib\pine-greeter\greeter.py:196
 msgid "Guest"
 msgstr ""
@@ -73,15 +117,15 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:560 usr\lib\pine-quick\quick.py:631 usr\lib\pine-settings\pg_network.py:189
+#: usr\lib\pine-greeter\greeter.py:560 usr\lib\pine-quick\quick.py:635 usr\lib\pine-settings\pg_network.py:189
 msgid "Ethernet"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:561 usr\lib\pine-quick\quick.py:792 usr\lib\pine-settings\pg_network.py:192
+#: usr\lib\pine-greeter\greeter.py:561 usr\lib\pine-quick\quick.py:796 usr\lib\pine-settings\pg_network.py:192
 msgid "Not connected"
 msgstr ""
 
-#: usr\lib\pine-greeter\greeter.py:563 usr\lib\pine-quick\quick.py:787
+#: usr\lib\pine-greeter\greeter.py:563 usr\lib\pine-quick\quick.py:791
 msgid "Connected"
 msgstr ""
 
@@ -133,132 +177,120 @@ msgstr ""
 msgid "Could not start the session. Try again."
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1095
+#: usr\lib\pine-quick\quick.py:1114
 msgid "Dismiss"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1138 usr\lib\pine-quick\quick.py:1213 usr\lib\pine-settings\pg_system.py:435
+#: usr\lib\pine-quick\quick.py:1154 usr\lib\pine-quick\quick.py:1243 usr\lib\pine-settings\pg_system.py:435
 msgid "Notifications"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1142 usr\lib\pine-settings\pg_system.py:563
+#: usr\lib\pine-quick\quick.py:1158 usr\lib\pine-settings\pg_system.py:563
 msgid "Clear"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1144 usr\lib\pine-quick\quick.py:1171
+#: usr\lib\pine-quick\quick.py:1160 usr\lib\pine-quick\quick.py:1187
 msgid "Show all"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1171
+#: usr\lib\pine-quick\quick.py:1187
 msgid "Show less"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1216
+#: usr\lib\pine-quick\quick.py:1254
 msgid "Clear all"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1232
+#: usr\lib\pine-quick\quick.py:1272
 msgid "You're all caught up"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1257
+#: usr\lib\pine-quick\quick.py:1282
 msgid "Show or hide the calendar"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:1374
-msgid "Only urgent pop-ups; the rest wait here"
-msgstr ""
-
-#: usr\lib\pine-quick\quick.py:1374
-msgid "Pop-ups are shown"
-msgstr ""
-
-#: usr\lib\pine-quick\quick.py:632 usr\lib\pine-quick\quick.py:664 usr\lib\pine-settings\pg_network.py:205
+#: usr\lib\pine-quick\quick.py:636 usr\lib\pine-quick\quick.py:668 usr\lib\pine-settings\pg_network.py:205
 msgid "Wi-Fi"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:633 usr\lib\pine-quick\quick.py:667 usr\lib\pine-settings\pg_devices.py:178
+#: usr\lib\pine-quick\quick.py:637 usr\lib\pine-quick\quick.py:671 usr\lib\pine-settings\pg_devices.py:178
 msgid "Bluetooth"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:634 usr\lib\pine-quick\quick.py:792 usr\lib\pine-settings\pg_network.py:207
+#: usr\lib\pine-quick\quick.py:638 usr\lib\pine-quick\quick.py:796 usr\lib\pine-settings\pg_network.py:207
 msgid "Airplane mode"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:635
+#: usr\lib\pine-quick\quick.py:639
 msgid "Dark mode"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:636
+#: usr\lib\pine-quick\quick.py:640
 msgid "Night light"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:637 usr\lib\pine-quick\quick.py:1242 usr\lib\pine-settings\pg_system.py:435
+#: usr\lib\pine-quick\quick.py:641 usr\lib\pine-quick\quick.py:1250 usr\lib\pine-quick\quick.py:1251
 msgid "Do not disturb"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:638
+#: usr\lib\pine-quick\quick.py:642
 msgid "Game mode"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:664
+#: usr\lib\pine-quick\quick.py:668
 msgid "Network settings"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:667
+#: usr\lib\pine-quick\quick.py:671
 msgid "Bluetooth settings"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:670
+#: usr\lib\pine-quick\quick.py:674
 msgid "Sound output"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:670
+#: usr\lib\pine-quick\quick.py:674
 msgid "Sound settings"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:695 usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:366
+#: usr\lib\pine-quick\quick.py:699 usr\lib\pine-settings\pg_system.py:403 usr\lib\pine-settings\pg_system.py:366
 msgid "Mute"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:704
+#: usr\lib\pine-quick\quick.py:708
 msgid "Choose where sound plays"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:739
+#: usr\lib\pine-quick\quick.py:743
 msgid "Enter the network password (security key)."
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:745 usr\lib\pine-settings\pg_devices.py:133 usr\lib\pine-settings\pg_network.py:244
+#: usr\lib\pine-quick\quick.py:749 usr\lib\pine-settings\pg_devices.py:133 usr\lib\pine-settings\pg_network.py:244
 msgid "Connect"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:787 usr\lib\pine-quick\quick.py:833
+#: usr\lib\pine-quick\quick.py:791 usr\lib\pine-quick\quick.py:837
 msgid "Connecting…"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:787
+#: usr\lib\pine-quick\quick.py:791
 msgid "No cable"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:787 usr\lib\pine-quick\quick.py:792 usr\lib\pine-quick\quick.py:797
+#: usr\lib\pine-quick\quick.py:791 usr\lib\pine-quick\quick.py:796 usr\lib\pine-quick\quick.py:801
 msgid "Off"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:795
+#: usr\lib\pine-quick\quick.py:799
 msgid "No Wi-Fi"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:797 usr\lib\pine-quick\quick.py:800 usr\lib\pine-quick\quick.py:802
+#: usr\lib\pine-quick\quick.py:801 usr\lib\pine-quick\quick.py:804 usr\lib\pine-quick\quick.py:806
 msgid "On"
 msgstr ""
 
-#: usr\lib\pine-quick\quick.py:797
+#: usr\lib\pine-quick\quick.py:801
 msgid "Not available"
-msgstr ""
-
-#: usr\lib\pine-settings\common.py:215 usr\lib\pine-settings\pg_firewall.py:194 usr\lib\pine-settings\pg_recovery.py:198
-msgid "Cancel"
 msgstr ""
 
 #: usr\lib\pine-settings\common.py:226
@@ -593,7 +625,7 @@ msgstr ""
 msgid "Network & internet"
 msgstr ""
 
-#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_personal.py:388
+#: usr\lib\pine-settings\main.py:32 usr\lib\pine-settings\pg_personal.py:383
 msgid "Personalization"
 msgstr ""
 
@@ -967,10 +999,6 @@ msgstr ""
 
 #: usr\lib\pine-settings\pg_devices.py:155
 msgid "Key repeat, Num Lock, layouts"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_devices.py:169 usr\lib\pine-settings\pg_system.py:596 usr\lib\pine-tools\pin.py:227
-msgid "Open"
 msgstr ""
 
 #: usr\lib\pine-settings\pg_devices.py:172
@@ -1421,7 +1449,7 @@ msgstr ""
 msgid "Name (optional)"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:137 usr\lib\pine-tools\auth.py:219
+#: usr\lib\pine-settings\pg_firewall.py:137 usr\lib\pine-tools\auth.py:234
 msgid "Action"
 msgstr ""
 
@@ -1473,7 +1501,7 @@ msgstr ""
 msgid "Log"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:152 usr\lib\pine-tools\auth.py:258
+#: usr\lib\pine-settings\pg_firewall.py:152 usr\lib\pine-tools\auth.py:273
 msgid "No"
 msgstr ""
 
@@ -1501,7 +1529,7 @@ msgstr ""
 msgid "Add rule"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_firewall.py:195 usr\lib\pine-settings\pg_network.py:163
+#: usr\lib\pine-settings\pg_firewall.py:195 usr\lib\pine-settings\pg_network.py:163 usr\lib\pine-texteditor\main.py:115
 msgid "Save"
 msgstr ""
 
@@ -1853,27 +1881,27 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:380
+#: usr\lib\pine-settings\pg_personal.py:371
+msgid "Animations are on"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:371
+msgid "Animations are off"
+msgstr ""
+
+#: usr\lib\pine-settings\pg_personal.py:376
 msgid "Effects"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:381
+#: usr\lib\pine-settings\pg_personal.py:377
 msgid "Animations"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:381
-msgid "Smooth is soft like a Mac, Minimalistic is short and subtle"
+#: usr\lib\pine-settings\pg_personal.py:377
+msgid "Windows, menus and apps glide and fade"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_personal.py:381
-msgid "Smooth"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_personal.py:381
-msgid "Minimalistic"
-msgstr ""
-
-#: usr\lib\pine-settings\pg_personal.py:388
+#: usr\lib\pine-settings\pg_personal.py:383
 msgid "Colors"
 msgstr ""
 
@@ -2641,7 +2669,7 @@ msgstr ""
 msgid "Specifications copied"
 msgstr ""
 
-#: usr\lib\pine-settings\pg_system.py:660
+#: usr\lib\pine-settings\pg_system.py:660 usr\lib\pine-terminal\main.py:113
 msgid "Copy"
 msgstr ""
 
@@ -2949,51 +2977,115 @@ msgstr ""
 msgid "Only security fixes, quietly in the background. Everything else waits for you."
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:134 usr\lib\pine-tools\auth.py:182
-msgid "Administrator permission"
+#: usr\lib\pine-terminal\main.py:109
+msgid "New tab"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:172
-msgid "No administrator account can be used."
+#: usr\lib\pine-terminal\main.py:112
+msgid "Paste"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:184
+#: usr\lib\pine-terminal\main.py:185
+msgid "Close the terminal?"
+msgstr ""
+
+#: usr\lib\pine-terminal\main.py:185
+msgid "A program is still running in it."
+msgstr ""
+
+#: usr\lib\pine-terminal\main.py:187 usr\lib\pine-tools\auth.py:194
 msgid "Close"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:188
+#: usr\lib\pine-terminal\main.py:80 usr\lib\pine-terminal\main.py:100 usr\lib\pine-terminal\main.py:107
+msgid "Terminal"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:106
+msgid "New"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:109 usr\lib\pine-texteditor\main.py:116
+msgid "Find"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:111
+msgid "Word wrap"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:114 usr\lib\pine-texteditor\main.py:234
+msgid "Save as"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:216
+msgid "Not saved: {error}"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:22
+msgid "This file is too big for the text editor."
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:257
+msgid "Save changes?"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:258
+msgid "Don't save"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:28
+msgid "This is not a text file."
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:86 usr\lib\pine-texteditor\main.py:234
+msgid "Untitled"
+msgstr ""
+
+#: usr\lib\pine-texteditor\main.py:97 usr\lib\pine-texteditor\main.py:104 usr\lib\pine-texteditor\main.py:171
+msgid "Text Editor"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:144 usr\lib\pine-tools\auth.py:192
+msgid "Administrator permission"
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:182
+msgid "No administrator account can be used."
+msgstr ""
+
+#: usr\lib\pine-tools\auth.py:198
 msgid "Do you want to allow this app to make changes to your device?"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:217
+#: usr\lib\pine-tools\auth.py:232
 msgid "Program"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:218
+#: usr\lib\pine-tools\auth.py:233
 msgid "Command"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:220 usr\lib\pine-tools\auth.py:231
+#: usr\lib\pine-tools\auth.py:235 usr\lib\pine-tools\auth.py:246
 msgid "Show more details"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:231
+#: usr\lib\pine-tools\auth.py:246
 msgid "Hide details"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:236
+#: usr\lib\pine-tools\auth.py:251
 msgid "To continue, enter an administrator password."
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:257
+#: usr\lib\pine-tools\auth.py:272
 msgid "Yes"
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:332
+#: usr\lib\pine-tools\auth.py:347
 msgid "Wrong password. Try again."
 msgstr ""
 
-#: usr\lib\pine-tools\auth.py:335
+#: usr\lib\pine-tools\auth.py:350
 msgid "The password could not be checked."
 msgstr ""
 
@@ -3079,6 +3171,18 @@ msgstr ""
 
 #: usr\lib\pine-tools\power.py:360
 msgid "Shutting down…"
+msgstr ""
+
+#: usr\lib\pine-tools\run.py:45
+msgid "Type the name of a program, folder or web address"
+msgstr ""
+
+#: usr\lib\pine-tools\run.py:47 usr\lib\pine-tools\run.py:35
+msgid "Run"
+msgstr ""
+
+#: usr\lib\pine-tools\run.py:57
+msgid "There is nothing by that name."
 msgstr ""
 
 #: usr\lib\pine-tools\screenshot.py:128

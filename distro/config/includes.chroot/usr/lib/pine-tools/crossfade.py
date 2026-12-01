@@ -20,7 +20,7 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 sys.path.insert(0, "/usr/lib/pine-settings")
 import theme  # noqa: E402
 
-FADE = {"smooth": 0.38, "fast": 0.2}                 # seconds
+FADE = {"smooth": 0.38}                 # seconds
 
 
 def say(text):

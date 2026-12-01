@@ -2,4 +2,4 @@
 # (desktop icons, panel menus, exo-open). Files is Pine Files (Nemo only draws the desktop icons).
 FileManager=pine-files
 WebBrowser=firefox
-TerminalEmulator=xfce4-terminal
+TerminalEmulator=pine-terminal

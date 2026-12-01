@@ -1,6 +1,14 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.8.9.5
+- Új Szövegszerkesztő, Terminál és Dokumentummegjelenítő Pine kinézettel; mindenhol a régiek helyére lépnek (Start menü, tálca, billentyűparancsok, alapértelmezett alkalmazások)
+- Új Futtatás ablak (Win+R) és Képernyőkép a Start menüben; a régi XFCE-s társaik el vannak rejtve
+- Az animációk mostantól egyszerűen be- vagy kikapcsolhatók, és az ablakok megnyitási, bezárási és kicsinyítési animációi valóban lejátszódnak
+- Az értesítési panel sarkában van egy ne zavarjanak csengő, és a „Mindet törli” gomb finoman animált
+- A tálcán az alkalmazások a saját ikonjukat mutatják fogaskerék helyett
+- A Ctrl+Shift+Esc, Win+E és Ctrl+Alt+T a Pine alkalmazásait nyitja meg azokon a gépeken is, ahol a felhasználó módosította a billentyűparancsokat
+
 ## 0.8.9.4
 - Alkalmazások rögzítése a tálcára: jobb kattintással vagy rájuk húzva, mint Windowsban
 - Egyszerűbb jobbkattintásos menük a Start menüben, a tálcán és az asztalon

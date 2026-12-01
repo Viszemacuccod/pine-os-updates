@@ -365,7 +365,7 @@ class PowerMenu(Gtk.Window):
             styled(self, "closing")
         self.stack.set_transition_duration(0 if mode == "off" else theme.motion_ms(240))
         self.stack.set_visible_child_name("busy")
-        GLib.timeout_add({"smooth": 750, "fast": 340, "off": 40}[mode], lambda: (self.spawn(cmd), False)[1])
+        GLib.timeout_add({"smooth": 750, "off": 40}[mode], lambda: (self.spawn(cmd), False)[1])
         # the session ends and takes this window with it; if it doesn't (cancelled), go away
         GLib.timeout_add_seconds(30, lambda: (self.quit(), False)[1])
 

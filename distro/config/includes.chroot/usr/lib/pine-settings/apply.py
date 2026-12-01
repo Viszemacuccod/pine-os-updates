@@ -236,12 +236,36 @@ def power_button():
 
 
 # 0.8.9: Pine's own apps replace these (desktop file name without ".desktop" -> its new one)
+OLD_COMMANDS = {"xfce4-taskmanager": "pine-taskmgr", "nemo": "pine-files", "thunar": "pine-files",
+                "xfce4-appfinder": "pine-run", "xfce4-appfinder --collapsed": "pine-run",
+                "xfce4-terminal": "pine-terminal"}
+
+
+def old_shortcuts():
+    """0.8.9.5: users who ever changed a shortcut have their own list, which still opens the old
+    Task Manager (Ctrl+Shift+Esc), Nemo (Win+E) and XFCE's run box (Win+R). Only keys still set to exactly the old
+    program are changed."""
+    import subprocess
+
+    def q(*args):
+        r = subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", *args], capture_output=True, text=True)
+        return r.stdout
+
+    for line in q("-l", "-v").splitlines():
+        parts = line.split(None, 1)
+        if len(parts) == 2 and parts[0].startswith("/commands/custom/") and parts[1].strip() in OLD_COMMANDS:
+            q("-p", parts[0], "-s", OLD_COMMANDS[parts[1].strip()])
+
+
 OLD_APPS = {
     "nemo": "org.pineos.Files", "thunar": "org.pineos.Files", "xfce4-file-manager": "org.pineos.Files",
     "io.github.kolunmi.Bazaar": "org.pineos.AppStore",
     "org.xfce.ristretto": "org.pineos.ImageViewer", "ristretto": "org.pineos.ImageViewer",
     "org.xfce.Parole": "org.pineos.MediaPlayer", "parole": "org.pineos.MediaPlayer",
     "xfce4-taskmanager": "org.pineos.TaskManager",
+    "xfce4-screenshooter": "org.pineos.Screenshot", "xfce4-run": "org.pineos.Run",
+    "mousepad": "org.pineos.TextEditor", "org.xfce.mousepad": "org.pineos.TextEditor",
+    "atril": "org.pineos.DocumentViewer", "xfce4-terminal": "org.pineos.Terminal",
     "timeshift-gtk": "org.pineos.Page.recovery",
     "org.pulseaudio.pavucontrol": "org.pineos.Page.sound", "pavucontrol": "org.pineos.Page.sound",
     "blueman-manager": "org.pineos.Page.devices", "blueman-adapters": "org.pineos.Page.devices",
@@ -249,6 +273,40 @@ OLD_APPS = {
     "nm-connection-editor": "org.pineos.Page.network",
     "xfce4-settings-manager": "org.pineos.Settings", "xfce-settings-manager": "org.pineos.Settings",
 }
+
+
+OLD_FILES = {"org.xfce.mousepad.desktop": "org.pineos.TextEditor.desktop", "atril.desktop": "org.pineos.DocumentViewer.desktop",
+             "xfce4-terminal.desktop": "org.pineos.Terminal.desktop"}
+
+
+def new_apps_files():
+    """0.8.9.5: shortcuts on the desktop and the choice of app for files still name the old
+    text editor, terminal and document viewer."""
+    import shutil
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    try:
+        import subprocess
+        desktop = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        desktop = ""
+    for old, new in OLD_FILES.items():
+        mine = os.path.join(desktop or os.path.expanduser("~/Desktop"), old)
+        if os.path.isfile(mine):
+            shutil.copy(f"/usr/share/applications/{new}", mine.replace(old, new))
+            os.chmod(mine.replace(old, new), 0o755)
+            os.remove(mine)
+    mime = os.path.join(base, "mimeapps.list")
+    try:
+        with open(mime) as f:
+            text = f.read()
+    except OSError:
+        return
+    new_text = text
+    for old, new in OLD_FILES.items():
+        new_text = new_text.replace(old, new)
+    if new_text != text:
+        with open(mime, "w") as f:
+            f.write(new_text)
 
 
 def swap_old_apps(entries):
@@ -334,6 +392,9 @@ def main():
     migrate_once("new-keys-0.8.8.2", new_keys_0882)
     migrate_once("start-key-guard", start_key_guard)
     migrate_once("new-apps-0.8.9", new_apps_089)
+    migrate_once("old-shortcuts-0.8.9.5", old_shortcuts)
+    migrate_once("new-apps-0.8.9.5", new_apps_089)     # the same swap, for Screenshot, Run and the new apps
+    migrate_once("new-apps-files-0.8.9.5", new_apps_files)
     try:
         import theme
         migrate_once(f"themes-v{theme.THEME_VERSION}", refresh_user_themes)

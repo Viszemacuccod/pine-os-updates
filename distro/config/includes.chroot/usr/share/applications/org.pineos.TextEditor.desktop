@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Text Editor
+Name[hu]=Szövegszerkesztő
+Exec=pine-texteditor %U
+Icon=accessories-text-editor
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.pineos.TextEditor
+Comment=Edit plain text files
+Keywords=text;notepad;edit;
+MimeType=text/plain;text/markdown;text/x-log;
+Categories=Utility;TextEditor;

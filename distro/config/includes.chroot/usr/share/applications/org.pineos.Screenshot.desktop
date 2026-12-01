@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Name[hu]=Képernyőkép
+Exec=pine-screenshot region
+Icon=applets-screenshooter
+Categories=Utility;
+Terminal=false

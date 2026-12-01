@@ -2,6 +2,14 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.8.9.5
+- New Text Editor, Terminal and Document Viewer in Pine's own look; they replace the old ones everywhere (Start menu, taskbar, shortcuts, default apps)
+- New Run window (Win+R) and Screenshot in the Start menu; the old XFCE ones are hidden
+- Animations are now simply on or off, and window open, close and minimize animations really play
+- The notification panel has a do-not-disturb bell in the corner and a smooth "Clear all"
+- Apps on the taskbar show their own icon instead of a gear
+- Ctrl+Shift+Esc, Win+E and Ctrl+Alt+T open Pine's apps also on computers that changed their shortcuts
+
 ## 0.8.9.4
 - Pin apps to the taskbar: right-click them, or drag them onto it, like on Windows
 - Simpler right-click menus in the Start menu, on the taskbar and on the desktop

@@ -94,4 +94,5 @@ if __name__ == "__main__":
     pid = settings.ALIASES.get(pid, pid)
     if pid not in PAGES:
         sys.exit(f"pine-page: no such page '{pid}'. Pages: {', '.join(sorted(PAGES))}")
+    GLib.set_prgname(f"org.pineos.Page.{pid}")    # window class = app id, for the taskbar
     sys.exit(App(pid).run([sys.argv[0]]))

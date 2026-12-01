@@ -284,8 +284,6 @@ def css():
 #pine-quick switch:checked {{ background-color: {accent}; }}
 #pine-quick switch:checked slider {{ background-color: #ffffff; }}
 #pine-quick switch label, #pine-quick switch image {{ color: transparent; font-size: 0; opacity: 0; }}
-#pine-quick .dnd-card {{ background-color: {p['card']}; border-radius: 5px; }}
-#pine-quick image.dnd-icon {{ color: {p['row_icon']}; }}
 #pine-quick label {{ color: {p['fg']}; }}
 #pine-quick .muted, #pine-quick .tile-sub, #pine-quick .note-src {{ color: {p['muted']}; font-size: 0.85em; }}
 #pine-quick .tile-title {{ color: {p['fg']}; font-size: 0.92em; }}
@@ -310,6 +308,8 @@ def css():
 #pine-quick button.flat, #pine-quick button.icon {{ background: none; min-height: 34px; min-width: 34px; padding: 0 6px; }}
 #pine-quick button.flat:hover, #pine-quick button.icon:hover {{ background-color: {p['hover']}; }}
 #pine-quick button.link, #pine-quick button.link label {{ color: {p['link']}; }}
+#pine-quick button.bell:checked, #pine-quick button.bell:checked:hover {{ background-color: {accent}; }}
+#pine-quick button.bell:checked image {{ color: {p['on_accent']}; }}
 #pine-quick .foot {{ background-color: {p['sidebar']}; border-top: 1px solid {p['line']}; }}
 #pine-quick .heading {{ font-weight: bold; }}
 #pine-quick list {{ background: none; }}
@@ -382,12 +382,12 @@ def flat_button(child, on_click, *classes):
 # Motion per mode (Settings > Personalization > Animations). Open: fade in and rise; close: fade
 # out and sink a little. ms = duration, rise/sink in px, power = ease-out exponent (higher: quicker
 # start and a longer soft landing), ui = factor for the content's own transitions (pages, cards).
-MOTION = {"fast": dict(open=120, close=80, rise=10, sink=6, power=3, ui=1.0),
+MOTION = {"off": dict(open=0, close=0, rise=0, sink=0, power=3, ui=0.0),
           "smooth": dict(open=300, close=180, rise=32, sink=18, power=5, ui=2.2)}
 
 
 def motion():
-    return MOTION.get(S.look()[2], MOTION["fast"])
+    return MOTION[S.motion()]
 
 
 def tms(base_ms):
@@ -418,7 +418,8 @@ class Popup(Gtk.Window):
             styled(self, "solid")
         self.set_title("Pine Quick Settings")
         self.set_decorated(False)
-        self.set_resizable(False)
+        # (not set_resizable(False): the window manager would apply a new place and a new size of a
+        # fixed window one after the other)
         self.set_skip_taskbar_hint(True)
         self.set_skip_pager_hint(True)
         self.set_keep_above(True)
@@ -453,9 +454,12 @@ class Popup(Gtk.Window):
     def place(self, resize=False):
         _, nat = self.get_preferred_size()
         w = max(nat.width, self.get_size_request()[0])
-        if resize:
-            self.resize(w, nat.height)
         x, y = self.corner(w, nat.height)
+        if resize:
+            if self.get_mapped():
+                # size and place in one request: as two, the bottom edge jumps for a frame
+                self.get_window().move_resize(x, y + self.dy, w, nat.height)
+            self.resize(w, nat.height)
         self.move(x, y + self.dy)
         return nat.height
 
@@ -469,7 +473,7 @@ class Popup(Gtk.Window):
         return True
 
     def animated(self):
-        return S.look()[2] != "off" and self.get_screen().is_composited()
+        return S.motion() != "off" and self.get_screen().is_composited()
 
     def apply_motion(self):
         """Lengths of the content's own transitions in the current mode (QuickSettings and
@@ -890,7 +894,7 @@ class QuickSettings(Popup):
 
     # ---- sub pages
     def go(self, name, animate=True):
-        anim = animate and S.look()[2] != "off"
+        anim = animate and S.motion() != "off"
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT if anim else Gtk.StackTransitionType.NONE)
         self.stack.set_visible_child_name(name)
         self.fit()
@@ -1079,6 +1083,21 @@ def note_icon(ic, size=20):
     return img
 
 
+def slide_away(widget, done, ms):
+    """Fade out while sliding right. Only the drawing moves: nothing is laid out again, so no text
+    re-wraps on the way. Returns the draw handler (disconnect it to show the widget again)."""
+    at = [0.0]
+    handler = widget.connect("draw", lambda _w, cr: cr.translate(80 * at[0], 0))
+
+    def step(t):
+        at[0] = t
+        widget.set_opacity(1 - t)
+        widget.queue_draw()
+
+    animate(widget, ms, step, done)
+    return handler
+
+
 class NoteCard(Gtk.Revealer):
     """One notification. Leaves by fading and sliding right, then the gap closes smoothly."""
 
@@ -1116,14 +1135,11 @@ class NoteCard(Gtk.Revealer):
         if delete:
             bg(lambda: S.delete_notification(self.nid), lambda _r: self.nc.app.update_clock())
 
-        def slide(t):
-            self.box.set_opacity(1 - t)
-            self.box.set_margin_start(int(70 * t))
-
         def collapse():
+            self.set_transition_duration(tms(180))
             self.set_reveal_child(False)
             GLib.timeout_add(self.get_transition_duration() + 30, lambda: (self.nc.card_gone(self), then and then(), False)[2])
-        animate(self.box, 110, slide, collapse)
+        slide_away(self.box, collapse, tms(170))
 
 
 class NoteGroup(Gtk.Revealer):
@@ -1190,9 +1206,20 @@ class NoteGroup(Gtk.Revealer):
             self.leave()
 
     def clear(self):
+        """The whole app's notifications leave together, as one block."""
         live = [c for c in self.cards if not c.leaving]
-        for i, c in enumerate(live):
-            GLib.timeout_add(1 + 45 * i, lambda c=c: (c.dismiss(), False)[1])
+        if not live:
+            return
+        for c in live:
+            c.leaving = True
+        ids = [c.nid for c in live]
+        bg(lambda: [S.delete_notification(i) for i in ids], lambda _r: self.nc.app.update_clock())
+
+        def collapse():
+            self.set_transition_duration(tms(190))
+            self.leave()
+
+        slide_away(self.get_child(), collapse, tms(170))
 
     def leave(self):
         self.set_reveal_child(False)
@@ -1207,12 +1234,23 @@ class NotificationCenter(Popup):
         super().__init__(app, 380)
         self.groups = {}
         self.busy = False
+        self.clearing = False        # "Clear all" is animating: the list is left alone meanwhile
+        self.generation = 0          # +1 at every fill: an animation from before it does nothing
+        self.fx = None
         outer = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "panel")
         self.add(outer)
         head = Gtk.Box(spacing=8, margin_start=16, margin_end=10, margin_top=12, margin_bottom=2)
         head.pack_start(label("Notifications", "heading"), False, False, 0)
         self.total = label("", "grp-count")
         head.pack_start(self.total, False, False, 0)
+        # do not disturb: a small bell in the corner, "Clear all" beside it while there is something
+        self.dnd_icon = icon("notifications-symbolic", 16)
+        self.dnd = styled(Gtk.ToggleButton(), "icon", "bell")
+        self.dnd.add(self.dnd_icon)
+        self.dnd.set_tooltip_text(_("Do not disturb"))
+        self.dnd.get_accessible().set_name(_("Do not disturb"))
+        self.dnd.connect("toggled", self.on_dnd)
+        head.pack_end(self.dnd, False, False, 0)
         self.clear_btn = flat_button("Clear all", self.clear_all, "link")
         head.pack_end(self.clear_btn, False, False, 0)
         outer.pack_start(head, False, False, 0)
@@ -1222,7 +1260,9 @@ class NotificationCenter(Popup):
         self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_start=12, margin_end=12,
                             margin_top=2, margin_bottom=8)
         self.scroll.add(self.list)
-        outer.pack_start(self.scroll, False, False, 0)
+        self.fold = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, reveal_child=True)
+        self.fold.add(self.scroll)
+        outer.pack_start(self.fold, False, False, 0)
 
         self.empty = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=tms(110))
         e = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=22, margin_bottom=20)
@@ -1232,21 +1272,6 @@ class NotificationCenter(Popup):
         e.pack_start(label("You're all caught up", "muted", xalign=0.5), False, False, 0)
         self.empty.add(e)
         outer.pack_start(self.empty, False, False, 0)
-
-        # a card like the rows in Pine Settings: tinted icon, title, quiet subtitle, the switch
-        dnd = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=9, margin_bottom=9)
-        dndwrap = styled(Gtk.Box(margin_start=12, margin_end=12, margin_top=2, margin_bottom=10), "dnd-card")
-        dndwrap.pack_start(dnd, True, True, 0)
-        dnd.pack_start(styled(icon("notifications-disabled-symbolic", 18), "dnd-icon"), False, False, 0)
-        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        txt.pack_start(label("Do not disturb"), False, False, 0)
-        self.dnd_sub = label("", "muted")
-        txt.pack_start(self.dnd_sub, False, False, 0)
-        dnd.pack_start(txt, True, True, 0)
-        self.dnd = Gtk.Switch(valign=Gtk.Align.CENTER)
-        self.dnd.connect("notify::active", self.on_dnd)
-        dnd.pack_end(self.dnd, False, False, 0)
-        outer.pack_start(dndwrap, False, False, 0)
 
         cal = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "foot")
         top = Gtk.Box(margin_start=16, margin_end=8, margin_top=4, margin_bottom=4)
@@ -1279,10 +1304,12 @@ class NotificationCenter(Popup):
         self.busy = True
         self.dnd.set_active(S.dnd())
         self.busy = False
-        self.update_dnd_text()
+        self.update_dnd_icon()
         self.fill()
 
     def fill(self):
+        self.end_clearing()
+        self.generation += 1
         for g in list(self.groups.values()):
             g.destroy()
         self.groups = {}
@@ -1315,7 +1342,7 @@ class NotificationCenter(Popup):
 
     def sync(self):
         """The list changed while the center is open: new ones slide in, removed ones leave."""
-        if not self.get_visible():
+        if not self.get_visible() or self.clearing:
             return
         items = S.notifications()
         ids = {n["id"] for n in items}
@@ -1343,6 +1370,8 @@ class NotificationCenter(Popup):
         self.update_counts()
 
     def update_counts(self):
+        if self.clearing:
+            return
         n = sum(len([c for c in g.cards if not c.leaving]) for g in self.groups.values())
         self.total.set_text(str(n))
         self.total.set_visible(n > 0)
@@ -1353,25 +1382,66 @@ class NotificationCenter(Popup):
             g.update()
 
     def clear_all(self):
+        """Everything slides away together, then the panel eases down to its empty size."""
+        if self.clearing or not self.groups:
+            return
+        self.clearing = True
+        for g in self.groups.values():
+            for c in g.cards:
+                c.leaving = True
+        self.total.set_visible(False)
+        self.clear_btn.set_visible(False)
         bg(S.clear_notifications, lambda _r: self.app.update_clock())
-        cards = [c for g in self.groups.values() for c in g.cards if not c.leaving and c.get_reveal_child()]
-        hidden = [c for g in self.groups.values() for c in g.cards if not c.get_reveal_child()]
-        for c in hidden:
-            c.leaving = True
-            GLib.idle_add(lambda c=c: (self.card_gone(c), False)[1])
-        for i, c in enumerate(cards):
-            GLib.timeout_add(1 + 40 * i, lambda c=c: (c.dismiss(delete=False), False)[1])
+        generation = self.generation
+        self.fx = slide_away(self.list, lambda: self.settle(generation), tms(180))
+
+    def settle(self, generation):
+        """The emptied list folds away while "all caught up" unfolds, in the same time."""
+        if generation != self.generation:
+            return
+        ms = tms(240)
+        self.fold.set_transition_duration(ms)
+        self.empty.set_transition_duration(ms)
+        self.fold.set_reveal_child(False)
+        self.empty.set_reveal_child(True)
+
+        def done():
+            if generation == self.generation:
+                for g in self.groups.values():
+                    g.destroy()
+                self.groups = {}
+                self.update_after_clearing()
+            return False
+
+        GLib.timeout_add(ms + 30, done)
+
+    def update_after_clearing(self):
+        self.end_clearing()
+        self.update_counts()
+        self.sync()                   # anything that arrived meanwhile
+
+    def end_clearing(self):
+        self.clearing = False
+        if self.fx:
+            self.list.disconnect(self.fx)
+            self.fx = None
+        self.list.set_opacity(1)
+        self.scroll.set_visible(bool(self.groups))
+        self.fold.set_transition_duration(0)
+        self.fold.set_reveal_child(True)
+        self.empty.set_transition_duration(tms(110))
 
     # ---- do not disturb, calendar ----
-    def on_dnd(self, sw, _p):
+    def on_dnd(self, button):
         if self.busy:
             return
-        bg(lambda: S.set_dnd(sw.get_active()), lambda _r: self.app.update_clock())
-        self.update_dnd_text(sw.get_active())
+        on = button.get_active()
+        bg(lambda: S.set_dnd(on), lambda _r: self.app.update_clock())
+        self.update_dnd_icon()
 
-    def update_dnd_text(self, on=None):
-        on = self.dnd.get_active() if on is None else on
-        self.dnd_sub.set_text(_("Only urgent pop-ups; the rest wait here") if on else _("Pop-ups are shown"))
+    def update_dnd_icon(self):
+        name = "notifications-disabled-symbolic" if self.dnd.get_active() else "notifications-symbolic"
+        self.dnd_icon.set_from_icon_name(name, Gtk.IconSize.BUTTON)
 
     def apply_motion(self):
         self.empty.set_transition_duration(tms(110))

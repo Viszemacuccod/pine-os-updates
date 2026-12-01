@@ -3,10 +3,10 @@
   <property name="commands" type="empty">
     <property name="default" type="empty">
       <property name="&lt;Alt&gt;F1" type="string" value="xfce4-popup-applicationsmenu" />
-      <property name="&lt;Alt&gt;F2" type="string" value="xfce4-appfinder --collapsed">
+      <property name="&lt;Alt&gt;F2" type="string" value="pine-run">
         <property name="startup-notify" type="bool" value="true" />
       </property>
-      <property name="&lt;Alt&gt;F3" type="string" value="xfce4-appfinder">
+      <property name="&lt;Alt&gt;F3" type="string" value="pine-run">
         <property name="startup-notify" type="bool" value="true" />
       </property>
       <property name="&lt;Primary&gt;&lt;Alt&gt;Delete" type="string" value="pine-power" />
@@ -33,7 +33,7 @@
       <property name="&lt;Super&gt;i" type="string" value="pine-settings">
         <property name="startup-notify" type="bool" value="true" />
       </property>
-      <property name="&lt;Super&gt;r" type="string" value="xfce4-appfinder --collapsed">
+      <property name="&lt;Super&gt;r" type="string" value="pine-run">
         <property name="startup-notify" type="bool" value="true" />
       </property>
       <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="pine-taskmgr">
@@ -45,7 +45,7 @@
       <property name="&lt;Alt&gt;Print" type="string" value="pine-screenshot window" />
       <property name="&lt;Alt&gt;Tab" type="string" value="pine-switcher next" />
       <property name="&lt;Alt&gt;&lt;Shift&gt;Tab" type="string" value="pine-switcher prev" />
-      <property name="&lt;Primary&gt;&lt;Alt&gt;t" type="string" value="xfce4-terminal">
+      <property name="&lt;Primary&gt;&lt;Alt&gt;t" type="string" value="pine-terminal">
         <property name="startup-notify" type="bool" value="true" />
       </property>
       <property name="&lt;Super&gt;a" type="string" value="pine-quick qs" />
