@@ -4,26 +4,26 @@ Hash: SHA512
 Origin: Pine OS
 Label: Pine OS
 Codename: pine
-Date: Fri, 27 Nov 2026 13:06:42 UTC
+Date: Tue, 01 Dec 2026 20:41:22 UTC
 Architectures: amd64
 Components: main
 Description: Pine OS updates
 MD5Sum:
- 14d6ddda0f5ca8411377f8da530a7b3e 2735 main/binary-amd64/Packages
- 85392001320337cbde4efa06b229b16e 1557 main/binary-amd64/Packages.gz
+ dd481da925fb770c367ed2ba2f3199f9 3095 main/binary-amd64/Packages
+ cfebd0bb34de983fe7c8171e0040c378 1742 main/binary-amd64/Packages.gz
  9229f696acc5c25144f008ef10347160 96 main/binary-amd64/Release
 SHA1:
- 95504e08433d94c162c24e5bf99ed028efec269c 2735 main/binary-amd64/Packages
- 2c7eb448ce02eec9331ad0d7b55666fc05d891cf 1557 main/binary-amd64/Packages.gz
+ e635c810e9135caae1748fc145abf3f221e1d321 3095 main/binary-amd64/Packages
+ df6e5945e47f377ce7264c11f17a0850483fedf7 1742 main/binary-amd64/Packages.gz
  8e859f48985804caf71cf3f806ea7be10929ca26 96 main/binary-amd64/Release
 SHA256:
- 48b991298e3c3d1fa3e7d096fc21e339197d6ed7530a1d5e15be06b27b174407 2735 main/binary-amd64/Packages
- 2ca112acab9bbdd3415a1757af6be0d7ea4c37c6f20754184d96d2f273c4073e 1557 main/binary-amd64/Packages.gz
+ 4956a22543d690dd3256034fe43870231cb951e499af9e6031f053d915089d86 3095 main/binary-amd64/Packages
+ e05c09a97d3facf69041a1afdd8682b467f8bd1a84e9247c0152138606106e5a 1742 main/binary-amd64/Packages.gz
  43eebf7cc29aec04ac5ac8a2270902e569df9398f7c0f9faacb46fa0be4bcd36 96 main/binary-amd64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQR0rdsI3mjx2IBcQo47KJBTjkwOLwUCawmAYgAKCRA7KJBTjkwO
-L7sVAQCUrPQO+reEuzt+7i6Yx75p+GVoYfKVkfPplDWYA0/J9AD8CazpVlXafkYN
-hjq+C+T51Q5WDVikEYJyGlUOXLtOaQs=
-=mhkH
+iHUEARYKAB0WIQR0rdsI3mjx2IBcQo47KJBTjkwOLwUCaw8w8gAKCRA7KJBTjkwO
+L/gaAP4vRrwjwUYOHLa6VDz8bJeaW/qyMzFi1ezPkdoBkuX49wEAp7N1Czgmop4d
+W8skaUKXqjngWItt/qHezV9HUYjKoQg=
+=28vF
 -----END PGP SIGNATURE-----

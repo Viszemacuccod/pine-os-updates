@@ -1,9 +1,9 @@
 Package: pine-desktop
-Version: 0.8.9.4
+Version: 0.8.9.5
 Architecture: all
 Maintainer: Pine OS project <pine-os@localhost>
-Installed-Size: 4984
-Depends: python3, python3-gi, python3-gi-cairo, libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, gstreamer1.0-libav, gir1.2-gdkpixbuf-2.0, gir1.2-flatpak-1.0, gir1.2-polkit-1.0, lxpolkit, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom, xinput, x11-utils, mesa-utils,
+Installed-Size: 5100
+Depends: python3, python3-gi, python3-gi-cairo, libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, gstreamer1.0-libav, gir1.2-gdkpixbuf-2.0, gir1.2-flatpak-1.0, gir1.2-polkit-1.0, lxpolkit, gir1.2-vte-3.91, gir1.2-poppler-0.18, gir1.2-gtk-3.0, gir1.2-gtk-4.0, gir1.2-adw-1, nemo, xfce4-panel, xfce4-notifyd, picom, xinput, x11-utils, mesa-utils,
  file-roller, nemo-fileroller, 7zip, unar, zip, unzip, wmctrl, xdotool, fonts-inter, gettext-base, libglib2.0-bin,
  7zip-rar, unrar, bzip2, xz-utils, zstd, lzip, lz4, lzop, lrzip, brotli, ncompress, cabextract,
  arj, lhasa, unace, unalz, rpm2cpio, binutils, wine, wine64, fonts-wine, wine-binfmt, binfmt-support,
@@ -12,31 +12,29 @@ Depends: python3, python3-gi, python3-gi-cairo, libgtk-4-media-gstreamer, gstrea
 Recommends: nvidia-detect, firmware-sof-signed
 Priority: optional
 Section: x11
-Filename: pool/main/p/pine-desktop/pine-desktop_0.8.9.4_all.deb
-Size: 1968276
-SHA256: 431eff2c2cac0457e0d3f04b4bf17c8ae19ad9b7581c9737f5707421e6c43ece
-SHA1: a856155fecc54c7cd8d0f1cd65b9d9e6c013e3e1
-MD5sum: 73f6490614474132d3a94787fbf3b1ba
+Filename: pool/main/p/pine-desktop/pine-desktop_0.8.9.5_all.deb
+Size: 1978016
+SHA256: e4d81f3936d4926cb1c6bcf2ebf41fbce581a05523cbfce9dc3d59db69f261ff
+SHA1: 44ad53264a755941bf09ab55c0cc7920f6076d33
+MD5sum: 652d4835f764b6101c56d0dd49a66aa3
 Description: Pine OS desktop: settings, Quick Settings, themes and setup
  Pine Settings, Pine Quick Settings and the notification center, the Pine themes,
  window frames and boot screens, and how the Pine desktop is set up (taskbar, Files,
  Windows programs, archives, updates). Updating this package brings the changes of a
  new Pine OS version to an installed system.
-Pine-Version-Name: 0.8.9.4 pre-release
+Pine-Version-Name: 0.8.9.5 stable
 Pine-News:
- - Pin apps to the taskbar: right-click them, or drag them onto it, like on Windows
- - Simpler right-click menus in the Start menu, on the taskbar and on the desktop
- - When something needs administrator rights, a new prompt dims the screen and asks, in Pine's own look
- - Desktop icons are bigger and closer together
- - Many more smooth animations in the "Smooth" mode
- - Files and the App Store are faster, and Pine uses the processor less in the background
- - The sign-in screen shows the date in the system's language
+ - New Text Editor, Terminal and Document Viewer in Pine's own look; they replace the old ones everywhere (Start menu, taskbar, shortcuts, default apps)
+ - New Run window (Win+R) and Screenshot in the Start menu; the old XFCE ones are hidden
+ - Animations are now simply on or off, and window open, close and minimize animations really play
+ - The notification panel has a do-not-disturb bell in the corner and a smooth "Clear all"
+ - Apps on the taskbar show their own icon instead of a gear
+ - Ctrl+Shift+Esc, Win+E and Ctrl+Alt+T open Pine's apps also on computers that changed their shortcuts
 Pine-News-hu:
- - Alkalmazások rögzítése a tálcára: jobb kattintással vagy rájuk húzva, mint Windowsban
- - Egyszerűbb jobbkattintásos menük a Start menüben, a tálcán és az asztalon
- - Ha valamihez rendszergazdai jog kell, új ablak kér engedélyt az elsötétített képernyőn, Pine kinézettel
- - Nagyobb asztali ikonok, kisebb hézagokkal
- - Sokkal több finom animáció a „Sima” módban
- - Gyorsabb Fájlok és Alkalmazásbolt, és a Pine kevesebb processzort használ a háttérben
- - A bejelentkező képernyő a rendszer nyelvén írja ki a dátumot
+ - Új Szövegszerkesztő, Terminál és Dokumentummegjelenítő Pine kinézettel; mindenhol a régiek helyére lépnek (Start menü, tálca, billentyűparancsok, alapértelmezett alkalmazások)
+ - Új Futtatás ablak (Win+R) és Képernyőkép a Start menüben; a régi XFCE-s társaik el vannak rejtve
+ - Az animációk mostantól egyszerűen be- vagy kikapcsolhatók, és az ablakok megnyitási, bezárási és kicsinyítési animációi valóban lejátszódnak
+ - Az értesítési panel sarkában van egy ne zavarjanak csengő, és a „Mindet törli” gomb finoman animált
+ - A tálcán az alkalmazások a saját ikonjukat mutatják fogaskerék helyett
+ - A Ctrl+Shift+Esc, Win+E és Ctrl+Alt+T a Pine alkalmazásait nyitja meg azokon a gépeken is, ahol a felhasználó módosította a billentyűparancsokat
 
