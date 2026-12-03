@@ -1,6 +1,17 @@
 # Pine OS újdonságai (a Beállítások > Pine Update mutatja frissítés előtt).
 # Verziónként egy "## <verzió>" szakasz, alatta változásonként egy "- " sor.
 
+## 0.9.0
+- Beállítások > Pine Update > Régebbi verziók: visszaléphetsz bármelyik korábbi, GitHubon kiadott Pine OS verzióra (a lista és a csomag ellenőrzése az archív kulccsal és ellenőrzőösszeggel történik telepítés előtt)
+- Alfa: az új Modern tálca, a Liquid Glass kinézet és a verzió többi újdonsága korai tesztverzió; kérlek, jelezd, amit találsz
+- Javítások: a Modern Start menü bezáródik, ha máshova kattintasz; kijelző ki- vagy bedugásakor az asztal nem marad ikonok, tálca vagy effektek nélkül (újraindulnak); többé nem jelenik meg az "org.xfce.Panel" / D-Bus hibaablak
+- Új Modern tálca (Beállítások > Asztal stílusa > Modern): üveg sáv élő CPU-, memória-, hálózat- és hőmérséklet-grafikonnal, hanggal, akkuval és órával. Minden elem ki-be kapcsolható és nyilakkal mozgatható; a megszokott Classic tálca megmarad
+- A tálcán futó appok (hálózat, mentés, chat...) ikonja a Modern tálcán is megjelenik (kattintás, középső és jobb gomb működik)
+- Liquid Glass kinézet: átlátszó, elmosott hátterű ablakok és menük (az elmosáshoz videókártya kell). A Modern választása bekapcsolja
+- Az ablakgombok jobbra vannak, mint a Windowsban, mindkét új stílusban
+- Beállítások > Asztal stílusa: válaszd a Classic vagy a Modern tálcát, és állítsd át külön-külön az egyes részeket: menüsor be/ki, hol legyen a Start gomb, az állapotikonok és az óra, a dokk széle, formája és ikonmérete, valamint az ablakgombok
+- A Gyorsbeállítások, a naptár és az értesítések a menüsor alatt nyílnak, ha az állapotikonok ott vannak
+
 ## 0.8.9.5
 - Új Szövegszerkesztő, Terminál és Dokumentummegjelenítő Pine kinézettel; mindenhol a régiek helyére lépnek (Start menü, tálca, billentyűparancsok, alapértelmezett alkalmazások)
 - Új Futtatás ablak (Win+R) és Képernyőkép a Start menüben; a régi XFCE-s társaik el vannak rejtve

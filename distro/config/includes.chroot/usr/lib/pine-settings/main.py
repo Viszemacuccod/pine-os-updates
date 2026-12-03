@@ -23,10 +23,10 @@ APP_ID = "org.pineos.Settings"
 
 # ---------------------------------------------------------------- pages
 import pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update  # noqa
-import pg_drivers, pg_firewall, pg_recovery  # noqa
+import pg_drivers, pg_firewall, pg_recovery, pg_layout  # noqa
 
 MODULES = [pg_system, pg_devices, pg_network, pg_personal, pg_apps, pg_startup, pg_accounts, pg_time, pg_access, pg_update,
-           pg_drivers, pg_firewall, pg_recovery]
+           pg_drivers, pg_firewall, pg_recovery, pg_layout]
 
 # Sidebar order: (page id, label, icon)
 NAV = [

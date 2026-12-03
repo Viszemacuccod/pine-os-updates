@@ -172,6 +172,23 @@ def publish_greeter_wallpaper(path=None):
             os.remove(tmp)
 
 
+def publish_greeter_style():
+    """Tell the sign-in screen (which can't read home folders) whether this person uses Liquid Glass:
+    an empty <person>.glass beside their wallpaper copy."""
+    import pwd
+    if not os.path.isdir(GREETER_WALLS):
+        return
+    mark = os.path.join(GREETER_WALLS, pwd.getpwuid(os.getuid()).pw_name + ".glass")
+    try:
+        if load_config().get("style") == "glass":
+            open(mark, "a").close()
+            os.chmod(mark, 0o644)
+        elif os.path.exists(mark):
+            os.remove(mark)
+    except OSError as e:                        # never stop the sign-in or a settings change for this
+        print("pine: sign-in screen style:", e)
+
+
 def resync_wallpaper():
     """After a display change: the person's picture again under every monitor name."""
     path = load_config().get("wallpaper")

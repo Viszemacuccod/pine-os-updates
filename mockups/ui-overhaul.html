@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pine OS — UI overhaul preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ============================================================
+   Pine OS "Aurora" overhaul — preview only (no real system code)
+   Modern, solid and calm: layered surfaces, big radii, bento cards,
+   a floating dock-style taskbar, glance pills, one accent that glows.
+   No blur / no see-through glass.
+   ============================================================ */
+:root{
+  --accent:#3ccf7d; --accent-ink:#04130b; --accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);
+  --bg0:#06090c; --bg1:#0b1215; --s1:#0f171b; --s2:#141e23; --s3:#1a262c; --s4:#223038;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --fg:#f2f5f4; --fg2:#c4d0ca; --mut:#8a9a93;
+  --shadow:0 18px 50px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4);
+  --r-s:10px; --r-m:16px; --r-l:22px; --r-xl:28px;
+  --spring:cubic-bezier(.2,1.2,.3,1); --ease:cubic-bezier(.16,1,.3,1);
+  --wall1:#0b2a1e; --wall2:#0a1a2a;
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+}
+body.light{
+  --bg0:#e9efec; --bg1:#f3f6f5; --s1:#ffffff; --s2:#f6f9f8; --s3:#ecf1ef; --s4:#e0e8e5;
+  --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.14);
+  --fg:#101a16; --fg2:#2d3b35; --mut:#5f7068;
+  --shadow:0 18px 50px rgba(20,40,32,.22),0 2px 8px rgba(20,40,32,.12);
+  --wall1:#bfe9d1; --wall2:#c8dcf0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--fg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- wallpaper ---------- */
+#wall{position:fixed;inset:0;overflow:hidden;
+  background:radial-gradient(1100px 700px at 70% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),
+             radial-gradient(900px 600px at 5% 105%,var(--wall2),transparent 65%),
+             linear-gradient(160deg,var(--wall1),var(--bg0) 70%)}
+#wall .logo{position:absolute;left:50%;top:42%;height:min(42vh,340px);transform:translate(-50%,-50%);filter:drop-shadow(0 20px 60px color-mix(in srgb,var(--accent) 35%,transparent))}
+#wall .wave{position:absolute;left:-10%;right:-10%;bottom:-8%;height:38%;border-radius:50% 50% 0 0/100% 100% 0 0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent)}
+#wall .wave.b{bottom:-18%;opacity:.6;transform:translateX(12%)}
+
+/* ---------- desktop icons ---------- */
+#icons{position:fixed;left:20px;top:18px;display:grid;gap:6px;grid-template-columns:84px}
+.dicon{display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:var(--r-m);font-size:12.5px;
+  text-shadow:0 1px 8px rgba(0,0,0,.6);transition:background .2s}
+.dicon:hover{background:rgba(255,255,255,.07)}
+.dicon .tile{width:46px;height:46px}
+
+/* ---------- app tiles (icons) ---------- */
+.tile{display:grid;place-items:center;border-radius:14px;color:#fff;flex:none}
+.tile .ic{width:55%;height:55%;stroke-width:1.8}
+.t-files{background:linear-gradient(145deg,#5aa7ff,#2c6fe0)}
+.t-web{background:linear-gradient(145deg,#ff9a4d,#e8452c)}
+.t-store{background:linear-gradient(145deg,#8f7bff,#5a3fe0)}
+.t-set{background:linear-gradient(145deg,#4fe0b6,#13977a)}
+.t-term{background:linear-gradient(145deg,#4a5a63,#222d33)}
+.t-notes{background:linear-gradient(145deg,#ffd75e,#f0a100);color:#3a2a00}
+.t-img{background:linear-gradient(145deg,#ff7aa8,#d63a76)}
+.t-media{background:linear-gradient(145deg,#ff6a6a,#c4262f)}
+.t-calc{background:linear-gradient(145deg,#6c7a82,#38444a)}
+.t-doc{background:linear-gradient(145deg,#59b8ff,#1d77d6)}
+.t-edit{background:linear-gradient(145deg,#f4f6f5,#c9d3ce);color:#233}
+.t-task{background:linear-gradient(145deg,#41d68a,#14884f)}
+
+/* ---------- floating taskbar ---------- */
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:900}
+.cap{display:flex;align-items:center;gap:4px;height:58px;padding:0 10px;background:var(--s1);border:1px solid var(--line);
+  border-radius:var(--r-xl);box-shadow:var(--shadow)}
+.dock-btn{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  transition:transform .35s var(--spring),background .2s}
+.dock-btn:hover{transform:translateY(-5px) scale(1.12);background:var(--s3)}
+.dock-btn:active{transform:scale(.94)}
+.dock-btn .tile{width:36px;height:36px;border-radius:11px}
+.dock-btn.run::after{content:"";position:absolute;bottom:-1px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;
+  background:var(--mut);transition:all .3s var(--ease)}
+.dock-btn.run.on::after{width:18px;margin-left:-9px;height:4px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.dock-sep{width:1px;height:26px;background:var(--line2);margin:0 6px}
+.pill{display:flex;align-items:center;gap:9px;height:58px;padding:0 16px;background:var(--s1);border:1px solid var(--line);
+  border-radius:var(--r-xl);box-shadow:var(--shadow);transition:transform .3s var(--spring),background .2s;font-size:13px}
+.pill:hover{transform:translateY(-3px);background:var(--s2)}
+.pill small{display:block;color:var(--mut);font-size:11px;line-height:1.1}
+.pill b{font-weight:650;font-size:14px;line-height:1.15}
+.meter{width:34px;height:34px;position:relative}
+.meter svg{width:34px;height:34px;transform:rotate(-90deg)}
+.meter circle{fill:none;stroke-width:4}
+.meter .bg{stroke:var(--s4)} .meter .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.meter span{position:absolute;inset:0;display:grid;place-items:center;font-size:9.5px;font-weight:700}
+.glance-w{font-size:20px}
+.tray-ic{display:flex;gap:12px;color:var(--fg2)}
+.clock{text-align:right;line-height:1.15}
+.clock b{font-size:15px}
+
+/* ---------- popups (start / quick / notifications) ---------- */
+.pop{position:fixed;z-index:950;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow);
+  opacity:0;transform:translateY(24px) scale(.97);pointer-events:none;transition:opacity .22s,transform .45s var(--spring);transform-origin:bottom center}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+
+#start{left:50%;bottom:90px;width:660px;margin-left:-330px;padding:22px}
+.search{display:flex;align-items:center;gap:12px;height:50px;padding:0 18px;border-radius:var(--r-l);background:var(--s3);
+  border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:15px}
+.search input::placeholder{color:var(--mut)}
+.search kbd{font:600 11px/1 inherit;color:var(--mut);padding:4px 7px;border:1px solid var(--line2);border-radius:7px}
+.chips{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.chip{padding:7px 13px;border-radius:99px;font-size:12.5px;background:var(--s2);border:1px solid var(--line);color:var(--fg2);transition:all .2s}
+.chip:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--fg)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 8px;font-size:13px;font-weight:650}
+.sec span{color:var(--mut);font-weight:500;font-size:12px}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.app{display:grid;justify-items:center;gap:7px;padding:12px 4px;border-radius:var(--r-m);font-size:12px;color:var(--fg2);transition:background .2s,transform .3s var(--spring)}
+.app:hover{background:var(--s3);transform:translateY(-3px);color:var(--fg)}
+.app .tile{width:44px;height:44px}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.recitem{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-m);background:var(--s2);border:1px solid var(--line);font-size:13px;transition:background .2s}
+.recitem:hover{background:var(--s3)}
+.recitem .tile{width:34px;height:34px;border-radius:10px}
+.recitem small{display:block;color:var(--mut);font-size:11.5px}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.user{display:flex;align-items:center;gap:11px;font-size:13.5px;font-weight:600}
+.avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#8fe7b0,var(--accent) 45%,#2a9d63);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--fg2);transition:background .2s}
+.iconbtn:hover{background:var(--s3);color:var(--fg)}
+
+#quick{right:16px;bottom:90px;width:380px;padding:18px;transform-origin:bottom right}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qt{display:grid;gap:10px;padding:14px;border-radius:var(--r-l);background:var(--s2);border:1px solid var(--line);text-align:left;
+  transition:background .25s,border-color .25s,transform .3s var(--spring)}
+.qt:hover{transform:translateY(-2px)}
+.qt .ic{width:22px;height:22px}
+.qt span{font-size:12.5px;font-weight:600} .qt small{display:block;color:var(--mut);font-size:11px;font-weight:500;margin-top:1px}
+.qt.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)} .qt.on small{color:color-mix(in srgb,var(--accent-ink) 70%,transparent)}
+.slider{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-l);background:var(--s2);border:1px solid var(--line)}
+.slider input{flex:1;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--v,60%),var(--s4) var(--v,60%));outline:0}
+.slider input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.media{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:var(--r-l);background:var(--s2);border:1px solid var(--line)}
+.media .art{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#7b5bff,#ff6aa0)}
+.media div{flex:1;font-size:13px;font-weight:600} .media small{display:block;color:var(--mut);font-weight:500;font-size:11.5px}
+
+#notif{right:16px;bottom:90px;width:380px;padding:18px;transform-origin:bottom right}
+.nh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nh h3{font-size:16px}
+.nh .acts{display:flex;align-items:center;gap:6px}
+.link{font-size:12.5px;color:var(--accent);padding:6px 10px;border-radius:9px;transition:background .2s}
+.link:hover{background:var(--accent-soft)}
+#bell.on{background:var(--accent);color:var(--accent-ink)}
+.ncard{display:flex;gap:12px;padding:12px;margin-bottom:8px;border-radius:var(--r-l);background:var(--s2);border:1px solid var(--line);font-size:13px;
+  transition:transform .45s var(--ease),opacity .3s,max-height .45s var(--ease),margin .45s;max-height:120px;overflow:hidden}
+.ncard.gone{transform:translateX(60px);opacity:0;max-height:0;margin:0;padding-top:0;padding-bottom:0}
+.ncard .tile{width:36px;height:36px;border-radius:11px}
+.ncard small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.ncard .x{margin-left:auto;color:var(--mut);align-self:flex-start;padding:2px}
+.cal{margin-top:12px;padding:14px;border-radius:var(--r-l);background:var(--s2);border:1px solid var(--line)}
+.cal h4{font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px;color:var(--fg2)}
+.cal .g i{font-style:normal;padding:6px 0;border-radius:9px} .cal .g .h{color:var(--mut);font-size:11px}
+.cal .g .today{background:var(--accent);color:var(--accent-ink);font-weight:700} .cal .g .dim{color:var(--mut);opacity:.5}
+.empty{text-align:center;color:var(--mut);padding:26px 0;font-size:13px}
+
+/* ---------- windows ---------- */
+.win{position:fixed;display:flex;flex-direction:column;background:var(--bg1);border:1px solid var(--line2);border-radius:var(--r-l);
+  box-shadow:var(--shadow);overflow:hidden;opacity:0;transform:scale(.94) translateY(14px);pointer-events:none;
+  transition:opacity .25s,transform .5s var(--spring)}
+.win.open{opacity:1;transform:none;pointer-events:auto}
+.win.min{opacity:0;transform:scale(.85) translateY(120px);pointer-events:none;transition:opacity .3s,transform .45s var(--ease)}
+.titlebar{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 16px;flex:none;cursor:grab;user-select:none}
+.titlebar:active{cursor:grabbing}
+.titlebar .name{font-size:13px;font-weight:650;color:var(--fg2)}
+.titlebar .sp{flex:1}
+.wbtn{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--fg2);transition:background .2s}
+.wbtn:hover{background:var(--s3)} .wbtn.x:hover{background:#e5484d;color:#fff}
+.wbtn .ic{width:16px;height:16px}
+.wbody{flex:1;display:flex;min-height:0}
+.side{width:210px;flex:none;padding:6px 10px 12px;display:flex;flex-direction:column;gap:2px;background:var(--bg0);border-right:1px solid var(--line)}
+body.light .side{background:var(--s3)}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;font-size:13.5px;color:var(--fg2);text-align:left;transition:background .2s,color .2s}
+.nav:hover{background:var(--s3)} .nav.on{background:var(--accent-soft);color:var(--fg);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .ic{width:18px;height:18px;color:var(--accent)}
+.nav small{color:var(--mut)}
+.main{flex:1;min-width:0;padding:6px 22px 22px;overflow:auto}
+.main h2{font-size:25px;letter-spacing:-.5px;margin:2px 0 14px}
+
+/* settings: bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.card{padding:16px;border-radius:var(--r-l);background:var(--s1);border:1px solid var(--line);transition:transform .35s var(--spring),border-color .25s}
+.card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.card h4{font-size:13px;margin-bottom:3px} .card p{font-size:12px;color:var(--mut);line-height:1.4}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}
+.hero{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--s1)),var(--s1) 70%)}
+.hero .tile{width:56px;height:56px;border-radius:18px}
+.hero h3{font-size:19px;letter-spacing:-.3px}
+.btn{height:36px;padding:0 16px;border-radius:12px;background:var(--s3);border:1px solid var(--line);font-size:13px;font-weight:600;transition:all .2s;white-space:nowrap}
+.btn:hover{background:var(--s4)} .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.swatches{display:flex;gap:9px;margin-top:12px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;transition:transform .3s var(--spring),border-color .2s}
+.sw:hover{transform:scale(1.15)} .sw.on{border-color:var(--fg)}
+.seg{display:inline-flex;margin-top:12px;padding:4px;border-radius:13px;background:var(--s3);border:1px solid var(--line)}
+.seg button{padding:7px 16px;border-radius:10px;font-size:13px;color:var(--fg2);transition:all .25s}
+.seg button.on{background:var(--s1);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.bar{height:8px;border-radius:99px;background:var(--s4);margin-top:12px;overflow:hidden} .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.sw-toggle{width:44px;height:26px;border-radius:99px;background:var(--s4);position:relative;transition:background .25s;flex:none}
+.sw-toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .35s var(--spring)}
+.sw-toggle.on{background:var(--accent)} .sw-toggle.on::after{transform:translateX(18px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* files */
+.crumbs{display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 8px}
+.addr{flex:1;height:36px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:12px;background:var(--s3);border:1px solid var(--line);font-size:13px;color:var(--fg2)}
+.cmdbar{display:flex;gap:6px;margin:4px 0 14px}
+.cmd{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:11px;font-size:13px;color:var(--fg2);transition:background .2s}
+.cmd:hover{background:var(--s3)} .cmd.pri{background:var(--accent);color:var(--accent-ink);font-weight:650}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.file{display:grid;justify-items:center;gap:9px;padding:16px 8px 12px;border-radius:var(--r-l);font-size:12.5px;text-align:center;
+  border:1px solid transparent;transition:background .2s,transform .35s var(--spring),border-color .2s}
+.file:hover{background:var(--s1);border-color:var(--line);transform:translateY(-3px)}
+.fold{width:56px;height:44px;border-radius:9px 9px 12px 12px;position:relative;background:linear-gradient(180deg,#6cb2ff,#3f84e8)}
+.fold::before{content:"";position:absolute;left:0;top:-7px;width:24px;height:10px;border-radius:7px 7px 0 0;background:#5aa0f5}
+.doc{width:44px;height:56px;border-radius:8px;background:var(--s3);border:1px solid var(--line2);display:grid;place-items:center;color:var(--accent);font-size:10px;font-weight:800}
+.file small{color:var(--mut);font-size:11px}
+
+/* terminal */
+.term{flex:1;padding:6px 20px 20px;font:13.5px/1.7 "JetBrains Mono","Cascadia Mono",ui-monospace,monospace;background:var(--bg0);overflow:auto}
+body.light .term{background:#fff}
+.term .p{color:var(--accent)} .term .d{color:#6ab0ff} .term .m{color:var(--mut)}
+.caret{display:inline-block;width:9px;height:17px;background:var(--accent);vertical-align:-3px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+
+/* toast + hint */
+#hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:9px 16px;border-radius:99px;background:var(--s1);border:1px solid var(--line);
+  box-shadow:var(--shadow);font-size:12.5px;color:var(--fg2);z-index:990;transition:opacity .6s}
+#hint b{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div id="wall">
+  <div class="wave"></div><div class="wave b"></div>
+  <img class="logo" src="pine-logo-tight.png" alt="">
+</div>
+
+<div id="hint"><b>Preview.</b> Click the Pine button, the tray, the dock icons; drag windows; try dark/light and accent colours in Settings.</div>
+
+<div id="icons">
+  <button class="dicon" data-open="files"><div class="tile t-files"><svg class="ic"><use href="#i-folder"/></svg></div>Home</button>
+  <button class="dicon" data-open="settings"><div class="tile t-set"><svg class="ic"><use href="#i-gear"/></svg></div>Settings</button>
+  <button class="dicon"><div class="tile t-edit"><svg class="ic"><use href="#i-trash"/></svg></div>Trash</button>
+</div>
+
+<!-- ============ windows ============ -->
+<section class="win" id="w-settings" style="left:18%;top:7%;width:min(860px,66vw);height:min(560px,74vh)">
+  <div class="titlebar"><div class="tile t-set" style="width:22px;height:22px;border-radius:7px"><svg class="ic"><use href="#i-gear"/></svg></div>
+    <span class="name">Settings</span><span class="sp"></span>
+    <button class="wbtn" data-min="settings"><svg class="ic"><use href="#i-min"/></svg></button>
+    <button class="wbtn x" data-close="settings"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="wbody">
+    <nav class="side">
+      <button class="nav on"><svg class="ic"><use href="#i-monitor"/></svg>System</button>
+      <button class="nav"><svg class="ic"><use href="#i-wifi"/></svg>Network</button>
+      <button class="nav"><svg class="ic"><use href="#i-palette"/></svg>Personalization</button>
+      <button class="nav"><svg class="ic"><use href="#i-grid"/></svg>Apps</button>
+      <button class="nav"><svg class="ic"><use href="#i-user"/></svg>Accounts</button>
+      <button class="nav"><svg class="ic"><use href="#i-clock"/></svg>Time &amp; language</button>
+      <button class="nav"><svg class="ic"><use href="#i-refresh"/></svg>Pine Update</button>
+    </nav>
+    <div class="main">
+      <h2>Make it yours</h2>
+      <div class="bento">
+        <div class="card c6 hero"><div class="tile t-set"><svg class="ic"><use href="#i-monitor"/></svg></div>
+          <div style="flex:1"><h3>kozpenz-pc</h3><p>Pine OS 0.9 · 21.1 GB free · up to date</p></div><button class="btn pri">Check for updates</button></div>
+        <div class="card c3"><h4>Mode</h4><p>Dark or light for everything.</p>
+          <div class="seg" id="modeSeg"><button class="on" data-mode="dark">Dark</button><button data-mode="light">Light</button></div></div>
+        <div class="card c3"><h4>Accent colour</h4><p>One colour, used with care.</p>
+          <div class="swatches" id="swatches"></div></div>
+        <div class="card c2"><h4>Display</h4><p>1920 × 1080 · 100 %</p><div class="bar"><i style="width:72%"></i></div></div>
+        <div class="card c2"><h4>Sound</h4><p>Speakers · 64 %</p><div class="bar"><i style="width:64%"></i></div></div>
+        <div class="card c2"><div class="row"><div><h4>Animations</h4><p>Smooth motion</p></div><button class="sw-toggle on" id="animToggle"></button></div></div>
+        <div class="card c4"><h4>Taskbar</h4><p>Floating dock, centered icons, glance pills.</p>
+          <div class="seg" style="margin-top:12px"><button class="on">Floating</button><button>Classic</button><button>Auto-hide</button></div></div>
+        <div class="card c2"><div class="row"><div><h4>Glance pills</h4><p>CPU, weather, battery</p></div><button class="sw-toggle on" id="pillToggle"></button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="win" id="w-files" style="left:9%;top:12%;width:min(820px,64vw);height:min(500px,68vh)">
+  <div class="titlebar"><div class="tile t-files" style="width:22px;height:22px;border-radius:7px"><svg class="ic"><use href="#i-folder"/></svg></div>
+    <span class="name">Files</span><span class="sp"></span>
+    <button class="wbtn" data-min="files"><svg class="ic"><use href="#i-min"/></svg></button>
+    <button class="wbtn x" data-close="files"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="wbody">
+    <nav class="side">
+      <button class="nav on"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+      <button class="nav"><svg class="ic"><use href="#i-monitor"/></svg>Desktop</button>
+      <button class="nav"><svg class="ic"><use href="#i-down"/></svg>Downloads</button>
+      <button class="nav"><svg class="ic"><use href="#i-doc"/></svg>Documents</button>
+      <button class="nav"><svg class="ic"><use href="#i-img"/></svg>Pictures</button>
+      <button class="nav"><svg class="ic"><use href="#i-music"/></svg>Music</button>
+      <button class="nav"><svg class="ic"><use href="#i-trash"/></svg>Recycle Bin</button>
+      <div style="flex:1"></div><div class="bar" style="margin:0 8px 6px"><i style="width:38%"></i></div><small style="padding:0 8px;color:var(--mut)">21.1 GB free of 34 GB</small>
+    </nav>
+    <div class="main">
+      <div class="crumbs"><button class="wbtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="addr"><svg class="ic" style="width:16px;height:16px"><use href="#i-home"/></svg>Home <span style="color:var(--mut)">›</span> Projects</div>
+        <div class="addr" style="flex:.6;color:var(--mut)"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg>Search Home</div></div>
+      <div class="cmdbar"><button class="cmd pri"><svg class="ic" style="width:16px;height:16px"><use href="#i-plus"/></svg>New</button>
+        <button class="cmd"><svg class="ic" style="width:16px;height:16px"><use href="#i-sort"/></svg>Sort</button>
+        <button class="cmd"><svg class="ic" style="width:16px;height:16px"><use href="#i-grid"/></svg>View</button></div>
+      <div class="files">
+        <div class="file"><div class="fold"></div>Documents<small>12 items</small></div>
+        <div class="file"><div class="fold"></div>Downloads<small>8 items</small></div>
+        <div class="file"><div class="fold" style="background:linear-gradient(180deg,#ff9bc0,#e0568b)"></div>Pictures<small>240 items</small></div>
+        <div class="file"><div class="fold" style="background:linear-gradient(180deg,#ffd36a,#eda100)"></div>Music<small>96 items</small></div>
+        <div class="file"><div class="fold"></div>Projects<small>5 items</small></div>
+        <div class="file"><div class="doc">PDF</div>invoice.pdf<small>240 KB</small></div>
+        <div class="file"><div class="doc">TXT</div>notes.txt<small>2 KB</small></div>
+        <div class="file"><div class="doc">PNG</div>wallpaper.png<small>3.1 MB</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="win" id="w-term" style="left:30%;top:22%;width:min(680px,52vw);height:min(380px,52vh)">
+  <div class="titlebar"><div class="tile t-term" style="width:22px;height:22px;border-radius:7px"><svg class="ic"><use href="#i-term"/></svg></div>
+    <span class="name">Terminal</span><span class="sp"></span>
+    <button class="wbtn" data-min="term"><svg class="ic"><use href="#i-min"/></svg></button>
+    <button class="wbtn x" data-close="term"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="term"><span class="p">kozpenz@pine</span>:<span class="d">~</span>$ pine --version<br>Pine OS 0.9 "Aurora"<br>
+    <span class="p">kozpenz@pine</span>:<span class="d">~</span>$ pine update --check<br><span class="m">Everything is up to date.</span><br>
+    <span class="p">kozpenz@pine</span>:<span class="d">~</span>$ <span class="caret"></span></div>
+</section>
+
+<!-- ============ start ============ -->
+<div class="pop" id="start">
+  <label class="search"><svg class="ic" style="color:var(--mut)"><use href="#i-search"/></svg>
+    <input id="q" placeholder="Search apps, files, settings, or type a command…" autocomplete="off"><kbd>Win</kbd></label>
+  <div class="chips"><button class="chip">⚙ Dark mode</button><button class="chip">📷 Screenshot</button><button class="chip">🌙 Night light</button><button class="chip">🔌 Power saver</button></div>
+  <div class="sec">Pinned <span>All apps ›</span></div>
+  <div class="grid6" id="pinned"></div>
+  <div class="sec">Recommended <span>More ›</span></div>
+  <div class="rec">
+    <button class="recitem"><div class="tile t-doc"><svg class="ic"><use href="#i-doc"/></svg></div><div>invoice.pdf<small>Opened 10 min ago</small></div></button>
+    <button class="recitem"><div class="tile t-img"><svg class="ic"><use href="#i-img"/></svg></div><div>wallpaper.png<small>Yesterday</small></div></button>
+    <button class="recitem"><div class="tile t-notes"><svg class="ic"><use href="#i-note"/></svg></div><div>Shopping list<small>Note · Yesterday</small></div></button>
+    <button class="recitem"><div class="tile t-store"><svg class="ic"><use href="#i-bag"/></svg></div><div>3 app updates<small>App Store</small></div></button>
+  </div>
+  <div class="foot"><div class="user"><div class="avatar">K</div>kozpenz</div>
+    <div style="display:flex;gap:4px"><button class="iconbtn"><svg class="ic"><use href="#i-gear"/></svg></button><button class="iconbtn"><svg class="ic"><use href="#i-power"/></svg></button></div></div>
+</div>
+
+<!-- ============ quick settings ============ -->
+<div class="pop" id="quick">
+  <div class="tiles" id="tiles"></div>
+  <div class="slider"><svg class="ic" style="color:var(--mut)"><use href="#i-sun"/></svg><input type="range" min="5" max="100" value="72" style="--v:72%"></div>
+  <div class="slider" style="margin-top:8px"><svg class="ic" style="color:var(--mut)"><use href="#i-vol"/></svg><input type="range" min="0" max="100" value="64" style="--v:64%"></div>
+  <div class="media"><div class="art"></div><div>Aurora Drift<small>Pine Radio · Ambient</small></div>
+    <button class="iconbtn"><svg class="ic"><use href="#i-pause"/></svg></button><button class="iconbtn"><svg class="ic"><use href="#i-next"/></svg></button></div>
+</div>
+
+<!-- ============ notifications ============ -->
+<div class="pop" id="notif">
+  <div class="nh"><h3>Notifications</h3><div class="acts"><button class="link" id="clearAll">Clear all</button>
+    <button class="iconbtn" id="bell" title="Do not disturb"><svg class="ic"><use href="#i-bell"/></svg></button></div></div>
+  <div id="ncards">
+    <div class="ncard"><div class="tile t-store"><svg class="ic"><use href="#i-bag"/></svg></div><div><b>3 app updates ready</b><small>App Store · 2 min ago</small></div><button class="x"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></button></div>
+    <div class="ncard"><div class="tile t-files"><svg class="ic"><use href="#i-folder"/></svg></div><div><b>Download finished</b><small>invoice.pdf · Files · 14 min ago</small></div><button class="x"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></button></div>
+    <div class="ncard"><div class="tile t-set"><svg class="ic"><use href="#i-gear"/></svg></div><div><b>Pine OS is up to date</b><small>Settings · 1 h ago</small></div><button class="x"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></button></div>
+  </div>
+  <div class="empty" id="nempty" style="display:none">You're all caught up</div>
+  <div class="cal"><h4><span>December 2026</span><span style="color:var(--mut)">‹ ›</span></h4><div class="g" id="cal"></div></div>
+</div>
+
+<!-- ============ taskbar ============ -->
+<div id="bar">
+  <div class="pill" id="pills" style="gap:16px">
+    <div class="meter" title="CPU"><svg viewBox="0 0 34 34"><circle class="bg" cx="17" cy="17" r="14"/><circle class="fg" id="cpuC" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="70"/></svg><span id="cpuT">12</span></div>
+    <div><b id="memT">3.1 GB</b><small>Memory</small></div>
+    <div style="display:flex;align-items:center;gap:7px"><span class="glance-w">⛅</span><div><b>14°</b><small>Budapest</small></div></div>
+  </div>
+  <div class="cap" id="dock">
+    <button class="dock-btn" id="startbtn" title="Start">
+      <img src="pine-logo-tight.png" alt="" style="width:34px;height:34px;object-fit:contain"></button>
+    <div class="dock-sep"></div>
+    <button class="dock-btn run" data-open="files" title="Files"><div class="tile t-files"><svg class="ic"><use href="#i-folder"/></svg></div></button>
+    <button class="dock-btn run" title="Firefox"><div class="tile t-web"><svg class="ic"><use href="#i-globe"/></svg></div></button>
+    <button class="dock-btn run" title="App Store"><div class="tile t-store"><svg class="ic"><use href="#i-bag"/></svg></div></button>
+    <button class="dock-btn run" data-open="settings" title="Settings"><div class="tile t-set"><svg class="ic"><use href="#i-gear"/></svg></div></button>
+    <button class="dock-btn run" data-open="term" title="Terminal"><div class="tile t-term"><svg class="ic"><use href="#i-term"/></svg></div></button>
+    <button class="dock-btn run" title="Notes"><div class="tile t-notes"><svg class="ic"><use href="#i-note"/></svg></div></button>
+  </div>
+  <div class="pill" id="trayBtn" style="gap:16px;cursor:pointer">
+    <div class="tray-ic"><svg class="ic"><use href="#i-wifi"/></svg><svg class="ic"><use href="#i-vol"/></svg><svg class="ic"><use href="#i-batt"/></svg></div>
+    <button class="clock" id="clockBtn"><b id="time">21:42</b><small id="date">Tue, 3 Dec</small></button>
+  </div>
+</div>
+
+<!-- ============ icons ============ -->
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 19h8"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s-.5-2 1-2H17a4 4 0 0 0 4-4 9 9 0 0 0-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-bellx" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 9-5.2M18 11v6l2 2H4M10 21a2 2 0 0 0 4 0M3 3l18 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-batt" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21 11v3"/><rect x="5" y="10" width="9" height="5" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M16 11h.01M18.5 14h.01"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+</defs></svg>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const I=(n,s)=>`<svg class="ic"${s?` style="${s}"`:''}><use href="#i-${n}"/></svg>`;
+
+/* ---------- pinned apps + search ---------- */
+const APPS=[["Files","t-files","folder","files"],["Firefox","t-web","globe"],["App Store","t-store","bag"],["Settings","t-set","gear","settings"],
+ ["Terminal","t-term","term","term"],["Notes","t-notes","note"],["Images","t-img","img"],["Media","t-media","play"],["Calculator","t-calc","calc"],
+ ["Documents","t-doc","doc"],["Text Editor","t-edit","edit"],["Task Manager","t-task","pulse"]];
+const pinned=$('#pinned');
+function paint(list){pinned.innerHTML=list.map(a=>`<button class="app" ${a[3]?`data-open="${a[3]}"`:''}><div class="tile ${a[1]}">${I(a[2])}</div>${a[0]}</button>`).join('')||'<div class="empty" style="grid-column:1/-1">Nothing found — try “settings”</div>';}
+paint(APPS);
+$('#q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();paint(APPS.filter(a=>a[0].toLowerCase().includes(v)));});
+
+/* ---------- popups ---------- */
+const pops=['start','quick','notif'];
+function toggle(id){pops.forEach(p=>{const el=$('#'+p);if(p===id)el.classList.toggle('open');else el.classList.remove('open');});
+  if(id==='start'&&$('#start').classList.contains('open'))setTimeout(()=>$('#q').focus(),150);}
+$('#startbtn').onclick=e=>{e.stopPropagation();toggle('start')};
+$('#trayBtn .tray-ic').onclick=e=>{e.stopPropagation();toggle('quick')};
+$('#clockBtn').onclick=e=>{e.stopPropagation();toggle('notif')};
+document.addEventListener('click',e=>{if(!e.target.closest('.pop')&&!e.target.closest('#bar'))pops.forEach(p=>$('#'+p).classList.remove('open'));});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pops.forEach(p=>$('#'+p).classList.remove('open'));});
+
+/* ---------- windows: open / close / minimize / drag / focus ---------- */
+let z=100;
+const state={};
+function openWin(n){const w=$('#w-'+n);if(!w)return;w.classList.remove('min');w.classList.add('open');w.style.zIndex=++z;state[n]=true;sync();pops.forEach(p=>$('#'+p).classList.remove('open'));}
+function closeWin(n){const w=$('#w-'+n);w.classList.remove('open','min');state[n]=false;sync();}
+function sync(){$$('.dock-btn.run[data-open]').forEach(b=>b.classList.toggle('on',!!state[b.dataset.open]));}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'),m=e.target.closest('[data-min]'),c=e.target.closest('[data-close]');
+  if(c){closeWin(c.dataset.close);return;}
+  if(m){$('#w-'+m.dataset.min).classList.add('min');return;}
+  if(o){const n=o.dataset.open,w=$('#w-'+n);
+    if(w.classList.contains('open')&&!w.classList.contains('min')&&o.closest('#dock')){w.classList.add('min');}
+    else openWin(n);}
+});
+$$('.win').forEach(w=>{
+  w.addEventListener('pointerdown',()=>{w.style.zIndex=++z});
+  const t=w.querySelector('.titlebar');let sx,sy,ox,oy,drag=false;
+  t.addEventListener('pointerdown',e=>{if(e.target.closest('.wbtn'))return;drag=true;sx=e.clientX;sy=e.clientY;const r=w.getBoundingClientRect();ox=r.left;oy=r.top;t.setPointerCapture(e.pointerId);w.style.transition='opacity .25s';});
+  t.addEventListener('pointermove',e=>{if(!drag)return;w.style.left=Math.max(-100,Math.min(innerWidth-120,ox+e.clientX-sx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-140,oy+e.clientY-sy))+'px';});
+  t.addEventListener('pointerup',()=>{drag=false;w.style.transition='';});
+});
+
+/* ---------- quick settings tiles ---------- */
+const TILES=[["Wi-Fi","Pine-5G","wifi",1],["Bluetooth","Off","bt",0],["Do not disturb","Off","bellx",0],["Night light","Off","moon",0],["Dark mode","On","sun",1],["Game mode","Off","game",0]];
+$('#tiles').innerHTML=TILES.map((t,i)=>`<button class="qt${t[3]?' on':''}" data-i="${i}">${I(t[2])}<div><span>${t[0]}</span><small>${t[1]}</small></div></button>`).join('');
+$$('.qt').forEach(b=>b.onclick=()=>{b.classList.toggle('on');const on=b.classList.contains('on'),i=+b.dataset.i;
+  b.querySelector('small').textContent=i===0?(on?'Pine-5G':'Off'):(on?'On':'Off');
+  if(i===4)setMode(on?'dark':'light');
+  if(i===2){$('#bell').classList.toggle('on',on);}
+});
+$$('.slider input').forEach(r=>r.oninput=()=>r.style.setProperty('--v',r.value+'%'));
+
+/* ---------- notifications ---------- */
+function checkEmpty(){const left=$$('.ncard:not(.gone)').length;$('#nempty').style.display=left?'none':'block';$('#clearAll').style.visibility=left?'visible':'hidden';}
+$('#ncards').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.ncard').classList.add('gone');setTimeout(checkEmpty,300);}});
+$('#clearAll').onclick=()=>{$$('.ncard').forEach((c,i)=>setTimeout(()=>c.classList.add('gone'),i*70));setTimeout(checkEmpty,420);};
+$('#bell').onclick=()=>{const on=$('#bell').classList.toggle('on');$$('.qt')[2].classList.toggle('on',on);$$('.qt')[2].querySelector('small').textContent=on?'On':'Off';
+  $('#bell').innerHTML=I(on?'bellx':'bell');};
+
+/* ---------- calendar ---------- */
+(()=>{const g=$('#cal');let h='';['M','T','W','T','F','S','S'].forEach(d=>h+=`<i class="h">${d}</i>`);
+  [30].forEach(d=>h+=`<i class="dim">${d}</i>`);for(let d=1;d<=31;d++)h+=`<i class="${d===3?'today':''}">${d}</i>`;
+  for(let d=1;d<=3;d++)h+=`<i class="dim">${d}</i>`;g.innerHTML=h;})();
+
+/* ---------- theme ---------- */
+const ACC=['#3ccf7d','#2ec4b6','#4c8dff','#a78bfa','#ff6aa8','#ffa24d','#ef5350','#f2c94c'];
+$('#swatches').innerHTML=ACC.map((c,i)=>`<button class="sw${i?'':' on'}" style="background:${c}" data-c="${c}"></button>`).join('');
+function ink(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#04130b':'#fff'}
+$('#swatches').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;$$('.sw').forEach(s=>s.classList.toggle('on',s===b));
+  document.documentElement.style.setProperty('--accent',b.dataset.c);document.documentElement.style.setProperty('--accent-ink',ink(b.dataset.c));};
+function setMode(m){document.body.classList.toggle('light',m==='light');$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  const t=$$('.qt')[4];t.classList.toggle('on',m==='dark');t.querySelector('small').textContent=m==='dark'?'On':'Off';}
+$('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)};
+$('#animToggle').onclick=e=>{const on=e.target.classList.toggle('on');document.body.style.setProperty('--spring',on?'cubic-bezier(.2,1.2,.3,1)':'linear');
+  document.documentElement.style.setProperty('--spring',on?'cubic-bezier(.2,1.2,.3,1)':'linear');};
+$('#pillToggle').onclick=e=>{const on=e.target.classList.toggle('on');$('#pills').style.display=on?'flex':'none';};
+
+/* ---------- live bits ---------- */
+function tick(){const d=new Date();$('#time').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});
+  $('#date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
+tick();setInterval(tick,15000);
+setInterval(()=>{const c=6+Math.round(Math.random()*26);$('#cpuT').textContent=c;$('#cpuC').style.strokeDashoffset=88-88*c/100;
+  $('#memT').textContent=(3+Math.random()*.5).toFixed(1)+' GB';},1800);
+setTimeout(()=>{$('#hint').style.opacity=0},9000);
+openWin('files');setTimeout(()=>openWin('settings'),350);
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "distro/config/includes.chroot")
 PO_DIR = os.path.join(ROOT, "po")
-FILES = (glob.glob(f"{SRC}/usr/lib/pine-settings/*.py") + glob.glob(f"{SRC}/usr/lib/pine-quick/*.py")
+FILES = (glob.glob(f"{SRC}/usr/lib/pine-settings/*.py") + glob.glob(f"{SRC}/usr/lib/pine-quick/*.py") + glob.glob(f"{SRC}/usr/lib/pine-bar/*.py")
          + glob.glob(f"{SRC}/usr/lib/pine-welcome/*.py") + glob.glob(f"{SRC}/usr/lib/pine-tools/*.py")
          + glob.glob(f"{SRC}/usr/lib/pine-greeter/*.py") + glob.glob(f"{SRC}/usr/lib/pine-texteditor/*.py")
          + glob.glob(f"{SRC}/usr/lib/pine-terminal/*.py") + glob.glob(f"{SRC}/usr/lib/pine-docviewer/*.py")
@@ -40,10 +40,12 @@ HELPERS = {
     # 0.8.8: Drivers (drivers_db.option, N_ marks plain text), Firewall's rule dialog, Pine Update
     "option": ([1, 2], []), "N_": ([0], []), "combo": ([0, 1, 4], []), "entry": ([0], []),
     "caption": ([0], []), "policy_row": ([0, 1], []), "version_pill": ([0], []),
+    # 0.9: desktop style page (pg_layout.py)
+    "choice": ([0, 1, 3], []), "preset_card": ([1], []),
 }
 # module-level lists and names whose strings are shown (sidebar, page titles, default apps)
 NAMES = {"NAV", "DEVICES_TITLE", "DEFAULTS", "LAYOUTS",
-         "CATEGORIES", "POLICIES", "LOGGING", "ACTION_LABELS", "PROTO_LABELS"}
+         "CATEGORIES", "POLICIES", "LOGGING", "ACTION_LABELS", "PROTO_LABELS", "POS_NAMES", "ICON_NAMES"}
 
 
 def is_icon_name(s):

@@ -162,7 +162,7 @@ python3 /usr/lib/pine-settings/theme.py --write-picom /etc/xdg/picom.conf || tru
 # Pre-compiled Python (the apps start faster; a user can't write /usr/lib, so it never happens by itself)
 python3 -m compileall -q /usr/lib/pine-settings /usr/lib/pine-tools /usr/lib/pine-quick /usr/lib/pine-greeter \
     /usr/lib/pine-files /usr/lib/pine-taskmgr /usr/lib/pine-appstore /usr/lib/pine-calculator /usr/lib/pine-notes \
-    /usr/lib/pine-imageviewer /usr/lib/pine-mediaplayer /usr/lib/pine-texteditor /usr/lib/pine-terminal /usr/lib/pine-docviewer || true
+    /usr/lib/pine-imageviewer /usr/lib/pine-mediaplayer /usr/lib/pine-texteditor /usr/lib/pine-terminal /usr/lib/pine-docviewer /usr/lib/pine-bar || true
 # Title bar glyphs in the Pine icon themes (the ISO build does this in hook 9010)
 for t in /usr/share/icons/Pine /usr/share/icons/Pine-Light; do
     if [ -d "$t/scalable/pine" ]; then

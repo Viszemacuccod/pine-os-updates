@@ -106,7 +106,7 @@ def set_taskbar_previews(on):
                 f.write(new)
             changed = True
     if changed:
-        _spawn(["xfce4-panel", "--restart"])
+        _spawn(["/usr/libexec/pine-panelctl", "restart"])
 
 
 # ---------------------------------------------------------------- on / off

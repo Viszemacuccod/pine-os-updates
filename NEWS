@@ -2,6 +2,17 @@
 # One section per version, "## <version>", then one "- " line per change.
 # The Hungarian text is in NEWS.hu (same format).
 
+## 0.9.0
+- Settings > Pine Update > Older versions: go back to any earlier Pine OS version published on GitHub (the list and the package are checked against the Pine archive key and a checksum before anything is installed)
+- Alpha: the new Modern taskbar, Liquid Glass look and the other changes of this version are an early test version; please report what you find
+- Fixes: the Modern Start menu closes when you click anywhere else; unplugging or plugging in a screen no longer leaves the desktop without icons, taskbar or effects (they are restarted); the "org.xfce.Panel was not provided" / D-Bus error window no longer appears
+- New Modern taskbar (Settings > Desktop style > Modern): a glass bar with live CPU, memory, network and temperature graphs, volume, battery and clock. Switch every part on or off and move it with the arrows; the familiar Classic taskbar stays
+- Apps that live in the tray (network, backup, chat...) show their icon on the Modern taskbar too (click, middle click and right click work)
+- Liquid Glass look: see-through, blurred windows and menus (blur needs a graphics card). Choosing Modern turns it on
+- Window buttons are on the right, like Windows, in both new styles
+- Settings > Desktop style: pick Classic or Modern, and change every part on its own: menu bar on or off, where the Start button and the status icons and clock are, the dock's edge, shape and icon size, and the window buttons
+- Quick Settings, the calendar and notifications open under the menu bar when the status icons are there
+
 ## 0.8.9.5
 - New Text Editor, Terminal and Document Viewer in Pine's own look; they replace the old ones everywhere (Start menu, taskbar, shortcuts, default apps)
 - New Run window (Win+R) and Screenshot in the Start menu; the old XFCE ones are hidden

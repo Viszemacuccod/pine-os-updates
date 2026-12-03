@@ -8,6 +8,7 @@ The taskbar's apps are the docklike plugin's "pinned" list. Three ways lead ther
     (run by snap.py) turns every such button into a normal taskbar pin
 """
 import glob
+import json
 import os
 import shutil
 import subprocess
@@ -106,6 +107,8 @@ def plugins():
 def pin(ids, change=add_pins):
     """Add the apps to the taskbar (or, with change=remove_pins, take them off); True if something
     changed (the taskbar then restarts)."""
+    if _modern():
+        return _pin_bar(ids, change is remove_pins)
     number = next((n for n, kind in plugins().items() if kind == "docklike"), None)
     if number is None or not ids:
         return False
@@ -129,8 +132,38 @@ def pin(ids, change=add_pins):
     return True
 
 
+def _settings():
+    try:
+        with open(os.path.join(CONFIG, "pine", "settings.json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+def _modern():
+    """True with the Modern taskbar (Pine Bar): its pins live in settings.json, not in docklike."""
+    return (_settings().get("layout") or {}).get("taskbar") == "modern"
+def _pin_bar(ids, remove):
+    """Pin apps to (or unpin them from) Pine Bar; it notices the saved file by itself."""
+    sys.path.insert(0, "/usr/lib/pine-settings")
+    import barcfg
+    cfg = _settings()
+    pins = barcfg.bar_cfg(cfg)["pins"]
+    new = list(pins)
+    for i in ids:
+        i = i if i.endswith(".desktop") else i + ".desktop"
+        new = [p for p in new if (p if p.endswith(".desktop") else p + ".desktop") != i]
+        if not remove:
+            new.append(i)
+    if new == pins:
+        return False
+    cfg["bar"] = {**(cfg.get("bar") or {}), "pins": new}
+    os.makedirs(os.path.join(CONFIG, "pine"), exist_ok=True)
+    tmp = os.path.join(CONFIG, "pine", "settings.json.tmp")
+    with open(tmp, "w") as f:
+        json.dump(cfg, f, indent=2)
+    os.replace(tmp, os.path.join(CONFIG, "pine", "settings.json"))
+    return True
 def restart_panel():
-    subprocess.run(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+    subprocess.run(["/usr/libexec/pine-panelctl", "restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
 
 
 def launcher_files(number):

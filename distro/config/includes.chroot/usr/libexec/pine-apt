@@ -5,13 +5,21 @@ PackageKit refused to ask for the password on some systems ("Failed to obtain au
 
   pine-apt upgrade             every update (also the ones that need new packages)
   pine-apt upgrade PKG...      only these packages (and what they newly need)
+  pine-apt downgrade VERSION   go back to an older pine-desktop: the list of versions (versions.json) and the
+                               package come from the Pine repository on GitHub; the list is signed with the
+                               archive key and the package must match the checksum in it
 
 Progress goes to stdout as apt's status lines (dlstatus / pmstatus: percentage). Exit code
 is apt's own.
 """
+import hashlib
+import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
+import urllib.request
 
 NAME = re.compile(r"^[a-z0-9][a-z0-9+.\-]*(:[a-z0-9\-]+)?$")   # never "-..." (an option)
 ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
@@ -19,9 +27,98 @@ APT = ["apt-get", "-y", "-o", "APT::Status-Fd=1", "-o", "DPkg::Lock::Timeout=120
        "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
 
 
+SOURCES = "/etc/apt/sources.list.d/pine.sources"
+KEYRING = "/usr/share/keyrings/pine-archive-keyring.gpg"
+VERSION = re.compile(r"^[0-9][0-9A-Za-z.+~-]*$")
+
+
+def repo_url():
+    try:
+        with open(SOURCES) as f:
+            m = re.search(r"^URIs:\s*(https://\S+)", f.read(), re.M)
+        if m:
+            return m.group(1).rstrip("/")
+    except OSError:
+        pass
+    return None
+
+
+def fetch(url, limit):
+    with urllib.request.urlopen(url, timeout=30) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("too big")
+    return data
+
+
+def verify(sig, path):
+    """Check the signature with what apt itself uses: sqv (Debian 13) or gpgv. Anything else: not verified."""
+    for tool in ("sqv", "gpgv"):
+        try:
+            return subprocess.run([tool, "--keyring", KEYRING, sig, path], stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+        except FileNotFoundError:
+            continue
+    return 127
+
+
+def downgrade(version):
+    """Download that pine-desktop version from the repository, check it, install it (apt, with --allow-downgrades)."""
+    if not VERSION.match(version):
+        print("E: bad version", file=sys.stderr)
+        return 2
+    base = repo_url()
+    if not base:
+        print("E: no Pine repository on this system", file=sys.stderr)
+        return 2
+    tmp = tempfile.mkdtemp(prefix="pine-downgrade-")
+    try:
+        print("dlstatus:1:1.0:Getting the version list", flush=True)
+        idx, sig = os.path.join(tmp, "versions.json"), os.path.join(tmp, "versions.json.asc")
+        for name, path in (("versions.json", idx), ("versions.json.asc", sig)):
+            with open(path, "wb") as f:
+                f.write(fetch(f"{base}/{name}", 2_000_000))
+        if verify(sig, idx) != 0:
+            print("E: the version list is not signed by the Pine archive key", file=sys.stderr)
+            return 3
+        with open(idx) as f:
+            entries = json.load(f).get("versions", [])
+        e = next((x for x in entries if x.get("version") == version), None)
+        if not e or not re.match(r"^pool/main/p/pine-desktop/pine-desktop_[0-9A-Za-z.+~-]+_all\.deb$", e.get("file", "")):
+            print("E: that version is not in the repository", file=sys.stderr)
+            return 4
+        deb = os.path.join(tmp, "pine-desktop.deb")
+        print("dlstatus:1:5.0:Downloading", flush=True)
+        h, got = hashlib.sha256(), 0
+        total = int(e.get("size") or 0) or 1
+        with urllib.request.urlopen(f"{base}/{e['file']}", timeout=30) as r, open(deb, "wb") as out:
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                out.write(chunk)
+                h.update(chunk)
+                got += len(chunk)
+                print(f"dlstatus:1:{min(60, 5 + 55 * got / total):.1f}:Downloading", flush=True)
+        if h.hexdigest() != e.get("sha256"):
+            print("E: the download does not match its checksum", file=sys.stderr)
+            return 5
+        subprocess.run(["dpkg", "--configure", "-a", "--force-confdef", "--force-confold"], env=ENV,
+                       stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        return subprocess.run(APT + ["install", "--allow-downgrades", deb], env=ENV,
+                              stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT).returncode
+    except (OSError, ValueError) as ex:
+        print(f"E: {ex}", file=sys.stderr)
+        return 6
+    finally:
+        subprocess.run(["rm", "-rf", tmp])
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "downgrade":
+        return downgrade(sys.argv[2])
     if len(sys.argv) < 2 or sys.argv[1] != "upgrade":
-        print("usage: pine-apt upgrade [PACKAGE...]", file=sys.stderr)
+        print("usage: pine-apt upgrade [PACKAGE...] | pine-apt downgrade VERSION", file=sys.stderr)
         return 2
     names = sys.argv[2:]
     if not all(NAME.match(n) for n in names):

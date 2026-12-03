@@ -93,6 +93,37 @@ def mode_card(mode, label, selected):
     return b
 
 
+GLASS_WALLS = {"dark": "/usr/share/backgrounds/pine/pine-glass-dark.jpg", "light": "/usr/share/backgrounds/pine/pine-glass-light.jpg"}
+
+
+def set_style(index):
+    """Pine (the original look) or Liquid Glass. Switching also moves the wallpaper along, but only when it is
+    still one of Pine's own for the other style: a picture people chose themselves stays."""
+    import theme
+    style = theme.STYLES[index]
+    if style == theme.saved_style():
+        return
+    c.save_config(style=style)
+    c.publish_greeter_style()
+    mode = c.load_config().get("mode", "dark")
+    now = current_wallpaper() or ""
+    if style == "glass" and "pine-wallpaper" in now and os.path.exists(GLASS_WALLS[mode]):
+        set_wallpaper(GLASS_WALLS[mode])
+    elif style == "pine" and "pine-glass" in now:
+        set_wallpaper("/usr/share/backgrounds/pine/pine-wallpaper.png")
+    Gio.Application.get_default().apply_look()
+    c.call_async(theme.apply_style)
+    c.toast("Liquid Glass" if style == "glass" else "Pine")
+    c.WINDOW.refresh()
+
+
+def style_row():
+    import theme
+    return c.combo_row("Theme", "Pine is flat and calm; Liquid Glass is see-through and soft, like iOS and macOS "
+                       "(the blur needs a graphics card)", ["Pine", "Liquid Glass"],
+                       theme.STYLES.index(theme.saved_style()), set_style, "applications-graphics-symbolic")
+
+
 def mode_row():
     install_swatch_css()
     cur = c.load_config().get("mode", "dark")
@@ -380,13 +411,17 @@ def effects_group():
 
 
 def build_personal():
-    return c.page("Personalization", c.group("Colors", None, [mode_row(), accent_row(), *custom_rows()]), effects_group(),
-                  background_group(), live_group(), desktop_group())
+    return c.page("Personalization", c.group("Colors", None, [style_row(), mode_row(), accent_row(),
+                                                        *([] if __import__("theme").saved_style() == "glass" else custom_rows())]), effects_group(),
+                  background_group(), live_group(), desktop_group(),
+                  c.group(rows=[c.row("Desktop style", "Taskbar, tray icons, bar widgets and window buttons",
+                                      "view-dual-symbolic", nav="layout")]))
 
 
 PAGES["personal"] = {"title": "Personalization", "build": build_personal, "parent": None}
 SEARCH += [(t, s, "personal") for t, s in (
     ("Mode", "Dark mode, light mode, night, theme"),
+    ("Theme", "Style, Pine, Liquid Glass, glass, blur, iOS, macOS, transparent, rounded"),
     ("Animations", "Animation effects, transitions, motion, smooth, minimalistic, fast, off, effects"),
     ("Live background", "Moving wallpaper, animated waves, battery"),
     ("Accent color", "Color, theme, highlight"),

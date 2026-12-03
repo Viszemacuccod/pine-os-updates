@@ -13,4 +13,6 @@ case "$(timeout 5 glxinfo -B 2>/dev/null | grep -i 'renderer string')" in
         picom --backend glx "$@" && exit 0
         [ $(( $(date +%s) - start )) -ge 5 ] && exit 0 ;;
 esac
+# no OpenGL: no blur here (picom segfaults with --blur-method none; xrender ignores dual_kawase),
+# Liquid Glass gets a denser tint instead
 exec picom --backend xrender "$@"

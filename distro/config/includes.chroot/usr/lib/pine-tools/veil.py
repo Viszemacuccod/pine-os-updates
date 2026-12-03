@@ -47,8 +47,20 @@ def running(*names):
     return False
 
 
+def bar_running():
+    """Is Pine Bar (the Modern taskbar, a python3 program) running for me?"""
+    uid = os.getuid()
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.stat(f"/proc/{pid}").st_uid == uid:
+                with open(f"/proc/{pid}/cmdline", "rb") as f:
+                    if b"pine-bar/bar.py\x00--run" in f.read():
+                        return True
+        except OSError:
+            continue
+    return False
 def desktop_ready():
-    return running("xfce4-panel") and running("nemo-desktop", "xfdesktop")
+    return (running("xfce4-panel") or bar_running()) and running("nemo-desktop", "xfdesktop")
 
 
 class Veil(Gtk.Window):

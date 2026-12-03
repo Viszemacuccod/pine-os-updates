@@ -214,6 +214,17 @@ def render_clock():
     c = tray_colors()
     now = datetime.datetime.now()
     t, d = now.strftime("%H:%M"), now.strftime("%Y. %m. %d.")
+    if tray_edge()[0] == "top":
+        # in the slim menu bar: one line, "Thu 12. 03.  01:07", and a dot when there is something new
+        line = now.strftime("%a %m. %d.  %H:%M")
+        w, h = text_width(line, 13) + 20, 22
+        parts = [f'<text x="{w / 2}" y="16" text-anchor="middle" font-family="Inter" font-size="13" '
+                 f'fill="{c["time"]}">{line}</text>']
+        if not S.dnd() and S.unread_count():
+            parts.append(f'<circle cx="{w - 4}" cy="4" r="3.5" fill="{BADGE_GREEN}"/>')
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{"".join(parts)}</svg>'
+        write_tray("clock", svg, f"<img>{os.path.join(RUNDIR, 'clock.svg')}</img><click>pine-quick nc</click><tool></tool>")
+        return
     pad = 18
     inner = max(text_width(d, 12), text_width(t, 13))
     w, h = inner + 2 * pad, 40
@@ -258,10 +269,24 @@ def panel_plugins():
     return found
 
 
+def tray_edge():
+    """(edge, side, gap, rounded) where the pop-ups open: layout.py. Taskbar at the bottom by default."""
+    try:
+        import layout
+        return layout.tray_edge(layout.current(S.load_config()))
+    except Exception:
+        return "bottom", "right", 0, False
+
+
 # ================================================================ pop-up look
 def css():
     mode, accent, _ = S.look()
     p = S.theme.colors(mode, accent)
+    _edge, _side, _gap, rounded = tray_edge()
+    # on the taskbar the free corner is rounded (5 px); a floating pop-up is rounded all around
+    panel_look = ("border: 1px solid %s; border-radius: 12px;" % p["line"] if rounded else
+                  "border-top: 1px solid %s; border-left: 1px solid %s; border-radius: 5px 0 0 0;" % (p["line"], p["line"]))
+    foot_radius = "0 0 11px 11px" if rounded else "0"
     return f"""
 /* Like Pine Settings (theme.SETTINGS_LOOK): the Settings window color, cards without frames,
    buttons, accent-tinted icons, bold headings, the same switches and sliders.
@@ -270,9 +295,8 @@ def css():
    is see-through so the rounded corner shows (solid when there is no compositor). */
 #pine-quick {{ background-color: transparent; color: {p['fg']}; border: none; }}
 #pine-quick.solid {{ background-color: {p['surface']}; }}
-#pine-quick .panel {{ background-color: {p['surface']}; border-top: 1px solid {p['line']};
-  border-left: 1px solid {p['line']}; border-radius: 5px 0 0 0; }}
-#pine-quick .panel > .foot:last-child {{ border-radius: 0; }}
+#pine-quick .panel {{ background-color: {p['surface']}; {panel_look} }}
+#pine-quick .panel > .foot:last-child {{ border-radius: {foot_radius}; }}
 #pine-quick scale trough, #pine-quick scale highlight, #pine-quick scale slider {{ border-radius: 5px; }}
 /* switch: the same as in Pine Settings (a 5 px track, a light square knob; accent track when on) */
 #pine-quick switch {{ min-width: 46px; min-height: 26px; border-radius: 5px; border: none; box-shadow: none;
@@ -444,23 +468,27 @@ class Popup(Gtk.Window):
 
     @staticmethod
     def corner(w, h):
-        """(x, y) that puts a w x h pop-up in the bottom right corner of the work area (right
-        on the taskbar and the screen's right edge)."""
+        """(x, y) that puts a w x h pop-up in the corner of the work area where the status icons
+        are: bottom right on the taskbar (the default), or top right under the menu bar
+        (desktop layout, layout.py)."""
         disp = Gdk.Display.get_default()
         mon = disp.get_primary_monitor() or disp.get_monitor(0)
         wa = mon.get_workarea()
-        return wa.x + wa.width - w, wa.y + wa.height - h
+        edge, _side, gap, _round = tray_edge()
+        y = wa.y + gap if edge == "top" else wa.y + wa.height - h - gap
+        return wa.x + wa.width - w - gap, y
 
     def place(self, resize=False):
         _, nat = self.get_preferred_size()
         w = max(nat.width, self.get_size_request()[0])
         x, y = self.corner(w, nat.height)
+        dy = -self.dy if tray_edge()[0] == "top" else self.dy      # animations start away from the bar
         if resize:
             if self.get_mapped():
                 # size and place in one request: as two, the bottom edge jumps for a frame
-                self.get_window().move_resize(x, y + self.dy, w, nat.height)
+                self.get_window().move_resize(x, y + dy, w, nat.height)
             self.resize(w, nat.height)
-        self.move(x, y + self.dy)
+        self.move(x, y + dy)
         return nat.height
 
     def keep_anchored(self, *_):
@@ -1534,11 +1562,17 @@ class QuickApp(Gtk.Application):
 
     # ---- taskbar buttons
     def refresh_panel(self, which):
+        try:
+            import layout
+            if layout.modern(layout.current(S.load_config())):
+                return              # Pine Bar draws its own status: no xfce4 panel to refresh (the call would hang)
+        except Exception:
+            pass
         if not self.plugins.get(which):
             self.plugins = panel_plugins()
         name = self.plugins.get(which)
         if name:
-            S.spawn(["xfce4-panel", f"--plugin-event={name}:refresh:bool:true"])
+            S.spawn(["/usr/libexec/pine-panelctl", "event", f"{name}:refresh:bool:true"])
 
     def update_status(self):
         debounce(self, "status", 250, lambda: bg(render_status, lambda _r: self.refresh_panel("status")))

@@ -31,7 +31,7 @@ DEFAULT_ACCENT = "#3ccf7d"
 DEFAULT_MODE = "dark"
 # Raise when the generated themes change: users with their own accent color have their own
 # copy (~/.local/share/themes), which sign-in then writes again (pine-settings --apply)
-THEME_VERSION = 8     # 2: see-through selection box, title bar buttons like the frames
+THEME_VERSION = 10   # 2: see-through selection box, title bar buttons like the frames
                         # 3: picom: corner pop-ups, no desktop search box
                         # 4: notifications like Pine Settings; picom: Quick Settings animate themselves
 
@@ -64,6 +64,56 @@ PALETTES = {
         "titlebtn_backdrop": "#eaedeb", "glyph": "#14201b", "glyph_backdrop": "#8c9692",
     },
 }
+
+# ---------------------------------------------------------------- styles
+# A style is how things are shaped and filled; dark / light mode and the accent color work in both.
+#   pine   the original Pine look: flat, 5 px corners
+#   glass  Liquid Glass, like iOS and macOS: see-through surfaces blurred behind (when the compositor can
+#          blur: with a GPU), big soft corners, thin light edges, a soft glow of light on the top edge
+STYLES = ("pine", "glass")
+STYLE_RADIUS = {"pine": 5, "glass": 6}       # glass: small corners, flat and modern
+GLASS_TINT = {"dark": (22, 28, 40), "light": (246, 249, 255)}
+
+
+def saved_style():
+    """The saved style, "pine" or "glass" (~/.config/pine/settings.json)."""
+    try:
+        with open(os.path.join(_config_dir(), "pine", "settings.json")) as f:
+            style = json.load(f).get("style")
+    except (OSError, ValueError, AttributeError):
+        return "pine"
+    return style if style in STYLES else "pine"
+
+
+from barcfg import soft_gl  # noqa: E402  (shared with the Modern bar)
+
+
+def glass_surfaces(mode):
+    """Palette entries of Liquid Glass: the tint of the mode at different opacities. (Window, view and
+    raised stay solid here: GTK 3 apps cannot be see-through; GTK 4 gets its own, see adw().)"""
+    r, g, b = GLASS_TINT.get(mode, GLASS_TINT["dark"])
+    dark = mode != "light"
+    more = .24 if soft_gl() else 0              # no blur behind: be denser so text stays readable
+    a = lambda x: f"rgba({r}, {g}, {b}, {min(.97, x + more):.2f})"   # noqa: E731
+    edge = "rgba(255, 255, 255, 0.16)" if dark else "rgba(0, 0, 0, 0.09)"
+    return {"surface": a(.62), "popover": a(.86), "sidebar": a(.46), "dialog": a(.90), "panel": a(.70),
+            "card": f"rgba(255, 255, 255, {.08 if dark else .5})",
+            "card_hover": f"rgba(255, 255, 255, {.13 if dark else .7})",
+            "line": edge, "panel_line": edge,
+            "btn": f"rgba(255, 255, 255, {.12 if dark else .55})",
+            "btn_hover": f"rgba(255, 255, 255, {.2 if dark else .75})",
+            "btn_press": f"rgba(255, 255, 255, {.28 if dark else .9})",
+            "window": a(.60), "view": a(.42)}
+
+
+def shape_css(css):
+    """The corners of the style: every 5 px corner of the Pine look becomes the style's radius."""
+    r = STYLE_RADIUS[saved_style()]
+    if r == 5:
+        return css
+    return re.sub(r"border(?:-[a-z]+){0,2}-radius:[^;}]*",
+                  lambda m: m.group(0).replace("5px", f"{r}px"), css)
+
 
 GTK3_TEMPLATE = Template("""\
 /* $gtk_theme: Pine OS colors on top of $base_theme ($mode mode, accent $accent).
@@ -141,6 +191,9 @@ headerbar .title { font-weight: bold; }
    so it shows what the mouse is on */
 .xfce4-panel.background { background-color: $panel; border-top: 1px solid $panel_line; }
 .xfce4-panel button { border-radius: 5px; transition: none; }
+.xfce4-panel button:checked, .xfce4-panel button:active, .xfce4-panel #whiskermenu-button:checked {
+  background-color: $panel_hover; background-image: none; border-color: transparent; box-shadow: none; outline: none;
+}
 .xfce4-panel button:hover, .xfce4-panel button:hover:not(:checked):not(:active),
 .xfce4-panel .tasklist button:hover, .xfce4-panel #docklike-plugin button:hover, .xfce4-panel #whiskermenu-button:hover {
   background-color: $panel_hover; background-image: none; border-color: transparent; box-shadow: none;
@@ -308,12 +361,9 @@ mark-wmwin-focused = true;
 mark-ovredir-focused = true;
 
 shadow = true;
-shadow-radius = 18;
-shadow-opacity = 0.32;
-shadow-offset-x = -16;
-shadow-offset-y = -12;
-corner-radius = 5;
-fading = false;
+$shadow
+corner-radius = $radius;
+fading = false;$blur
 
 rules = (
   # Every app window. (A rule, because picom 12 ignores animations outside of rules once there
@@ -331,12 +381,12 @@ rules = (
   { match = "_NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_VERT' && _NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_HORZ'";
     corner-radius = 0; },
   { match = "window_type = 'menu' || window_type = 'dropdown_menu' || window_type = 'popup_menu' || window_type = 'tooltip' || window_type = 'combo'";
-    corner-radius = 5;$menu_anim },
-  { match = "window_type = 'notification'"; corner-radius = 5;$notify_anim },$extra_rules
+    corner-radius = $radius;$menu_anim },
+  { match = "window_type = 'notification'"; corner-radius = $radius;$notify_anim },$extra_rules
   # Start menu, Quick Settings and the notification center: they rise from the taskbar.
   # Quick Settings and the notification center sit in the corner, on the taskbar and the
   # screen edge: they draw their one rounded corner themselves (no picom corners or shadow)
-  { match = "class_g = 'Wrapper-2.0'"; corner-radius = 5;$start_anim },
+  { match = "class_g = 'Wrapper-2.0'"; corner-radius = $radius;$start_anim },
   # (they fade and rise themselves, in step with their content: no compositor animation, which
   # would fight with them and replay on every size change)
   { match = "class_g = 'Pine-quick'"; corner-radius = 0; shadow = false; animations = (); },
@@ -345,7 +395,7 @@ rules = (
     animations = ( { triggers = ["open", "show", "close", "hide"]; opacity = 1; } ); },
   # Typing on the desktop still selects the matching icon (like Windows), but Nemo's search
   # box would pop up over the clock in the bottom right corner: it is kept invisible
-  { match = "class_g = 'Nemo-desktop' && window_type = 'combo'"; opacity = 0; shadow = false; animations = (); },
+  { match = "class_g = 'Nemo-desktop' && window_type = 'combo'"; opacity = 0; shadow = false; animations = (); },$glass_rules
 );
 """)
 
@@ -424,6 +474,8 @@ SMOOTH_EXTRA = "".join((
     _soft("window_type = 'dock'", 0.55, 0.25, dy=52),
     _soft("class_g = 'Pine-switcher'", 0.34, 0.16, scale=0.86, move=SPRING),
     _soft("class_g = 'Pine-emoji'", 0.38, 0.18, scale=0.96, dy=40),
+    # the Modern bar's launcher rises from the bar, like the Start menu of the Classic one
+    _soft("class_g = 'Pine-bar' && window_type = 'popup_menu'", 0.38, 0.2, scale=0.94, dy=48),
 ))
 
 # Smooth only: hover, press and switch changes inside apps fade instead of jumping
@@ -467,12 +519,28 @@ ANIMS = {
 }
 
 
+STYLE_PICOM = {
+    "pine": {"radius": 5, "blur": "", "glass_rules": "",
+             "shadow": "shadow-radius = 18;\nshadow-opacity = 0.32;\nshadow-offset-x = -16;\nshadow-offset-y = -12;"},
+    # Blur needs picom's GPU backend; on the plain one picom just says so and goes on without it.
+    "glass": {"radius": 6,
+              "blur": '\nblur-method = "dual_kawase";\nblur-strength = 8;',
+              "shadow": "shadow-radius = 30;\nshadow-opacity = 0.32;\nshadow-offset-x = -30;\nshadow-offset-y = -22;",
+              "glass_rules": """
+  # Liquid Glass: what is see-through is blurred behind
+  { match = "class_g *= 'org.pineos' || class_g = 'Pine-quick' || class_g = 'Wrapper-2.0' || class_g = 'Pine-switcher' || class_g = 'Pine-emoji' || class_g = 'Pine-auth' || window_type = 'dock' || window_type = 'menu' || window_type = 'popup_menu' || window_type = 'dropdown_menu' || window_type = 'notification' || window_type = 'tooltip'";
+    blur-background = true; },
+  # (the wallpaper itself is never blurred)
+  { match = "window_type = 'desktop'"; blur-background = false; },"""},
+}
+
+
 def picom_conf(mode="smooth"):
     if mode is True:                                   # (older callers: animations on / off)
         mode = "smooth"
     elif mode is False:
         mode = "off"
-    return PICOM_TEMPLATE.substitute(ANIMS[mode], state=mode)
+    return PICOM_TEMPLATE.substitute(dict(ANIMS[mode], **STYLE_PICOM[saved_style()]), state=mode)
 
 
 def restart_picom():
@@ -611,6 +679,8 @@ def colors(mode, accent, custom=None):
     own = saved_custom(mode) if custom is None else custom
     if own:
         p.update(custom_surfaces(mode, own))
+    if saved_style() == "glass":
+        p.update({k: v for k, v in glass_surfaces(mode).items() if k not in ("window", "view")})
     r, g, b = rgb(accent)
     p.update(mode=mode, accent=accent, accent_dark=darker(accent), on_accent=on_accent(accent),
              accent_soft=f"rgba({r}, {g}, {b}, {0.16 if mode == 'dark' else 0.20})",
@@ -622,8 +692,33 @@ def colors(mode, accent, custom=None):
     return p
 
 
+def _layout():
+    """(layout module, the saved desktop layout): macOS-style / Windows-style (layout.py)."""
+    import layout
+    return layout, layout.current()
+
+
+def glass_gtk3(mode):
+    """GTK 3 under Liquid Glass: the taskbar, menus and the Start menu see through, thin light edges."""
+    p = colors(mode, DEFAULT_ACCENT)
+    dark = mode != "light"
+    hi = "rgba(255, 255, 255, 0.14)" if dark else "rgba(255, 255, 255, 0.8)"
+    return f"""
+/* fluid glass */
+menu, .menu, popover, .popover {{ background-color: {p['popover']}; border: 1px solid {p['line']};
+  box-shadow: inset 0 1px {hi}; }}
+#whiskermenu-window {{ background-color: {p['popover']}; box-shadow: inset 0 1px {hi}; }}
+.xfce4-panel.background {{ box-shadow: inset 0 1px {hi}; }}
+"""
+
+
 def gtk3_css(mode=DEFAULT_MODE, accent=DEFAULT_ACCENT):
-    return GTK3_TEMPLATE.substitute(colors(mode, accent)) + (SMOOTH_GTK3 if motion_now() == "smooth" else "")
+    p = colors(mode, accent)
+    lm, lay = _layout()
+    css = shape_css(GTK3_TEMPLATE.substitute(p) + lm.panel_css(p, lay))
+    if saved_style() == "glass":
+        css += shape_css(glass_gtk3(mode))
+    return css + (SMOOTH_GTK3 if motion_now() == "smooth" else "")
 
 
 # GTK 4 / libadwaita colors: Pine's own apps load them as app CSS (look.py); every other
@@ -644,6 +739,11 @@ def adw(mode=DEFAULT_MODE):
     """The libadwaita colors of a mode, with the person's own window and text colors."""
     v = dict(ADW.get(mode, ADW["dark"]))
     own = saved_custom(mode)
+    if saved_style() == "glass":
+        g = glass_surfaces(mode)
+        v.update(window=g["window"], view=g["view"], sidebar=g["sidebar"], card=g["card"], popover=g["popover"],
+                 dialog=g["dialog"])
+        own = None
     if own:
         s = custom_surfaces(mode, own)
         v.update(window=s["bg"], fg=s["fg"], view=s["base"], sidebar=s["sidebar"], card=s["card"],
@@ -708,6 +808,21 @@ def gtk4_titlebuttons(mode=DEFAULT_MODE):
     (libadwaita draws a round shade on the glyph; here the button itself is the grey
     5 px square and the glyph comes from the Pine icon theme)."""
     p = colors(mode, DEFAULT_ACCENT)
+    if _layout()[1]["buttons"] == "left":      # macOS traffic lights: red, yellow, green dots
+        return f"""\
+windowcontrols > button, headerbar.default-decoration windowcontrols > button,
+windowcontrols > button:hover, windowcontrols > button:active {{
+  min-width: 0; min-height: 0; padding: 0; margin: 0 4px; box-shadow: none; background: none; border-radius: 99px;
+}}
+windowcontrols > button > image {{
+  padding: 0; min-width: 13px; min-height: 13px; border-radius: 99px; box-shadow: none; -gtk-icon-size: 8px;
+  color: transparent; background-color: #ff5f57;
+}}
+windowcontrols > button.minimize > image {{ background-color: #febc2e; }}
+windowcontrols > button.maximize > image {{ background-color: #28c840; }}
+windowcontrols > button:hover > image {{ color: rgba(0, 0, 0, 0.55); }}
+window:backdrop windowcontrols > button > image {{ background-color: {p['titlebtn_backdrop']}; color: transparent; }}
+"""
     return f"""\
 windowcontrols > button, headerbar.default-decoration windowcontrols > button,
 windowcontrols > button:hover, windowcontrols > button:active {{
@@ -724,6 +839,30 @@ window:backdrop windowcontrols > button > image {{ background-color: {p['titlebt
 """
 
 
+def glass_gtk4(mode):
+    """GTK 4 / libadwaita under Liquid Glass: see-through windows, a light edge, a glow on top, soft shadows."""
+    dark = mode != "light"
+    edge = "rgba(255, 255, 255, 0.18)" if dark else "rgba(0, 0, 0, 0.10)"
+    hi = "rgba(255, 255, 255, 0.16)" if dark else "rgba(255, 255, 255, 0.85)"
+    return f"""
+/* fluid glass */
+window.csd:not(.maximized):not(.fullscreen):not(.tiled) {{
+  box-shadow: 0 0 0 1px {edge}, 0 18px 50px rgba(0, 0, 0, {0.38 if dark else 0.22}); }}
+headerbar {{ background-color: transparent; box-shadow: inset 0 -1px {edge}; }}
+button:not(.suggested-action):not(.destructive-action):not(.flat):not(.titlebutton) {{ box-shadow: inset 0 1px {hi}; }}
+.card, list.boxed-list, .pine-usercard {{ box-shadow: inset 0 0 0 1px {edge}, inset 0 1px {hi}; }}
+popover > contents, dialog.floating sheet, .osd {{ box-shadow: 0 0 0 1px {edge}, inset 0 1px {hi},
+  0 12px 36px rgba(0, 0, 0, {0.35 if dark else 0.18}); }}
+.navigation-sidebar > row:selected, row.activatable:selected {{ box-shadow: inset 0 1px {hi}; }}
+"""
+
+
+def gtk4_shape(mode=DEFAULT_MODE):
+    """GTK4_SHAPE (and the glass extras) for the saved style."""
+    css = shape_css(GTK4_SHAPE)
+    return css + (shape_css(glass_gtk4(mode)) if saved_style() == "glass" else "")
+
+
 def gtk4_css(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
     """~/.config/gtk-4.0/gtk.css: the colors of the current mode (Pine Settings rewrites the
     file when the mode or accent changes; apps show it after they restart).
@@ -733,7 +872,7 @@ def gtk4_css(accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
             "   Generated by Pine Settings (theme.py) - changes made here are replaced there.\n"
             "   Delete this file to use the plain GNOME colors. */\n"
             f":root {{\n{adw_vars(accent, mode)}}}\n"
-            + GTK4_SHAPE + gtk4_titlebuttons(mode) + (SMOOTH_GTK4 if motion_now() == "smooth" else ""))
+            + gtk4_shape(mode) + shape_css(gtk4_titlebuttons(mode)) + (SMOOTH_GTK4 if motion_now() == "smooth" else ""))
 
 
 def write_gtk4(path, accent=DEFAULT_ACCENT, mode=DEFAULT_MODE):
@@ -814,6 +953,14 @@ NOTIFY_TEMPLATE = Template("""\
 """)
 
 
+def glass_notify(mode):
+    """Pop-up notifications under Liquid Glass: a thin light edge, a glow on top, a soft shadow."""
+    dark = mode != "light"
+    hi = "rgba(255, 255, 255, 0.16)" if dark else "rgba(255, 255, 255, 0.85)"
+    return (f"#XfceNotifyWindow {{ box-shadow: inset 0 1px {hi}, 0 10px 30px rgba(0, 0, 0, {0.30 if dark else 0.16}); }}\n"
+            f"#XfceNotifyWindow button {{ box-shadow: inset 0 1px {hi}; }}\n")
+
+
 def write_themes(base_dir, accent=DEFAULT_ACCENT):
     """Write the Pine-Dark and Pine-Light GTK themes into base_dir."""
     for mode in PALETTES:
@@ -824,7 +971,7 @@ def write_themes(base_dir, accent=DEFAULT_ACCENT):
             f.write(gtk3_css(mode, accent))
         os.makedirs(os.path.join(d, "xfce-notify-4.0"), exist_ok=True)
         with open(os.path.join(d, "xfce-notify-4.0", "gtk.css"), "w") as f:
-            f.write(NOTIFY_TEMPLATE.substitute(p))
+            f.write(shape_css(NOTIFY_TEMPLATE.substitute(p) + (glass_notify(mode) if saved_style() == "glass" else "")))
         with open(os.path.join(d, "index.theme"), "w") as f:
             f.write(f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName={p['gtk_theme']}\n"
                     f"Comment=Pine OS, {mode} mode\nEncoding=UTF-8\n\n"
@@ -890,7 +1037,9 @@ def _apply(mode, accent, restart_panel):
         pass
     _xset("xsettings", "/Net/IconThemeName", p["icon_theme"])
     _xset("xfce4-panel", "/panels/dark-mode", p["panel_dark"], "bool")
-    _xset("xfwm4", "/general/theme", p["gtk_theme"])   # window frames: Pine-Dark / Pine-Light
+    # window frames (Pine-Dark / Pine-Light, or the -Mac ones), button order, pop-up notification place
+    lm, lay = _layout()
+    lm.apply_wm(p["gtk_theme"], lay)
     _xset("xfce4-notifyd", "/theme", p["gtk_theme"])  # pop-up notifications
     # Apps reload their theme only when its name changes, so for a new accent color in
     # the same mode, switch to the plain Adwaita variant for a moment first.
@@ -905,7 +1054,15 @@ def _apply(mode, accent, restart_panel):
     _docklike(accent)
     if restart_panel:
         # The docklike plugin reads its color only when it starts
-        subprocess.Popen(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _layout()[0].restart_panel()
+
+
+def apply_style():
+    """Apply the saved style (Pine or Liquid Glass) to the whole desktop: compositor (corners, blur,
+    shadows), the GTK themes, GTK 4 apps and the taskbar."""
+    apply_animations(motion_now())
+    mode, accent = saved()
+    apply(mode, accent)
 
 
 def saved():

@@ -203,7 +203,32 @@ def button(v, kind, state, s):
     return surf
 
 
-def build(name, variant, s):
+MAC_W, MAC_DOT = 28, 13           # macOS traffic lights: image width, dot size
+MAC_COLORS = {"close": (255, 95, 87), "hide": (254, 188, 46), "maximize": (40, 200, 64),
+              "maximize-toggled": (40, 200, 64)}
+
+
+def mac_button(v, kind, state, s):
+    """A colored dot (red close, yellow minimise, green maximise), grey when the window is not
+    active, with its symbol while the mouse is over it."""
+    surf, cr = canvas(MAC_W, TITLE_H, s, v["bg"])
+    rect(cr, 0, 0, MAC_W, 1, v["outline"]["inactive" if state == "inactive" else "active"])
+    if kind in MAC_COLORS:
+        cx, cy = MAC_W / 2, TITLE_H / 2 + 0.5
+        r, g, b = MAC_COLORS[kind]
+        if state == "inactive":
+            r, g, b = v["circle"]["prelight"][:3]
+        elif state == "pressed":
+            r, g, b = (round(c * 0.75) for c in (r, g, b))
+        color(cr, (r, g, b, 255))
+        cr.arc(cx, cy, MAC_DOT / 2, 0, 2 * math.pi)
+        cr.fill()
+        if state in ("prelight", "pressed"):
+            glyph(cr, kind, cx, cy, 5, 1.2, (0, 0, 0, 140))
+    return surf
+
+
+def build(name, variant, s, mac=False):
     v = VARIANTS[variant]
     out = os.path.join(ROOT, name, "xfwm4")
     os.makedirs(out, exist_ok=True)
@@ -225,10 +250,10 @@ def build(name, variant, s):
     for kind in ("close", "hide", "maximize", "maximize-toggled", "menu", "shade",
                  "shade-toggled", "stick", "stick-toggled"):
         for st in ("active", "inactive", "prelight", "pressed"):
-            save(button(v, kind, st, s), f"{out}/{kind}-{st}.png")
+            save((mac_button if mac else button)(v, kind, st, s), f"{out}/{kind}-{st}.png")
     with open(f"{out}/themerc", "w") as f:
         f.write(THEMERC.format(variant=variant.lower(), text_a=v["text"][0], text_i=v["text"][1],
-                               button_offset=6 * s, title_v=s, shadow_y=2 * s))
+                               button_offset=(10 if mac else 6) * s, title_v=s, shadow_y=2 * s))
     print(f"{name}: {len(os.listdir(out))} files in {os.path.relpath(out)}")
 
 
@@ -236,3 +261,6 @@ if __name__ == "__main__":
     for variant in VARIANTS:
         build(f"Pine-{variant}", variant, 1)
         build(f"Pine-{variant}-hdpi", variant, 2)
+        # the macOS-style window buttons (layout.py picks these when the buttons are on the left)
+        build(f"Pine-{variant}-Mac", variant, 1, mac=True)
+        build(f"Pine-{variant}-Mac-hdpi", variant, 2, mac=True)

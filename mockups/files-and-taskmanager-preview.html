@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pine OS – Files and Task Manager preview</title>
+<style>
+:root{--bg:#0b1215;--base:#0f171b;--raised:#111a1e;--fg:#f2f4f3;--fg2:#c9d3ce;--muted:#8a9a93;--line:rgba(255,255,255,.08);
+--hover:rgba(255,255,255,.07);--acc:#3ccf7d;--soft:color-mix(in srgb,var(--acc) 16%,transparent)}
+*{box-sizing:border-box}body{margin:0;background:#05090b;color:var(--fg);font:13px Inter,"Segoe UI",system-ui,sans-serif;padding:24px}
+h1{font-size:15px;font-weight:600;margin:0 0 4px}p.sub{color:var(--muted);margin:0 0 16px}
+.switch{display:flex;gap:8px;margin-bottom:16px}.switch button{background:var(--raised);color:var(--fg2);border:1px solid var(--line);border-radius:5px;padding:7px 16px;cursor:pointer;font:inherit}
+.switch button.on{background:var(--soft);color:var(--fg);border-color:var(--acc)}
+.win{width:1100px;max-width:100%;height:660px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 20px 60px #000a}
+.win.on{display:flex}
+.title{height:40px;display:flex;align-items:center;padding:0 8px;gap:8px;border-bottom:1px solid var(--line);flex:none}
+.wc{margin-left:auto;display:flex;gap:10px}.wc i{width:24px;height:24px;border-radius:5px;background:#242b2e;display:block;position:relative}
+.wc i:after{content:"";position:absolute;left:7px;top:11px;width:10px;height:1.5px;background:#f2f4f3}
+.wc i:nth-child(2):after{top:7px;height:10px;width:10px;background:none;border:1.5px solid #f2f4f3}
+.wc i:nth-child(3):after{transform:rotate(45deg);left:6px;width:12px;box-shadow:none}
+.tab{background:var(--base);border:1px solid var(--line);border-radius:5px;padding:6px 14px;display:flex;gap:8px;align-items:center}
+.plus{color:var(--muted);padding:0 8px;font-size:16px}
+.btn{background:none;border:0;color:var(--fg2);padding:6px 10px;border-radius:5px;font:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{background:var(--hover);color:var(--fg)}.btn.on{background:var(--soft);color:var(--fg)}
+.btn.dim{opacity:.4;pointer-events:none}
+.nav{display:flex;gap:4px;align-items:center;padding:8px 10px 2px}
+.path{flex:1;background:rgba(255,255,255,.06);border-radius:5px;height:34px;display:flex;align-items:center;padding:0 4px;gap:2px;margin:0 6px}
+.path span.sep{color:var(--muted)}
+.search{width:200px;height:34px;border-radius:5px;background:var(--raised);border:1px solid var(--line);color:var(--muted);padding:0 12px;display:flex;align-items:center}
+.cmd{display:flex;gap:2px;padding:4px 10px 8px;align-items:center;border-bottom:1px solid var(--line)}
+.vsep{width:1px;height:20px;background:var(--line);margin:0 6px}.grow{flex:1}
+.body{display:flex;flex:1;min-height:0}
+.side{width:250px;border-right:1px solid var(--line);padding:6px 0;overflow:auto;flex:none}
+.side .item{display:flex;gap:12px;align-items:center;height:36px;padding:0 10px;margin:1px 6px;border-radius:5px;color:var(--fg2);cursor:pointer}
+.side .item:hover{background:var(--hover)}
+.side .item.sel{background:var(--soft);color:var(--fg);box-shadow:inset 3px 0 0 var(--acc)}
+.side .head{height:30px;padding:0 16px;margin-top:8px;font-weight:600;font-size:12px;color:var(--muted);display:flex;align-items:center}
+.ico{width:18px;height:18px;border-radius:4px;flex:none;display:inline-block}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--base)}
+table{border-collapse:collapse;width:100%}th{font-weight:500;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--base)}
+td{padding:8px 12px;color:var(--fg2)}tbody tr:hover{background:rgba(255,255,255,.04)}tbody tr.sel{background:var(--soft)}
+td.n{display:flex;gap:10px;align-items:center;color:var(--fg)}
+.scroll{flex:1;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,110px);gap:6px;padding:14px}.grid .g{text-align:center;padding:10px 4px;border-radius:5px;cursor:pointer;color:var(--fg2)}
+.grid .g:hover{background:var(--hover)}.grid .g.sel{background:var(--soft)}.grid .ico{width:56px;height:56px;margin:0 auto 6px;display:block;border-radius:8px}
+.pane{width:290px;border-left:1px solid var(--line);padding:18px;flex:none;background:var(--base)}
+.pane .big{height:140px;display:flex;align-items:center;justify-content:center}.pane .big .ico{width:90px;height:90px;border-radius:12px}
+.pane h3{margin:10px 0 4px;font-size:16px}.pane div.d{color:var(--muted);line-height:1.7}
+.status{padding:5px 14px;color:var(--muted);border-top:1px solid var(--line);flex:none}
+.folder{background:linear-gradient(#f6c453,#e0a52b)}.doc{background:#dfe6ea}.img{background:linear-gradient(135deg,#3aa0ff,#2a6fd6)}.music{background:linear-gradient(#ff8a65,#e0527a)}
+.vid{background:linear-gradient(#a06bff,#6a3fd8)}.dl{background:linear-gradient(#2ad1a3,#18a37e)}.pc{background:linear-gradient(#5cc8ff,#2a84c8)}.drv{background:#7d8b93}.trash{background:#6c7a82}.zip{background:linear-gradient(#d8a35a,#9b5d2a)}.lua{background:#cfd6da}
+/* task manager */
+.tm .side{width:230px;display:flex;flex-direction:column;padding:6px}
+.tm.compact .side{width:56px}.tm.compact .side span.t{display:none}
+.tm .side .item{margin:1px 0}
+.tm .page{display:none;flex:1;flex-direction:column;min-width:0}.tm .page.on{display:flex}
+.bar{display:flex;align-items:center;padding:14px 18px 8px}.bar b{font-size:19px;flex:1}
+th.h{text-align:right}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.h1{background:color-mix(in srgb,var(--acc) 10%,transparent)}.h2{background:color-mix(in srgb,var(--acc) 24%,transparent)}.h3{background:color-mix(in srgb,var(--acc) 42%,transparent)}
+.kid td:first-child{padding-left:46px}.arr{display:inline-block;width:14px;color:var(--muted);transition:transform .12s;cursor:pointer}.open .arr{transform:rotate(90deg)}
+.tm .search{margin:0 auto;width:420px}
+.perf{display:flex;flex:1;min-height:0}.tiles{width:262px;border-right:1px solid var(--line);padding:6px 0}
+.tile{display:flex;gap:12px;padding:10px 12px;margin:2px 8px;border-radius:5px;cursor:pointer}.tile:hover{background:var(--hover)}.tile.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+.tile canvas{width:90px;height:44px}.tile small{color:var(--muted);display:block}
+.detail{flex:1;padding:16px 24px;min-width:0}.detail h2{margin:0;font-size:26px}.detail .top{display:flex;justify-content:space-between;align-items:baseline}
+.detail canvas{width:100%;height:250px;display:block;margin:6px 0 14px}.cap{color:var(--muted)}
+.stats{display:flex;gap:40px;flex-wrap:wrap}.stats div small{display:block;color:var(--muted)}.stats div b{font-size:22px;font-weight:600}
+.card{display:none;padding:30px;color:var(--muted)}
+.note{margin-top:14px;color:var(--muted);max-width:1100px}
+</style></head><body>
+<h1>Pine Files &amp; Pine Task Manager – preview</h1>
+<p class="sub">Static mock-up of the two new apps (colors and shapes from Pine's theme). Click around: sidebar, views, tabs, expand arrows.</p>
+<div class="switch"><button class="on" data-w="files">Files</button><button data-w="tm">Task Manager</button></div>
+
+<!-- ============ FILES ============ -->
+<div class="win on" id="files">
+  <div class="title"><div class="tab"><span class="ico folder" style="width:14px;height:14px"></span><span id="tabname">Home</span><span style="color:var(--muted)">✕</span></div><span class="plus">+</span><div class="wc"><i></i><i></i><i></i></div></div>
+  <div class="nav"><button class="btn dim">←</button><button class="btn dim">→</button><button class="btn">↑</button><button class="btn">⟳</button>
+    <div class="path" id="path"></div><div class="search">🔍&nbsp; Search Home</div></div>
+  <div class="cmd"><button class="btn">＋ New ▾</button><i class="vsep"></i><button class="btn">✂</button><button class="btn">⧉</button><button class="btn">📋</button><button class="btn">✎</button><button class="btn">🗑</button><i class="vsep"></i><button class="btn">⇅ Sort ▾</button><button class="btn" id="viewbtn">▦ View ▾</button><span class="grow"></span><button class="btn" id="detbtn">▥ Details</button></div>
+  <div class="body">
+    <div class="side" id="fside"></div>
+    <div class="main"><div class="scroll" id="flist"></div><div class="status" id="fstatus"></div></div>
+    <div class="pane" id="fpane" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ============ TASK MANAGER ============ -->
+<div class="win tm" id="tm">
+  <div class="title"><button class="btn" id="burger">☰</button><span style="margin-right:6px">Task Manager</span><div class="search">🔍&nbsp; Type a name, publisher, or PID to search</div><div class="wc"><i></i><i></i><i></i></div></div>
+  <div class="body">
+    <div class="side" id="tside"></div>
+    <div class="main" style="flex:1">
+      <div class="page on" id="p-processes">
+        <div class="bar"><b>Processes</b><button class="btn">＋ Run new task</button><button class="btn">⬤ End task</button><button class="btn">✕ Force quit</button><button class="btn">⋯</button></div>
+        <div class="scroll"><table id="proc"><thead><tr><th>Name</th><th class="h" style="width:110px">6%<br>CPU</th><th class="h" style="width:120px">48%<br>Memory</th><th class="h" style="width:110px">1%<br>Disk</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="page" id="p-performance"><div class="bar"><b>Performance</b></div>
+        <div class="perf"><div class="tiles" id="tiles"></div><div class="detail" id="detail"></div></div></div>
+      <div class="page" id="p-other"><div class="bar"><b id="otitle"></b></div><div class="card" style="display:block" id="otext"></div></div>
+    </div>
+  </div>
+</div>
+<p class="note">Task Manager pages in the app: Processes, Performance, App history, Startup apps, Users, Details, Services, Settings. Files: tabs, path bar, command bar, Quick access, This PC, Details pane, status bar. Real apps are GTK 4 (Pine Files, Pine Task Manager); this page only shows the layout.</p>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.switch button').forEach(b=>b.onclick=()=>{$$('.switch button').forEach(x=>x.classList.toggle('on',x==b));$$('.win').forEach(w=>w.classList.toggle('on',w.id==b.dataset.w));if(b.dataset.w=='tm')drawAll()});
+
+/* ---------- Files ---------- */
+const I=(c)=>`<span class="ico ${c}"></span>`;
+const side=[['Home','folder','Home'],['h','Quick access'],['Desktop','pc','Desktop'],['Downloads','dl','Downloads'],['Documents','doc','Documents'],['Pictures','img','Pictures'],['Music','music','Music'],['Videos','vid','Videos'],['h','This PC'],['File system','drv','/'],['Backup (D:)','drv','Backup'],['Recycle Bin','trash','Trash']];
+const data={
+Home:[['Desktop','folder','2026-11-24 18:51','File folder',''],['Downloads','dl','2026-11-22 04:12','File folder',''],['Documents','doc','2026-11-22 04:13','File folder',''],['Pictures','img','2026-11-22 04:12','File folder',''],['Music','music','2026-11-22 04:12','File folder',''],['Videos','vid','2026-11-22 04:12','File folder',''],['PineOS','folder','2026-11-24 18:16','File folder',''],['releases','folder','2026-11-22 03:44','File folder',''],['config.lua','lua','2026-11-24 20:16','Lua source file','4 KB'],['water.xml','doc','2026-11-24 18:54','XML document','12 KB']],
+Desktop:[['Pine Settings','pc','2026-11-24 12:00','Shortcut','1 KB'],['Notes.txt','doc','2026-11-23 09:10','Text document','2 KB']],
+Downloads:[['2723d2-LosSantosRiver2.0.zip','zip','2026-11-24 18:51','Archive','48.3 MB'],['pine_os_0.8.7_stable.iso','zip','2026-11-22 04:12','Disc image','2.5 GB'],['wallpaper.png','img','2026-11-21 21:00','PNG image','3.1 MB']],
+Documents:[['Plans','folder','2026-11-20 10:00','File folder',''],['Report.odt','doc','2026-11-19 16:30','Document','88 KB']],
+Pictures:[['Screenshots','folder','2026-11-24 11:00','File folder',''],['beach.jpg','img','2026-11-18 12:00','JPEG image','2.4 MB'],['logo.png','img','2026-11-17 08:20','PNG image','120 KB']],
+Music:[['Playlist','folder','2026-11-10 20:00','File folder',''],['song.mp3','music','2026-11-09 19:00','MP3 audio','5.2 MB']],
+Videos:[['clip.mp4','vid','2026-11-12 18:30','MP4 video','212 MB']],
+'/':[['bin','folder','2026-11-01 08:00','File folder',''],['etc','folder','2026-11-24 06:00','File folder',''],['home','folder','2026-11-20 14:00','File folder',''],['usr','folder','2026-11-01 08:00','File folder','']],
+Backup:[['Photos 2025','folder','2026-01-02 10:00','File folder',''],['archive.7z','zip','2026-01-03 11:00','Archive','1.2 GB']],
+Trash:[['old-notes.txt','doc','2026-11-23 17:00','Text document','1 KB']]};
+let cur='Home',view='details',pane=false,selName=null;
+function fside(){ $('#fside').innerHTML=side.map(s=>s[0]=='h'?`<div class="head">${s[1]}</div>`:`<div class="item ${s[2]==cur?'sel':''}" data-k="${s[2]}">${I(s[1])}${s[0]}</div>`).join('');
+ $$('#fside .item').forEach(e=>e.onclick=()=>{cur=e.dataset.k;selName=null;frender()})}
+function crumbs(){const nm=side.find(s=>s[2]==cur)[0];$('#path').innerHTML=cur=='Home'?'<button class="btn">⌂</button>':`<button class="btn">⌂</button><span class="sep">›</span><button class="btn">${nm}</button>`;$('#tabname').textContent=nm;}
+function frender(){fside();crumbs();const rows=data[cur]||[];
+ $('#flist').innerHTML=view=='details'?`<table><thead><tr><th>Name</th><th style="width:170px">Date modified</th><th style="width:150px">Type</th><th style="width:100px;text-align:right">Size</th></tr></thead><tbody>${rows.map(r=>`<tr data-n="${r[0]}" class="${r[0]==selName?'sel':''}"><td class="n">${I(r[1])}${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td style="text-align:right">${r[4]}</td></tr>`).join('')}</tbody></table>`
+ :`<div class="grid">${rows.map(r=>`<div class="g ${r[0]==selName?'sel':''}" data-n="${r[0]}">${I(r[1])}${r[0]}</div>`).join('')}</div>`;
+ $$('#flist [data-n]').forEach(e=>e.onclick=()=>{selName=e.dataset.n;frender()});
+ $('#fstatus').textContent=selName?'1 item selected':rows.length+' items';
+ const sel=rows.find(r=>r[0]==selName);
+ $('#fpane').innerHTML=sel?`<div class="big">${I(sel[1])}</div><h3>${sel[0]}</h3><div class="d">${sel[3]}<br>${sel[4]?sel[4]+'<br>':''}${sel[2]}</div>`:`<div class="big">${I('folder')}</div><h3>${side.find(s=>s[2]==cur)[0]}</h3><div class="d">${rows.length} items</div>`;
+ $('#fpane').style.display=pane?'block':'none';$('#detbtn').classList.toggle('on',pane);
+ $('#viewbtn').textContent=(view=='details'?'☰':'▦')+' View ▾'}
+$('#detbtn').onclick=()=>{pane=!pane;frender()};$('#viewbtn').onclick=()=>{view=view=='details'?'icons':'details';frender()};frender();
+
+/* ---------- Task manager ---------- */
+const ts=[['Processes','▤','processes'],['Performance','⌁','performance'],['App history','◷','other'],['Startup apps','⏻','other'],['Users','☺','other'],['Details','≣','other'],['Services','⚙','other']];
+let tpage='Processes';
+function tside(){ $('#tside').innerHTML=ts.map(t=>`<div class="item ${t[0]==tpage?'sel':''}" data-p="${t[0]}"><span>${t[1]}</span><span class="t">${t[0]}</span></div>`).join('')+'<div style="flex:1"></div><div class="item" data-p="Settings"><span>⚙</span><span class="t">Settings</span></div>';
+ $$('#tside .item').forEach(e=>e.onclick=()=>{tpage=e.dataset.p;tshow()})}
+const otxt={'App history':'Resource usage since 18:20: CPU time and disk per app (table).','Startup apps':'Name · Command · Status, with Enable / Disable buttons.','Users':'One row per user: processes, CPU, memory.','Details':'Every process: Name, PID, Status, User name, CPU, Memory, Command line. End task / Force quit.','Services':'Name · Description · Status, with Start / Stop / Restart.','Settings':'Update speed: High · Normal · Low · Paused.'};
+function tshow(){tside();const k=ts.find(t=>t[0]==tpage);const pg=k?k[2]:'other';$$('.tm .page').forEach(p=>p.classList.toggle('on',p.id=='p-'+pg));
+ if(pg=='other'){$('#otitle').textContent=tpage;$('#otext').textContent=otxt[tpage]}drawAll()}
+$('#burger').onclick=()=>$('#tm').classList.toggle('compact');
+const H=(v,s)=>s.filter(x=>v>=x).length;const cls=n=>n?'h'+n:'';
+const procs=[['Firefox','folder',[['firefox-esr · PID 2210',2.1,610],['Web Content · PID 2301',1.4,420],['Web Content · PID 2344',0.6,310]],'#ff8a3d'],['Pine Settings','pc',[],'#3ccf7d',0.2,150],['Terminal','pc',[],'#8a9a93',0.1,48],['Pine Files','folder',[],'#3ccf7d',0.4,96],['Xfce Panel','pc',[],'#8a9a93',0.3,64],['Pipewire','pc',[],'#8a9a93',0.1,30]];
+function prender(){const tb=$('#proc tbody');tb.innerHTML='';
+ procs.forEach((p,i)=>{const kids=p[2].length>1?p[2]:[];const cpu=kids.length?kids.reduce((a,k)=>a+k[1],0):p[4],mem=kids.length?kids.reduce((a,k)=>a+k[2],0):p[5];
+  const tr=document.createElement('tr');tr.innerHTML=`<td class="n"><span class="arr">${kids.length?'▸':''}</span><span class="ico" style="background:${p[3]}"></span>${p[0]}${kids.length?` (${kids.length})`:''}</td><td class="num ${cls(H(cpu,[1,10,40]))}">${cpu.toFixed(1)}%</td><td class="num ${cls(H(mem,[200,800,2048]))}">${mem.toFixed(0)} MB</td><td class="num">0 MB/s</td>`;
+  tb.appendChild(tr);let open=false,added=[];
+  if(kids.length)tr.querySelector('.arr').onclick=()=>{open=!open;tr.classList.toggle('open',open);
+   if(open){let after=tr;kids.forEach(k=>{const r=document.createElement('tr');r.className='kid';r.innerHTML=`<td class="n"><span class="ico" style="background:${p[3]};opacity:.5"></span>${k[0]}</td><td class="num ${cls(H(k[1],[1,10,40]))}">${k[1].toFixed(1)}%</td><td class="num ${cls(H(k[2],[200,800,2048]))}">${k[2]} MB</td><td class="num">0 MB/s</td>`;after.after(r);after=r;added.push(r)})}else{added.forEach(r=>r.remove());added=[]}}
+ })}
+prender();
+const res=[['CPU','cpu',v=>Math.round(v)+'%','Intel Core i5 · 8 cores',[['Utilization',v=>Math.round(v)+'%'],['Processes',()=>'214'],['Threads',()=>'1 982'],['Cores',()=>'8'],['Up time',()=>'0:04:12']]],
+['Memory','mem',v=>'3.8 / 8.0 GB ('+Math.round(v)+'%)','',[['In use',()=>'3.8 GB'],['Available',()=>'4.2 GB'],['Cached',()=>'1.9 GB'],['Total',()=>'8.0 GB']]],
+['Disk','disk',v=>'Active '+Math.round(v)+'%','',[['Active time',v=>Math.round(v)+'%'],['Read speed',v=>(v/10).toFixed(1)+' MB/s'],['Write speed',v=>(v/25).toFixed(1)+' MB/s']]],
+['Network','net',v=>'S '+(v/8).toFixed(0)+' R '+v.toFixed(0)+' KB/s','Ethernet',[['Send',v=>(v/8).toFixed(0)+' KB/s'],['Receive',v=>v.toFixed(0)+' KB/s']]]];
+const hist={};res.forEach(r=>hist[r[1]]=Array.from({length:60},()=>0));let rsel=0;
+const base={cpu:[10,25],mem:[46,3],disk:[4,20],net:[30,80]};
+function tick(){res.forEach(r=>{const k=r[1],h=hist[k],last=h[h.length-1]||base[k][0];let v=k=='mem'?base[k][0]+Math.sin(Date.now()/9000)*2:Math.max(0,Math.min(k=='net'?200:100,last+(Math.random()-.5)*base[k][1]));h.push(v);h.shift()});if($('#p-performance').classList.contains('on'))drawAll()}
+function line(cv,h,max){const dpr=devicePixelRatio||1,w=cv.clientWidth,hh=cv.clientHeight;cv.width=w*dpr;cv.height=hh*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);const acc='#3ccf7d';
+ c.strokeStyle='rgba(60,207,125,.9)';c.strokeRect(.5,.5,w-1,hh-1);c.strokeStyle='rgba(60,207,125,.16)';c.beginPath();for(let i=1;i<10;i++){c.moveTo(w*i/10,0);c.lineTo(w*i/10,hh)}for(let i=1;i<4;i++){c.moveTo(0,hh*i/4);c.lineTo(w,hh*i/4)}c.stroke();
+ const pts=h.map((v,i)=>[i*w/(h.length-1),hh-1-Math.min(v/max,1)*(hh-3)]);c.beginPath();c.moveTo(0,hh);pts.forEach(p=>c.lineTo(...p));c.lineTo(w,hh);c.fillStyle='rgba(60,207,125,.22)';c.fill();
+ c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=acc;c.lineWidth=1.5;c.stroke()}
+function drawAll(){const mx=k=>k=='net'?200:100;
+ $('#tiles').innerHTML=res.map((r,i)=>`<div class="tile ${i==rsel?'sel':''}" data-i="${i}"><canvas id="t${i}"></canvas><div><b>${r[0]}</b><small>${r[2](hist[r[1]].at(-1))}</small></div></div>`).join('');
+ const r=res[rsel],v=hist[r[1]].at(-1);
+ $('#detail').innerHTML=`<div class="top"><h2>${r[0]}</h2><span class="cap">${r[3]}</span></div><div class="cap">${['% Utilization','Memory usage','Active time','Throughput'][rsel]} over 60 seconds</div><canvas id="big"></canvas><div class="stats">${r[4].map(s=>`<div><small>${s[0]}</small><b>${s[1](v)}</b></div>`).join('')}</div>`;
+ $$('.tile').forEach(e=>e.onclick=()=>{rsel=+e.dataset.i;drawAll()});
+ res.forEach((q,i)=>{const c=$('#t'+i);if(c)line(c,hist[q[1]],mx(q[1]))});const b=$('#big');if(b)line(b,hist[r[1]],mx(r[1]))}
+for(let i=0;i<60;i++)tick();tside();setInterval(tick,1000);
+</script></body></html>

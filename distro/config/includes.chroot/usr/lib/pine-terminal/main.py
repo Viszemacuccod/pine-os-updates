@@ -47,6 +47,7 @@ def main():
     gi.require_version("Vte", "3.91")
     from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango, Vte
     import look
+    import theme
 
     def rgba(spec):
         c = Gdk.RGBA()
@@ -59,7 +60,9 @@ def main():
             self.win, self.pid = win, 0
             self.vte = Vte.Terminal(hexpand=True, vexpand=True, scrollback_lines=10000, audible_bell=False)
             self.vte.set_font(Pango.FontDescription("monospace 11"))
-            self.vte.set_colors(rgba("#e6ecea"), rgba("#0b1215"), None)
+            # Liquid Glass: the background is see-through (blurred behind with a graphics card)
+            glass = theme.saved_style() == "glass"
+            self.vte.set_colors(rgba("#e6ecea"), rgba("rgba(11, 18, 21, 0.62)" if glass else "#0b1215"), None)
             self.vte.set_color_cursor(rgba("#3ccf7d"))
             self.append(self.vte)
             self.append(Gtk.Scrollbar(orientation=Gtk.Orientation.VERTICAL, adjustment=self.vte.get_vadjustment()))
@@ -69,6 +72,37 @@ def main():
                                  GLib.SpawnFlags.SEARCH_PATH, None, None, -1, None, self.spawned)
             self.vte.connect("child-exited", lambda *_a: win.drop(self))
             self.vte.connect("window-title-changed", lambda *_a: win.retitle())
+            self.menu(win)
+
+        def menu(self, win):
+            """Right click: Copy and Paste (the two buttons on top of the window stay)."""
+            pop = Gtk.Popover(has_arrow=False, autohide=True)
+            pop.set_parent(self.vte)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            box.set_margin_top(4)
+            box.set_margin_bottom(4)
+            box.set_margin_start(4)
+            box.set_margin_end(4)
+            btns = []
+            for label, fn in ((_("Copy"), win.copy), (_("Paste"), win.paste)):
+                b = Gtk.Button(label=label, halign=Gtk.Align.FILL)
+                b.add_css_class("flat")
+                b.get_child().set_halign(Gtk.Align.START)
+                b.connect("clicked", lambda _b, fn=fn: (pop.popdown(), fn()))
+                box.append(b)
+                btns.append(b)
+            pop.set_child(box)
+
+            def pressed(g, _n, x, y):
+                btns[0].set_sensitive(self.vte.get_has_selection())      # nothing selected: nothing to copy
+                r = Gdk.Rectangle()
+                r.x, r.y, r.width, r.height = int(x), int(y), 1, 1
+                pop.set_pointing_to(r)
+                pop.popup()
+            click = Gtk.GestureClick(button=3)
+            click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)      # before Vte sees the click
+            click.connect("pressed", pressed)
+            self.vte.add_controller(click)
 
         def spawned(self, _vte, pid, error, *_a):
             if error:

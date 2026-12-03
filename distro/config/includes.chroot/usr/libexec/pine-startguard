@@ -8,10 +8,11 @@
 #    Not while Game mode is on, or after Settings > Personalization turned the desktop icons off.
 #   pine-startguard         watch (autostart)
 #   pine-startguard popup   Windows key: open the Start menu, restarting the taskbar first if the plugin is gone
-alive() { pgrep -u "$(id -u)" -f libwhiskermenu.so >/dev/null; }
+alive() { grep -q '"taskbar": "modern"' "$HOME/.config/pine/settings.json" 2>/dev/null && return 0   # no Start plugin to keep
+    pgrep -u "$(id -u)" -f libwhiskermenu.so >/dev/null; }
 fix() {
     pgrep -u "$(id -u)" -x xfce4-panel >/dev/null || return 1
-    xfce4-panel --restart >/dev/null 2>&1
+    /usr/libexec/pine-panelctl restart
     for _ in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; alive && return 0; done
     return 1
 }
@@ -23,7 +24,7 @@ game_on() {
 fix_desktop() {
     me="$(id -u)"; did=1
     # the panel is the proof that the session is up (and not signing out)
-    pgrep -u "$me" -x xfce4-panel >/dev/null || return 1
+    pgrep -u "$me" -x xfce4-panel >/dev/null || pgrep -u "$me" -f 'pine-bar/bar.py --run' >/dev/null || return 1
     if ! pgrep -u "$me" -x xfdesktop >/dev/null; then
         xfdesktop >/dev/null 2>&1 &
         did=0
@@ -35,7 +36,13 @@ fix_desktop() {
     fi
     return $did
 }
+modern() { grep -q '"taskbar": "modern"' "$HOME/.config/pine/settings.json" 2>/dev/null; }
 if [ "$1" = popup ]; then
+    # Modern taskbar: Pine Bar has its own Start menu; it opens on SIGUSR1
+    if modern; then
+        pkill -USR1 -u "$(id -u)" -f 'pine-bar/bar.py --run'
+        exit 0
+    fi
     alive || fix
     exec xfce4-popup-whiskermenu
 fi
@@ -46,11 +53,57 @@ all_there() {
     [ -n "$pids" ] || return 1
     for p in $pids; do [ -d "/proc/$p" ] || return 1; done
 }
+# A see-through taskbar (the macOS layout: menu bar, floating dock) only gets its see-through
+# window if the compositor is already running when the panel starts; at sign-in both start at
+# the same moment. So the panel is restarted once, as soon as both run.
+if ! modern && grep -Eq '"menubar": true|"dock_style": "floating"' "$HOME/.config/pine/settings.json" 2>/dev/null; then
+    (
+        for _ in $(seq 1 30); do
+            pgrep -u "$(id -u)" -x picom >/dev/null && pgrep -u "$(id -u)" -x xfce4-panel >/dev/null && break
+            sleep 0.5
+        done
+        sleep 2
+        /usr/libexec/pine-panelctl restart
+    ) &
+fi
+# A screen plugged in or out (or another resolution): the icons' window (nemo-desktop) keeps the old size and
+# the icons are gone, so it is started again; picom and the taskbar are looked after too.
+mons() { xrandr --query 2>/dev/null | awk '/ connected/ {print $1, $3}' | tr '
+' ' '; }
+screen_changed() {
+    sleep 2                                    # the screens settle first
+    me="$(id -u)"
+    game_on || pkill -u "$me" -x nemo-desktop  # fix_desktop starts it again with the new size
+    modern || /usr/libexec/pine-panelctl restart
+}
+# What crashed with the screen change (the taskbar, the compositor) is started again; the taskbar must be
+# missing twice in a row (a sign-out closes it too, but the window manager goes first)
+gone=0
+resurrect() {
+    me="$(id -u)"
+    pgrep -u "$me" -x xfwm4 >/dev/null || { gone=0; return; }
+    if pgrep -u "$me" -x xfce4-panel >/dev/null || pgrep -u "$me" -f 'pine-bar/bar.py --run' >/dev/null; then
+        gone=0
+    else
+        gone=$((gone + 1))
+        if [ "$gone" -ge 2 ]; then gone=0; pine-bar >/dev/null 2>&1 & fi
+    fi
+    game_on || pgrep -u "$me" -x picom >/dev/null || /usr/libexec/pine-picom >/dev/null 2>&1 &
+}
 sleep 20
+last="$(mons)"
 tries=0
 quiet=0
 pids=
 while :; do
+    now="$(mons)"
+    if [ -n "$now" ] && [ "$now" != "$last" ]; then
+        last="$now"
+        screen_changed
+        quiet=0
+        pids=
+    fi
+    resurrect
     if [ "$quiet" -lt 9 ] && all_there; then
         quiet=$((quiet + 1))
     else

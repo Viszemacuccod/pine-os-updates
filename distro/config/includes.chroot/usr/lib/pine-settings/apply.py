@@ -110,7 +110,7 @@ def middle_click_new_window():
                 f.write(new)
             changed = True
     if changed:   # docklike reads its settings only when it starts
-        subprocess.Popen(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        __import__("layout").restart_panel()
 
 
 def new_keys_087():
@@ -366,7 +366,7 @@ def new_apps_089():
                 args += ["-t", "string", "-s", e]
             q(*args)
     if changed:                              # docklike reads its pinned apps only when it starts
-        subprocess.Popen(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        __import__("layout").restart_panel()
 
 
 def game_mode_leftovers():
@@ -383,6 +383,7 @@ def main():
     apply_displays(cfg)
     c.resync_wallpaper()
     c.publish_greeter_wallpaper()         # the sign-in screen shows the picture the desktop has
+    c.publish_greeter_style()             # ...and the style (Pine or Liquid Glass)
     apply_input(cfg)
     refresh_gtk4_colors()
     game_mode_leftovers()

@@ -22,8 +22,35 @@ else
 fi
 
 # The repository as apt reads it (reprepro's own db/ and conf/ stay here)
-rm -rf "$PAGES/dists" "$PAGES/pool"
-cp -r "$ROOT/repo/dists" "$ROOT/repo/pool" "$PAGES/"
+# (the pool keeps every older version: Settings > Pine Update > Older versions installs them)
+rm -rf "$PAGES/dists"
+mkdir -p "$PAGES/pool"
+cp -r "$ROOT/repo/dists" "$PAGES/"
+cp -rp "$ROOT/repo/pool/." "$PAGES/pool/"
+# versions.json: every version in the pool with its checksum, signed with the archive key (versions.json.asc);
+# the update helper (pine-apt downgrade) checks the signature and the checksum before it installs one
+python3 - "$PAGES" <<'PY'
+import hashlib, json, os, subprocess, sys, datetime
+root = sys.argv[1]
+out = []
+for d, _dirs, files in os.walk(os.path.join(root, "pool")):
+    for f in files:
+        if not (f.startswith("pine-desktop_") and f.endswith("_all.deb")):
+            continue
+        path = os.path.join(d, f)
+        field = lambda k: subprocess.run(["dpkg-deb", "-f", path, k], capture_output=True, text=True).stdout.strip()
+        name = field("Pine-Version-Name") or field("Version")
+        out.append({"version": field("Version"), "name": "-".join(name.split()),
+                    "file": os.path.relpath(path, root).replace(os.sep, "/"),
+                    "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(), "size": os.path.getsize(path),
+                    "date": datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()})
+out.sort(key=lambda e: e["version"])
+with open(os.path.join(root, "versions.json"), "w") as f:
+    json.dump({"versions": out}, f, indent=1)
+print("versions:", ", ".join(e["version"] for e in out))
+PY
+rm -f "$PAGES/versions.json.asc"
+gpg --batch --yes --local-user "$PINE_REPO_KEY" --armor --detach-sign -o "$PAGES/versions.json.asc" "$PAGES/versions.json"
 cp "$ROOT/repo/pine-archive-keyring.gpg" "$PAGES/"
 touch "$PAGES/.nojekyll"                       # serve the files as they are
 cat > "$PAGES/README.md" <<EOF

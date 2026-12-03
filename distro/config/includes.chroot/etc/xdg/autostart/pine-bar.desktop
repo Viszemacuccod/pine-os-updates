@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pine Bar
+Comment=Starts the Modern taskbar when the layout asks for it
+Exec=pine-bar
+OnlyShowIn=XFCE;
+NoDisplay=true

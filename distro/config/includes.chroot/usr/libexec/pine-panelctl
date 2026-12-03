@@ -1,0 +1,24 @@
+#!/bin/sh
+# Pine OS: talk to the xfce4 panel only when it is really there.
+#   pine-panelctl restart            restart the panel (starts it if it is gone, unless Pine Bar is the taskbar)
+#   pine-panelctl event NAME:...     plugin event, e.g. genmon-9:refresh:bool:true
+# xfce4-panel shows an error window ("org.xfce.Panel was not provided by any .service files",
+# "Failed to send D-Bus message") if it is called while no panel runs; that is what this prevents.
+me="$(id -u)"
+modern() { grep -q '"taskbar": "modern"' "$HOME/.config/pine/settings.json" 2>/dev/null; }
+owned() { gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+              --method org.freedesktop.DBus.NameHasOwner org.xfce.Panel 2>/dev/null | grep -q true; }
+case "$1" in
+    restart)
+        modern && exit 0
+        if owned; then
+            timeout 20 xfce4-panel --restart >/dev/null 2>&1
+        elif ! pgrep -u "$me" -x xfce4-panel >/dev/null; then
+            pgrep -u "$me" -x xfwm4 >/dev/null || exit 0        # no session (signing out): leave it
+            setsid xfce4-panel >/dev/null 2>&1 &
+        fi ;;
+    event)
+        modern && exit 0
+        owned && timeout 10 xfce4-panel --plugin-event="$2" >/dev/null 2>&1 ;;
+esac
+exit 0

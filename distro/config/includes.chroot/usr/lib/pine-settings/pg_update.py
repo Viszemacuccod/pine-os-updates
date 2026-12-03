@@ -18,6 +18,7 @@ import json
 import os
 import re
 import subprocess
+import urllib.request
 
 from gi.repository import Adw, Gio, GLib, Gtk
 
@@ -261,6 +262,9 @@ def install(what):
             elif what == "pine":
                 ok = run_step(["pkexec", UPDATE_HELPER, "upgrade", PINE_PKG],
                               "Updating Pine OS") in (0, 5)
+            elif what[0] == "downgrade":
+                ok = run_step(["pkexec", UPDATE_HELPER, "downgrade", what[1]["version"]],
+                              c._("Going back to Pine OS {v}").format(v=what[1]["name"])) == 0
             elif what[0] == "firmware":
                 ok = run_step(["fwupdmgr", "update", what[1]["id"], "-y", "--no-reboot-check"],
                               f"Updating firmware: {what[1]['name']}") == 0
@@ -273,6 +277,9 @@ def install(what):
                      error=None if ok else STATE.get("why") or "Some updates were not installed. Try again later.")
         if what == "pine":
             msg = c._("Pine OS is updated") if ok else c._("Pine OS was not updated")
+        elif what[0] == "downgrade":
+            msg = c._("Pine OS is set back to the older version") if ok else c._("Pine OS was not set back")
+            STATE["older"] = None
         else:
             msg = "Updates installed" if ok else "Some updates were not installed"
         if c.WINDOW and c.WINDOW.get_visible():
@@ -397,6 +404,99 @@ def pine_group(p):
     return g
 
 
+# ================================================================ older versions (downgrade)
+def repo_url():
+    try:
+        with open("/etc/apt/sources.list.d/pine.sources") as f:
+            m = re.search(r"^URIs:\s*(https://\S+)", f.read(), re.M)
+        return m.group(1).rstrip("/") if m else None
+    except OSError:
+        return None
+
+
+def installed_version():
+    rc, out, _ = c.run(["dpkg-query", "-W", "-f=${Version}", PINE_PKG])
+    return out.strip() if rc == 0 else ""
+
+
+def version_lt(a, b):
+    return c.run(["dpkg", "--compare-versions", a, "lt", b])[0] == 0
+
+
+def load_older():
+    """Every published Pine OS version older than this one (the list is versions.json of the Pine repository
+    on GitHub; the install helper checks its signature again before it installs anything)."""
+    base = repo_url()
+    if not base:
+        raise OSError(c._("This computer has no Pine repository."))
+    with urllib.request.urlopen(base + "/versions.json", timeout=20) as r:
+        entries = json.loads(r.read(2_000_000)).get("versions", [])
+    now = installed_version()
+    older = [e for e in entries if e.get("version") and (not now or version_lt(e["version"], now))]
+    import functools
+    older.sort(key=functools.cmp_to_key(lambda a, b: -1 if version_lt(b["version"], a["version"]) else 1))
+    return older
+
+
+def fetch_older():
+    if STATE.get("older_busy"):
+        return
+    STATE.update(older_busy=True, older=None, older_error=None)
+
+    def done(res):
+        STATE["older_busy"] = False
+        if isinstance(res, Exception):
+            STATE["older_error"] = str(res) or type(res).__name__
+        else:
+            STATE["older"] = res
+        if c.WINDOW:
+            c.WINDOW.refresh()
+
+    def work():
+        try:
+            return load_older()
+        except Exception as ex:          # no network, no list yet, a broken file: shown on the page
+            return ex
+    c.call_async(work, done)
+
+
+def confirm_downgrade(e):
+    c.confirm(c._("Go back to Pine OS {v}?").format(v=e["name"]),
+              c._("You have Pine OS {old}. Your files and apps stay as they are, but settings made with the "
+                  "newer version may not be understood by the older one. Restart afterwards.").format(old=pine_version()),
+              "Go back", lambda: install(("downgrade", e)))
+
+
+def build_downgrade():
+    s = STATE
+    if s["phase"] == "installing":
+        return c.page("Older versions", progress_hero())
+    if s.get("older") is None and not s.get("older_error") and not s.get("older_busy"):
+        fetch_older()
+    if s.get("older_busy") or (s.get("older") is None and not s.get("older_error")):
+        return c.page("Older versions", c.hero(widget=c.spinner(), title="Looking for older versions…",
+                                              subtitle="From the Pine repository on GitHub"))
+    if s.get("older_error"):
+        again = c.button("Try again", lambda: (s.update(older=None, older_error=None), c.WINDOW.refresh()),
+                         "suggested-action", "view-refresh-symbolic")
+        return c.page("Older versions", c.hero("network-error-symbolic", "The list could not be loaded",
+                                              s["older_error"], again))
+    older = s["older"]
+    now = pine_version()
+    g = c.group("Older versions", "Install an earlier Pine OS version, for example if the newest one causes trouble")
+    g.add(c.row(c._("Pine OS {v}").format(v=now or installed_version()), "Installed on this computer", "computer-symbolic",
+                version_pill("current version")))
+    if not older:
+        g.add(c.row("No older version is published", "Only versions that were released on GitHub can be installed",
+                    "dialog-information-symbolic"))
+    for e in older:
+        sub = " · ".join(x for x in (e["version"], e.get("date", "")) if x)
+        row = c.row(c._("Pine OS {v}").format(v=e["name"]), sub, "pine-logo",
+                    c.button("Go back", lambda e=e: confirm_downgrade(e), None, "document-revert-symbolic"))
+        g.add(row)
+    return c.page("Older versions", g)
+
+
 def build_update():
     s = STATE
     busy = s["phase"] in ("checking", "installing")
@@ -493,6 +593,9 @@ def build_update():
     if not hist:
         hrow.add_row(Adw.ActionRow(title="Nothing yet"))
     groups.append(restore_group())
+    groups.append(c.group("Older versions", None, [c.row(
+        "Go back to an older version", "Installed the newest one and something is wrong? Install an earlier Pine OS version.",
+        "document-revert-symbolic", nav="downgrade")]))
     groups.append(c.group("More options", None, [
         c.switch_row("Install security updates automatically",
                      "Only security fixes, quietly in the background. Everything else waits for you.",
@@ -503,7 +606,9 @@ def build_update():
 
 
 PAGES["update"] = {"title": "Pine Update", "build": build_update, "parent": None}
+PAGES["downgrade"] = {"title": "Older versions", "build": build_downgrade, "parent": "update"}
 SEARCH += [(t, s, "update") for t, s in (
     ("Check for updates", "Update, upgrade, apt, security"), ("Pine OS version", "Current version, new version, beta, stable"),
     ("Firmware", "BIOS, UEFI, device firmware, LVFS"), ("Automatic security updates", "Unattended upgrades"),
-    ("Update history", "Installed updates"))]
+    ("Update history", "Installed updates"),
+    ("Downgrade", "Older version, go back, roll back, previous Pine OS version, GitHub"))]

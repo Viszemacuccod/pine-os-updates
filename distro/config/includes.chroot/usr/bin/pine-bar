@@ -1,0 +1,3 @@
+#!/bin/sh
+# Pine Bar, the Modern taskbar: pine-bar (start the bar or the xfce4 panel, as the layout wants) | pine-bar --run
+exec python3 /usr/lib/pine-bar/bar.py "$@"
